@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import type { KeranjangKind } from "@/lib/types";
 import { deleteMedia, putMedia } from "./media";
+import { forgetMediaUrls } from "./media-urls";
 
 // Konten milik pengguna (terbit & draft) di browser ini. Metadata di localStorage, berkas di IndexedDB.
 
@@ -57,13 +58,17 @@ function write(next: StoredPost[]) {
 
 /** Simpan atau perbarui konten. `files` kosong/undefined = pertahankan media yang sudah tersimpan. */
 export async function saveMyPost(post: StoredPost, files?: Blob[]): Promise<void> {
-  if (files?.length) await putMedia(post.id, files);
+  if (files?.length) {
+    await putMedia(post.id, files);
+    forgetMediaUrls(post.id);
+  }
   const rest = getMyPosts().filter((p) => p.id !== post.id);
   write([post, ...rest].sort((a, b) => b.createdAt - a.createdAt));
 }
 
 export async function deleteMyPost(id: string): Promise<void> {
   await deleteMedia(id);
+  forgetMediaUrls(id);
   write(getMyPosts().filter((p) => p.id !== id));
 }
 

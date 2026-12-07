@@ -1,7 +1,7 @@
 import Feed from "@/components/feed/Feed";
-import { getFeed } from "@/lib/data";
+import { getCatalog, getCurrentUser, getFeed } from "@/lib/data";
 
 export default async function Home() {
-  const items = await getFeed();
-  return <Feed items={items} />;
+  const [items, { creator }, catalog] = await Promise.all([getFeed(), getCurrentUser(), getCatalog()]);
+  return <Feed items={items} me={creator} catalog={catalog} />;
 }

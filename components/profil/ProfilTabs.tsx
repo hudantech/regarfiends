@@ -2,14 +2,65 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Grid3x3, Heart, Images, Play } from "lucide-react";
+import { FilePen, Grid3x3, Heart, Images, Play, Trash2 } from "lucide-react";
 import { formatCount } from "@/lib/format";
+import { useMediaUrls } from "@/lib/my-posts/media-urls";
+import { deleteMyPost, useMyPosts, type StoredPost } from "@/lib/my-posts/store";
 import type { FeedItem } from "@/lib/types";
 
 const TABS = [
   { id: "konten", label: "Konten", Icon: Grid3x3 },
+  { id: "draft", label: "Draft", Icon: FilePen },
   { id: "disukai", label: "Disukai", Icon: Heart },
 ] as const;
+
+function Thumb({ post }: { post: StoredPost }) {
+  const urls = useMediaUrls(post.id, Boolean(post.media));
+  if (!urls?.length) return <div className="size-full bg-surface-chip" />;
+  return post.media?.kind === "video" ? (
+    <video src={urls[0]} muted playsInline preload="metadata" className="size-full object-cover" aria-hidden />
+  ) : (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={urls[0]} alt="" className="size-full object-cover" />
+  );
+}
+
+function MyTile({ post }: { post: StoredPost }) {
+  return (
+    <Link href={`/#${post.id}`} data-testid="profile-tile" className="relative aspect-[3/4] overflow-hidden bg-surface-chip">
+      <Thumb post={post} />
+      <span className="text-shadow-media absolute bottom-1 left-1 flex items-center gap-1 text-xs font-semibold text-on-media">
+        {post.media?.kind === "video" ? <Play size={12} className="fill-on-media" aria-hidden /> : <Images size={12} aria-hidden />}
+        0
+      </span>
+    </Link>
+  );
+}
+
+function DraftRow({ post }: { post: StoredPost }) {
+  return (
+    <li className="flex items-center gap-3 px-4 py-2">
+      <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg">
+        <Thumb post={post} />
+      </div>
+      <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">{post.title}</span>
+      <Link
+        href={`/unggah?draft=${post.id}`}
+        className="flex min-h-10 items-center rounded-full bg-regar-orange px-4 text-sm font-semibold text-on-media active:bg-regar-orange-pressed"
+      >
+        Lanjutkan
+      </Link>
+      <button
+        type="button"
+        onClick={() => deleteMyPost(post.id)}
+        aria-label={`Hapus draft ${post.title}`}
+        className="flex size-11 items-center justify-center text-ink-muted"
+      >
+        <Trash2 size={20} aria-hidden />
+      </button>
+    </li>
+  );
+}
 
 function Tile({ post }: { post: FeedItem }) {
   return (
@@ -30,6 +81,9 @@ function Tile({ post }: { post: FeedItem }) {
 
 export default function ProfilTabs({ posts, liked }: { posts: FeedItem[]; liked: FeedItem[] }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("konten");
+  const mine = useMyPosts();
+  const published = mine.filter((p) => p.status === "published");
+  const drafts = mine.filter((p) => p.status === "draft");
   const shown = tab === "konten" ? posts : liked;
 
   return (
@@ -46,15 +100,31 @@ export default function ProfilTabs({ posts, liked }: { posts: FeedItem[]; liked:
           >
             <Icon size={18} aria-hidden />
             {label}
+            {id === "draft" && drafts.length > 0 && <span className="text-xs">{drafts.length}</span>}
             {tab === id && <span aria-hidden className="absolute bottom-0 h-0.5 w-12 rounded-full bg-ink" />}
           </button>
         ))}
       </div>
-      <div role="tabpanel" className="grid grid-cols-3 gap-0.5 pb-4">
-        {shown.map((p) => (
-          <Tile key={p.id} post={p} />
-        ))}
-      </div>
+      {tab === "draft" ? (
+        <div role="tabpanel" className="pb-4">
+          {drafts.length === 0 ? (
+            <p className="px-4 py-8 text-center text-sm text-ink-muted">Belum ada draft.</p>
+          ) : (
+            <ul className="divide-y divide-hairline">
+              {drafts.map((p) => (
+                <DraftRow key={p.id} post={p} />
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : (
+        <div role="tabpanel" className="grid grid-cols-3 gap-0.5 pb-4">
+          {tab === "konten" && published.map((p) => <MyTile key={p.id} post={p} />)}
+          {shown.map((p) => (
+            <Tile key={p.id} post={p} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }

@@ -22,7 +22,7 @@ export default function PostItem({ item, isActive, muted, onToggleMute }: Props)
       {item.media.kind === "video" ? (
         <VideoMedia src={item.media.src} isActive={isActive} muted={muted} onToggleMute={onToggleMute} />
       ) : (
-        <CarouselMedia images={item.media.images} alt={item.caption.split("!")[0]} onIndexChange={setSlide} />
+        <CarouselMedia images={item.media.images} alt={item.title ?? item.caption.split("!")[0]} onIndexChange={setSlide} />
       )}
 
       <ActionRail item={item} />
@@ -35,7 +35,13 @@ export default function PostItem({ item, isActive, muted, onToggleMute }: Props)
         <p className="text-shadow-media flex items-center gap-1 text-base font-semibold text-on-media">
           @{item.creator.username}
           {item.creator.verified && <BadgeCheck size={16} className="icon-shadow-media fill-regar-orange text-on-media" aria-label="Terverifikasi" />}
+          {item.route === "testimonial" && (
+            <span className="ml-1 rounded-full bg-regar-orange px-2 py-0.5 text-[11px] font-semibold text-on-media [text-shadow:none]">
+              Testimoni
+            </span>
+          )}
         </p>
+        {item.title && <p className="text-shadow-media text-sm font-semibold text-on-media">{item.title}</p>}
         <PostInfo caption={item.caption} />
       </div>
 
