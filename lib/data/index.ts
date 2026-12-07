@@ -1,7 +1,12 @@
 import type { Creator, Earnings, FeedItem, Notification, Post, Product } from "@/lib/types";
+import type { Catalog } from "@/lib/unggah/rules";
+import { catalogProducts } from "./catalog-products";
 import * as dummy from "./dummy";
+import taxonomy from "./taxonomy.json";
 
 // Satu-satunya pintu ke data. Ganti isi fungsi-fungsi ini ke API/database nanti.
+
+const allProducts: Product[] = [...dummy.products, ...catalogProducts];
 
 function findCreator(username: string): Creator {
   const creator = dummy.creators.find((c) => c.username === username);
@@ -15,7 +20,7 @@ function toFeedItem(post: Post): FeedItem {
     ...rest,
     creator: findCreator(creator),
     products: productCodes
-      .map((code) => dummy.products.find((p) => p.code === code))
+      .map((code) => allProducts.find((p) => p.code === code))
       .filter((p): p is Product => p !== undefined),
   };
 }
@@ -51,4 +56,9 @@ export async function getCreators(): Promise<Creator[]> {
 
 export async function getNotifications(): Promise<Notification[]> {
   return dummy.notifications;
+}
+
+/** Taksonomi Almari Saya, seluruh produk yang bisa disematkan, dan barcode packing yang dikenali. */
+export async function getCatalog(): Promise<Catalog> {
+  return { segments: taxonomy.segments, categories: taxonomy.categories, products: allProducts, barcodes: dummy.barcodes };
 }

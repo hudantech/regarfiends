@@ -4,7 +4,16 @@ export type Product = {
   price: number;
   category: string;
   image?: string;
+  kind?: KeranjangKind;
+  categoryId?: string;
+  segmentIds?: string[];
+  sku?: string;
 };
+
+export type KeranjangKind = "custom" | "ready";
+
+export type Segment = { id: string; label: string; group: string; categoryIds: string[] };
+export type Category = { id: string; label: string };
 
 export type Creator = {
   username: string;
@@ -28,6 +37,10 @@ export type Post = {
   comments: number;
   saves: number;
   shares: number;
+  title?: string;
+  route?: "content" | "testimonial";
+  segmentId?: string;
+  categoryId?: string;
 };
 
 export type FeedItem = Omit<Post, "creator" | "productCodes"> & {

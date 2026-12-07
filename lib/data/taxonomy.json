@@ -1,0 +1,556 @@
+{
+ "segments": [
+  {
+   "id": "olahraga--sepak-bola",
+   "label": "Sepak Bola",
+   "group": "Olahraga",
+   "categoryIds": [
+    "jersey",
+    "training-set",
+    "jaket-olahraga",
+    "celana-olahraga",
+    "polo-olahraga"
+   ]
+  },
+  {
+   "id": "olahraga--futsal",
+   "label": "Futsal",
+   "group": "Olahraga",
+   "categoryIds": [
+    "jersey",
+    "training-set",
+    "jaket-olahraga",
+    "celana-olahraga",
+    "polo-olahraga"
+   ]
+  },
+  {
+   "id": "olahraga--bulu-tangkis",
+   "label": "Bulu Tangkis",
+   "group": "Olahraga",
+   "categoryIds": [
+    "jersey",
+    "training-set",
+    "jaket-olahraga",
+    "celana-olahraga",
+    "polo-olahraga"
+   ]
+  },
+  {
+   "id": "olahraga--basket",
+   "label": "Basket",
+   "group": "Olahraga",
+   "categoryIds": [
+    "jersey",
+    "training-set",
+    "jaket-olahraga",
+    "celana-olahraga",
+    "polo-olahraga"
+   ]
+  },
+  {
+   "id": "olahraga--voli",
+   "label": "Voli",
+   "group": "Olahraga",
+   "categoryIds": [
+    "jersey",
+    "training-set",
+    "jaket-olahraga",
+    "celana-olahraga",
+    "polo-olahraga"
+   ]
+  },
+  {
+   "id": "olahraga--lari",
+   "label": "Lari",
+   "group": "Olahraga",
+   "categoryIds": [
+    "jersey",
+    "training-set",
+    "jaket-olahraga",
+    "celana-olahraga",
+    "polo-olahraga"
+   ]
+  },
+  {
+   "id": "olahraga--bersepeda",
+   "label": "Bersepeda",
+   "group": "Olahraga",
+   "categoryIds": [
+    "jersey",
+    "training-set",
+    "jaket-olahraga",
+    "celana-olahraga",
+    "polo-olahraga"
+   ]
+  },
+  {
+   "id": "olahraga--renang",
+   "label": "Renang",
+   "group": "Olahraga",
+   "categoryIds": [
+    "jersey",
+    "training-set",
+    "jaket-olahraga",
+    "celana-olahraga",
+    "polo-olahraga"
+   ]
+  },
+  {
+   "id": "hobi--memancing",
+   "label": "Memancing",
+   "group": "Hobi",
+   "categoryIds": [
+    "kaos",
+    "jersey",
+    "polo",
+    "jaket",
+    "kemeja"
+   ]
+  },
+  {
+   "id": "hobi--fotografi",
+   "label": "Fotografi",
+   "group": "Hobi",
+   "categoryIds": [
+    "kaos",
+    "jersey",
+    "polo",
+    "jaket",
+    "kemeja"
+   ]
+  },
+  {
+   "id": "hobi--berkemah",
+   "label": "Berkemah",
+   "group": "Hobi",
+   "categoryIds": [
+    "kaos",
+    "jersey",
+    "polo",
+    "jaket",
+    "kemeja"
+   ]
+  },
+  {
+   "id": "hobi--musik",
+   "label": "Musik",
+   "group": "Hobi",
+   "categoryIds": [
+    "kaos",
+    "jersey",
+    "polo",
+    "jaket",
+    "kemeja"
+   ]
+  },
+  {
+   "id": "hobi--berkebun",
+   "label": "Berkebun",
+   "group": "Hobi",
+   "categoryIds": [
+    "kaos",
+    "jersey",
+    "polo",
+    "jaket",
+    "kemeja"
+   ]
+  },
+  {
+   "id": "hobi--burung-kicau",
+   "label": "Burung Kicau",
+   "group": "Hobi",
+   "categoryIds": [
+    "kaos",
+    "jersey",
+    "polo",
+    "jaket",
+    "kemeja"
+   ]
+  },
+  {
+   "id": "pekerjaan--tenaga-kesehatan",
+   "label": "Tenaga Kesehatan",
+   "group": "Pekerjaan",
+   "categoryIds": [
+    "kemeja-kerja",
+    "polo",
+    "kaos-kerja",
+    "jaket",
+    "vest",
+    "celana"
+   ]
+  },
+  {
+   "id": "pekerjaan--guru",
+   "label": "Guru",
+   "group": "Pekerjaan",
+   "categoryIds": [
+    "kemeja-kerja",
+    "polo",
+    "kaos-kerja",
+    "jaket",
+    "vest",
+    "celana"
+   ]
+  },
+  {
+   "id": "pekerjaan--perkantoran",
+   "label": "Perkantoran",
+   "group": "Pekerjaan",
+   "categoryIds": [
+    "kemeja-kerja",
+    "polo",
+    "kaos-kerja",
+    "jaket",
+    "vest",
+    "celana"
+   ]
+  },
+  {
+   "id": "pekerjaan--teknisi",
+   "label": "Teknisi",
+   "group": "Pekerjaan",
+   "categoryIds": [
+    "kemeja-kerja",
+    "polo",
+    "kaos-kerja",
+    "jaket",
+    "vest",
+    "celana"
+   ]
+  },
+  {
+   "id": "pekerjaan--kuliner",
+   "label": "Kuliner",
+   "group": "Pekerjaan",
+   "categoryIds": [
+    "kemeja-kerja",
+    "polo",
+    "kaos-kerja",
+    "jaket",
+    "vest",
+    "celana"
+   ]
+  },
+  {
+   "id": "pekerjaan--keamanan",
+   "label": "Keamanan",
+   "group": "Pekerjaan",
+   "categoryIds": [
+    "kemeja-kerja",
+    "polo",
+    "kaos-kerja",
+    "jaket",
+    "vest",
+    "celana"
+   ]
+  },
+  {
+   "id": "event--karnaval",
+   "label": "Karnaval",
+   "group": "Event",
+   "categoryIds": [
+    "kaos-event",
+    "polo",
+    "jersey",
+    "kemeja-panitia",
+    "jaket"
+   ]
+  },
+  {
+   "id": "event--gerak-jalan",
+   "label": "Gerak Jalan",
+   "group": "Event",
+   "categoryIds": [
+    "kaos-event",
+    "polo",
+    "jersey",
+    "kemeja-panitia",
+    "jaket"
+   ]
+  },
+  {
+   "id": "event--lomba",
+   "label": "Lomba",
+   "group": "Event",
+   "categoryIds": [
+    "kaos-event",
+    "polo",
+    "jersey",
+    "kemeja-panitia",
+    "jaket"
+   ]
+  },
+  {
+   "id": "event--reuni",
+   "label": "Reuni",
+   "group": "Event",
+   "categoryIds": [
+    "kaos-event",
+    "polo",
+    "jersey",
+    "kemeja-panitia",
+    "jaket"
+   ]
+  },
+  {
+   "id": "event--festival",
+   "label": "Festival",
+   "group": "Event",
+   "categoryIds": [
+    "kaos-event",
+    "polo",
+    "jersey",
+    "kemeja-panitia",
+    "jaket"
+   ]
+  },
+  {
+   "id": "event--peringatan-hari-besar",
+   "label": "Peringatan Hari Besar",
+   "group": "Event",
+   "categoryIds": [
+    "kaos-event",
+    "polo",
+    "jersey",
+    "kemeja-panitia",
+    "jaket"
+   ]
+  },
+  {
+   "id": "komunitas--motor",
+   "label": "Motor",
+   "group": "Komunitas",
+   "categoryIds": [
+    "jersey-komunitas",
+    "kaos",
+    "polo",
+    "kemeja",
+    "jaket",
+    "vest"
+   ]
+  },
+  {
+   "id": "komunitas--sepeda",
+   "label": "Sepeda",
+   "group": "Komunitas",
+   "categoryIds": [
+    "jersey-komunitas",
+    "kaos",
+    "polo",
+    "kemeja",
+    "jaket",
+    "vest"
+   ]
+  },
+  {
+   "id": "komunitas--seni",
+   "label": "Seni",
+   "group": "Komunitas",
+   "categoryIds": [
+    "jersey-komunitas",
+    "kaos",
+    "polo",
+    "kemeja",
+    "jaket",
+    "vest"
+   ]
+  },
+  {
+   "id": "komunitas--keluarga",
+   "label": "Keluarga",
+   "group": "Komunitas",
+   "categoryIds": [
+    "jersey-komunitas",
+    "kaos",
+    "polo",
+    "kemeja",
+    "jaket",
+    "vest"
+   ]
+  },
+  {
+   "id": "komunitas--sosial",
+   "label": "Sosial",
+   "group": "Komunitas",
+   "categoryIds": [
+    "jersey-komunitas",
+    "kaos",
+    "polo",
+    "kemeja",
+    "jaket",
+    "vest"
+   ]
+  },
+  {
+   "id": "komunitas--keagamaan",
+   "label": "Keagamaan",
+   "group": "Komunitas",
+   "categoryIds": [
+    "jersey-komunitas",
+    "kaos",
+    "polo",
+    "kemeja",
+    "jaket",
+    "vest"
+   ]
+  },
+  {
+   "id": "sekolah-kampus--kaos-kelas",
+   "label": "Kaos Kelas",
+   "group": "Sekolah/Kampus",
+   "categoryIds": [
+    "seragam-olahraga",
+    "kaos-kegiatan",
+    "polo",
+    "kemeja",
+    "jaket-angkatan",
+    "celana-olahraga"
+   ]
+  },
+  {
+   "id": "sekolah-kampus--kaos-olahraga",
+   "label": "Kaos Olahraga",
+   "group": "Sekolah/Kampus",
+   "categoryIds": [
+    "seragam-olahraga",
+    "kaos-kegiatan",
+    "polo",
+    "kemeja",
+    "jaket-angkatan",
+    "celana-olahraga"
+   ]
+  },
+  {
+   "id": "sekolah-kampus--pramuka",
+   "label": "Pramuka",
+   "group": "Sekolah/Kampus",
+   "categoryIds": [
+    "seragam-olahraga",
+    "kaos-kegiatan",
+    "polo",
+    "kemeja",
+    "jaket-angkatan",
+    "celana-olahraga"
+   ]
+  },
+  {
+   "id": "sekolah-kampus--kaos-pramuka",
+   "label": "Kaos Pramuka",
+   "group": "Sekolah/Kampus",
+   "categoryIds": [
+    "seragam-olahraga",
+    "kaos-kegiatan",
+    "polo",
+    "kemeja",
+    "jaket-angkatan",
+    "celana-olahraga"
+   ]
+  },
+  {
+   "id": "sekolah-kampus--kaos-pmr",
+   "label": "Kaos PMR",
+   "group": "Sekolah/Kampus",
+   "categoryIds": [
+    "seragam-olahraga",
+    "kaos-kegiatan",
+    "polo",
+    "kemeja",
+    "jaket-angkatan",
+    "celana-olahraga"
+   ]
+  },
+  {
+   "id": "sekolah-kampus--kaos-paskibra",
+   "label": "Kaos Paskibra",
+   "group": "Sekolah/Kampus",
+   "categoryIds": [
+    "seragam-olahraga",
+    "kaos-kegiatan",
+    "polo",
+    "kemeja",
+    "jaket-angkatan",
+    "celana-olahraga"
+   ]
+  }
+ ],
+ "categories": [
+  {
+   "id": "jersey",
+   "label": "Jersey"
+  },
+  {
+   "id": "training-set",
+   "label": "Training Set"
+  },
+  {
+   "id": "jaket-olahraga",
+   "label": "Jaket Olahraga"
+  },
+  {
+   "id": "celana-olahraga",
+   "label": "Celana Olahraga"
+  },
+  {
+   "id": "polo-olahraga",
+   "label": "Polo Olahraga"
+  },
+  {
+   "id": "kaos",
+   "label": "Kaos"
+  },
+  {
+   "id": "polo",
+   "label": "Polo"
+  },
+  {
+   "id": "jaket",
+   "label": "Jaket"
+  },
+  {
+   "id": "kemeja",
+   "label": "Kemeja"
+  },
+  {
+   "id": "kemeja-kerja",
+   "label": "Kemeja Kerja"
+  },
+  {
+   "id": "kaos-kerja",
+   "label": "Kaos Kerja"
+  },
+  {
+   "id": "vest",
+   "label": "Vest"
+  },
+  {
+   "id": "celana",
+   "label": "Celana"
+  },
+  {
+   "id": "kaos-event",
+   "label": "Kaos Event"
+  },
+  {
+   "id": "kemeja-panitia",
+   "label": "Kemeja Panitia"
+  },
+  {
+   "id": "jersey-komunitas",
+   "label": "Jersey Komunitas"
+  },
+  {
+   "id": "seragam-olahraga",
+   "label": "Seragam Olahraga"
+  },
+  {
+   "id": "kaos-kegiatan",
+   "label": "Kaos Kegiatan"
+  },
+  {
+   "id": "jaket-angkatan",
+   "label": "Jaket Angkatan"
+  }
+ ]
+}
