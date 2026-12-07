@@ -1,10 +1,13 @@
+import JelajahiView from "@/components/jelajahi/JelajahiView";
 import PageTopBar from "@/components/nav/PageTopBar";
+import { getFeed, getProducts } from "@/lib/data";
 
-export default function JelajahiPage() {
+export default async function JelajahiPage() {
+  const [posts, products] = await Promise.all([getFeed(), getProducts()]);
   return (
-    <div className="flex h-full flex-col overflow-y-auto">
+    <div className="h-full overflow-y-auto">
       <PageTopBar title="Jelajahi" />
-      <p className="px-4 text-sm text-ink-muted">Segera hadir</p>
+      <JelajahiView posts={posts} products={products} />
     </div>
   );
 }

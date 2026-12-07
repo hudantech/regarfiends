@@ -1,0 +1,122 @@
+"use client";
+
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { Images, Play, Search } from "lucide-react";
+import BeliLink from "@/components/keranjang/BeliLink";
+import Chip from "@/components/ui/Chip";
+import ProductThumb from "@/components/ui/ProductThumb";
+import { formatCount, formatRupiah } from "@/lib/format";
+import type { FeedItem, Product } from "@/lib/types";
+
+const FILTERS = ["Semua", "Video", "Foto"] as const;
+type Filter = (typeof FILTERS)[number];
+
+function matches(query: string, ...fields: string[]) {
+  return fields.some((f) => f.toLowerCase().includes(query));
+}
+
+function PostTile({ post }: { post: FeedItem }) {
+  const isVideo = post.media.kind === "video";
+  return (
+    <Link href={`/#${post.id}`} data-testid="post-tile" className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-surface-chip">
+      {post.media.kind === "video" ? (
+        <video src={post.media.src} muted playsInline preload="metadata" className="size-full object-cover" aria-hidden />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={post.media.images[0]} alt="" className="size-full object-cover" />
+      )}
+      <span className="text-shadow-media absolute top-2 right-2 text-on-media">
+        {isVideo ? <Play size={18} className="icon-shadow-media fill-on-media" aria-label="Video" /> : <Images size={18} className="icon-shadow-media" aria-label="Foto" />}
+      </span>
+      <span className="text-shadow-media absolute inset-x-2 bottom-2 flex flex-col text-on-media">
+        <span className="line-clamp-2 text-xs">{post.caption}</span>
+        <span className="text-xs font-semibold">@{post.creator.username} · ♥ {formatCount(post.likes)}</span>
+      </span>
+    </Link>
+  );
+}
+
+function ProductTile({ product }: { product: Product }) {
+  return (
+    <div data-testid="product-tile" className="flex flex-col gap-1">
+      <div className="relative aspect-square overflow-hidden rounded-2xl">
+        <ProductThumb product={product} rounded="rounded-2xl" />
+      </div>
+      <span className="line-clamp-2 text-sm text-ink">{product.name}</span>
+      <span className="text-base leading-[1.3] font-bold text-ink">{formatRupiah(product.price)}</span>
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-xs text-ink-muted">{product.category}</span>
+        {/* Tanpa kreator di Jelajahi: ref "regarfriends" (tidak ada komisi kreator). */}
+        <BeliLink product={product} creator="regarfriends" />
+      </span>
+    </div>
+  );
+}
+
+export default function JelajahiView({ posts, products }: { posts: FeedItem[]; products: Product[] }) {
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("Semua");
+  const q = query.trim().toLowerCase();
+
+  const shownPosts = useMemo(
+    () =>
+      posts.filter((p) => {
+        if (filter === "Video" && p.media.kind !== "video") return false;
+        if (filter === "Foto" && p.media.kind !== "carousel") return false;
+        return !q || matches(q, p.caption, p.creator.username, ...p.products.flatMap((x) => [x.name, x.code]));
+      }),
+    [posts, filter, q],
+  );
+  const shownProducts = useMemo(() => products.filter((p) => !q || matches(q, p.name, p.code)), [products, q]);
+  const empty = shownPosts.length === 0 && shownProducts.length === 0;
+
+  return (
+    <div className="flex flex-col gap-4 px-4 pb-6">
+      <label className="flex h-11 items-center gap-2 rounded-xl border border-hairline bg-canvas px-3 focus-within:border-regar-orange">
+        <Search size={20} className="text-ink-muted" aria-hidden />
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Cari konten atau produk…"
+          aria-label="Cari konten atau produk"
+          className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
+        />
+      </label>
+
+      <div className="no-scrollbar flex gap-2 overflow-x-auto">
+        {FILTERS.map((f) => (
+          <Chip key={f} label={f} selected={filter === f} onClick={() => setFilter(f)} />
+        ))}
+      </div>
+
+      {empty ? (
+        <p className="py-12 text-center text-sm text-ink-muted">Tidak ada hasil untuk “{query.trim()}”</p>
+      ) : (
+        <>
+          {shownPosts.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-base font-semibold text-ink">Konten</h2>
+              <div className="grid grid-cols-2 gap-3">
+                {shownPosts.map((p) => (
+                  <PostTile key={p.id} post={p} />
+                ))}
+              </div>
+            </section>
+          )}
+          {shownProducts.length > 0 && (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-base font-semibold text-ink">Produk Regar</h2>
+              <div className="grid grid-cols-2 gap-3">
+                {shownProducts.map((p) => (
+                  <ProductTile key={p.code} product={p} />
+                ))}
+              </div>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
