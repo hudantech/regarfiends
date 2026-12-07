@@ -3,6 +3,11 @@
 export const TITEN_URL = process.env.NEXT_PUBLIC_TITEN_URL ?? "http://localhost:3001";
 const REGARMARKET_URL = "https://regarmarket.id";
 
+/** Dashboard bisnis kreator di TITEN AI. */
+export function titenDashboardUrl(): string {
+  return `${TITEN_URL}/`;
+}
+
 /** Chat TITEN AI untuk mendaftar sebagai kreator. */
 export function titenChatUrl(): string {
   return `${TITEN_URL}/chat?topik=daftar-kreator`;

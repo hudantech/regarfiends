@@ -1,5 +1,6 @@
-import { Wallet } from "lucide-react";
+import { ChevronRight, Wallet } from "lucide-react";
 import { formatCount, formatRupiah } from "@/lib/format";
+import { titenDashboardUrl } from "@/lib/links";
 import type { Earnings } from "@/lib/types";
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -27,6 +28,15 @@ export default function EarningsCard({ earnings }: { earnings: Earnings }) {
         <Stat label="Klik ke regarmarket" value={formatCount(earnings.clicks)} />
         <Stat label="Pesanan" value={String(earnings.orders)} />
       </div>
+      <a
+        href={titenDashboardUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="-mb-1 flex min-h-10 items-center justify-between border-t border-hairline pt-2 text-sm font-semibold text-ink"
+      >
+        Lihat laporan lengkap di TITEN AI
+        <ChevronRight size={18} className="text-ink-muted" aria-hidden />
+      </a>
     </section>
   );
 }

@@ -13,6 +13,7 @@ test("summarises this month's commission, pending, clicks and orders", () => {
   expect(screen.getByText("1,3rb")).toBeInTheDocument();
   expect(screen.getByText("17")).toBeInTheDocument();
   expect(screen.queryByText(/contoh|dummy|prototype/i)).toBeNull();
+  expect(screen.getByRole("link", { name: /Lihat laporan lengkap di TITEN AI/ })).toHaveAttribute("href", "http://localhost:3001/");
 });
 
 test("profile tabs switch between own and liked content", async () => {
