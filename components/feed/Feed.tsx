@@ -58,7 +58,7 @@ export default function Feed({ items, me, catalog }: Props) {
   return (
     <div className="relative h-full bg-media-black">
       <FeedTopBar tab={tab} onTabChange={changeTab} />
-      <div ref={containerRef} className="no-scrollbar h-full snap-y snap-mandatory overflow-y-auto overscroll-contain">
+      <div ref={containerRef} data-feed-scroller className="no-scrollbar h-full snap-y snap-mandatory overflow-y-auto overscroll-contain">
         {mine.map((post, i) => (
           <section key={post.id} id={post.id} data-index={i} className="h-full snap-start snap-always">
             <MyPostItem post={post} me={me} catalog={catalog} {...itemProps(i)} />

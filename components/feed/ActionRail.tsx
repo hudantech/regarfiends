@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Bookmark, Check, Heart, MessageCircle, Plus, Share2 } from "lucide-react";
+import { Bookmark, Check, Heart, MessageCircle, Plus, Share2, Sparkles } from "lucide-react";
 import Avatar from "@/components/ui/Avatar";
 import { formatCount } from "@/lib/format";
 import type { FeedItem } from "@/lib/types";
+import GabungSheet from "./GabungSheet";
 
 function RailButton({ label, count, onClick, children }: { label: string; count: number; onClick?: () => void; children: React.ReactNode }) {
   return (
@@ -21,6 +22,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [following, setFollowing] = useState(false);
+  const [gabungOpen, setGabungOpen] = useState(false);
 
   return (
     <div className="absolute right-1 bottom-24 z-10 flex w-14 flex-col items-center gap-3">
@@ -54,6 +56,20 @@ export default function ActionRail({ item }: { item: FeedItem }) {
       <RailButton label="Bagikan" count={item.shares}>
         <Share2 size={28} aria-hidden className="icon-shadow-media" />
       </RailButton>
+      <div className="flex flex-col items-center">
+        <button
+          type="button"
+          aria-label="Gabung"
+          onClick={() => setGabungOpen(true)}
+          className="flex size-11 items-center justify-center"
+        >
+          <span className="flex size-10 items-center justify-center rounded-full bg-regar-orange text-on-media active:bg-regar-orange-pressed">
+            <Sparkles size={22} aria-hidden />
+          </span>
+        </button>
+        <span className="text-shadow-media text-xs font-semibold text-on-media">Gabung</span>
+      </div>
+      <GabungSheet open={gabungOpen} onClose={() => setGabungOpen(false)} />
     </div>
   );
 }
