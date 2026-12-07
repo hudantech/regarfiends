@@ -19,7 +19,6 @@ export default function VideoMedia({ src, isActive, muted, onToggleMute }: Props
     const video = ref.current;
     if (!video) return;
     if (isActive) {
-      setPaused(false);
       // Browser boleh menolak autoplay; tampilkan tombol putar alih-alih error.
       video.play()?.catch(() => setPaused(true));
     } else {
@@ -49,6 +48,7 @@ export default function VideoMedia({ src, isActive, muted, onToggleMute }: Props
         loop
         muted={muted}
         preload={isActive ? "auto" : "metadata"}
+        onPlay={() => setPaused(false)}
         onTimeUpdate={(e) => {
           const v = e.currentTarget;
           if (v.duration) setProgress(v.currentTime / v.duration);
