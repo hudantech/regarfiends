@@ -2,7 +2,7 @@ import { ShoppingCart } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import ProductThumb from "@/components/ui/ProductThumb";
-import BeliLink from "./BeliLink";
+import PesanLink from "./PesanLink";
 
 type Props = { products: Product[]; creator: string; onOpenSheet: () => void };
 
@@ -31,7 +31,7 @@ export default function KeranjangCard({ products, creator, onOpenSheet }: Props)
           </span>
         </span>
       </button>
-      <BeliLink product={first} creator={creator} />
+      <PesanLink product={first} creator={creator} />
     </div>
   );
 }

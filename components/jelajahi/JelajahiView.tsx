@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { BadgeCheck, Images, Play, Search } from "lucide-react";
-import BeliLink from "@/components/keranjang/BeliLink";
+import PesanLink from "@/components/keranjang/PesanLink";
 import Chip from "@/components/ui/Chip";
 import Avatar from "@/components/ui/Avatar";
 import ProductThumb from "@/components/ui/ProductThumb";
@@ -50,7 +50,7 @@ function ProductTile({ product }: { product: Product }) {
       <span className="flex items-center justify-between gap-2">
         <span className="text-xs text-ink-muted">{product.category}</span>
         {/* Tanpa kreator di Jelajahi: ref "regarfriends" (tidak ada komisi kreator). */}
-        <BeliLink product={product} creator="regarfriends" />
+        <PesanLink product={product} creator="regarfriends" />
       </span>
     </div>
   );

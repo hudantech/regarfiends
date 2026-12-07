@@ -19,11 +19,11 @@ describe("KeranjangCard", () => {
     expect(screen.getByText("+2 produk")).toBeInTheDocument();
   });
 
-  test("Beli opens regarmarket in a new tab with the creator ref", () => {
+  test("Pesan opens the RegarMarket design template in a new tab with the creator ref", () => {
     render(<KeranjangCard products={p3} creator="regarsport_official" onOpenSheet={() => {}} />);
-    const beli = screen.getByRole("link", { name: /Beli Kemeja Nataru Maroon/ });
-    expect(beli).toHaveAttribute("href", "https://regarmarket.id/search?q=DSBRDR324924&ref=regarsport_official");
-    expect(beli).toHaveAttribute("target", "_blank");
+    const pesan = screen.getByRole("link", { name: /Pesan Kemeja Nataru Maroon/ });
+    expect(pesan).toHaveAttribute("href", "https://regarmarket.id/desain/DSBRDR324924?ref=regarsport_official");
+    expect(pesan).toHaveAttribute("target", "_blank");
   });
 
   test("tapping the card opens the sheet", async () => {
@@ -35,11 +35,32 @@ describe("KeranjangCard", () => {
 });
 
 describe("KeranjangSheet", () => {
-  test("lists every product with its code and a Beli link", () => {
+  test("one product shows its key specifications with Detail spesifikasi and Pesan", () => {
+    render(<KeranjangSheet open products={[p3[0]]} creator="regarsport_official" onClose={() => {}} />);
+    expect(screen.getByRole("dialog", { name: /Kemeja Nataru Maroon/ })).toBeInTheDocument();
+    expect(screen.getByText("Pengguna")).toBeInTheDocument();
+    expect(screen.getByText("Model Kerah")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Detail spesifikasi/ })).toHaveAttribute(
+      "href",
+      "http://localhost:3001/regarmarket/produk/DSBRDR324924",
+    );
+    expect(screen.getByRole("link", { name: /Pesan Kemeja Nataru Maroon/ })).toHaveAttribute(
+      "href",
+      "https://regarmarket.id/desain/DSBRDR324924?ref=regarsport_official",
+    );
+  });
+
+  test("several products are listed first, then one opens to its specifications", async () => {
     render(<KeranjangSheet open products={p3} creator="regarsport_official" onClose={() => {}} />);
-    expect(screen.getByRole("dialog", { name: /Keranjang/ })).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: /^Beli/ })).toHaveLength(3);
-    expect(screen.getByText("DSSBLM324921")).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: /Keranjang \(3\)/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Detail spesifikasi/ })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /Kemeja Nataru Hijau/ }));
+    expect(screen.getByRole("link", { name: /Detail spesifikasi/ })).toHaveAttribute(
+      "href",
+      "http://localhost:3001/regarmarket/produk/DSSBLM324921",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Kembali ke daftar produk" }));
+    expect(screen.queryByRole("link", { name: /Detail spesifikasi/ })).toBeNull();
   });
 
   test("Escape closes the sheet", async () => {
