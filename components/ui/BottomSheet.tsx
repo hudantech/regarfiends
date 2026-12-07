@@ -15,7 +15,7 @@ export default function BottomSheet({ open, onClose, title, children }: Props) {
   if (!open) return null;
 
   return (
-    <div className="absolute inset-0 z-40 flex flex-col justify-end">
+    <div className="fixed inset-y-0 left-1/2 z-40 flex w-full max-w-[430px] -translate-x-1/2 flex-col justify-end">
       <button type="button" aria-label="Tutup" className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div
         role="dialog"

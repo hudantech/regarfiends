@@ -1,10 +1,13 @@
 import PageTopBar from "@/components/nav/PageTopBar";
+import UnggahForm from "@/components/unggah/UnggahForm";
+import { getProducts } from "@/lib/data";
 
-export default function UnggahPage() {
+export default async function UnggahPage() {
+  const products = await getProducts();
   return (
-    <div className="flex h-full flex-col overflow-y-auto">
+    <div className="relative h-full overflow-y-auto">
       <PageTopBar title="Unggah konten" />
-      <p className="px-4 text-sm text-ink-muted">Segera hadir</p>
+      <UnggahForm products={products} />
     </div>
   );
 }
