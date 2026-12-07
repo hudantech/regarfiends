@@ -5,16 +5,16 @@ import userEvent from "@testing-library/user-event";
 import { Activity } from "react";
 import { beforeAll, beforeEach, expect, test, vi } from "vitest";
 import VideoMedia from "@/components/feed/VideoMedia";
-import UnggahForm from "@/components/unggah/UnggahForm";
-import { getProducts } from "@/lib/data";
-import type { Product } from "@/lib/types";
+import UnggahFlow from "@/components/unggah/UnggahFlow";
+import { getCatalog } from "@/lib/data";
+import type { Catalog } from "@/lib/unggah/rules";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
-let products: Product[];
+let catalog: Catalog;
 beforeAll(async () => {
-  products = await getProducts();
+  catalog = await getCatalog();
 });
 let pause: ReturnType<typeof vi.fn>;
 beforeEach(() => {
@@ -39,38 +39,40 @@ test("the active video pauses when its route is hidden", () => {
   expect(pause).toHaveBeenCalled();
 });
 
+const flow = (mode: "visible" | "hidden") => (
+  <Activity mode={mode}>
+    <UnggahFlow catalog={catalog} ownPosts={[]} />
+  </Activity>
+);
+
+async function toStep2(u: ReturnType<typeof userEvent.setup>) {
+  await u.selectOptions(screen.getByLabelText("Segmen"), "hobi--memancing");
+  await u.click(screen.getByRole("button", { name: "Buat konten biasa tanpa keranjang" }));
+  await u.upload(screen.getByLabelText("Pilih foto atau video"), new File(["x"], "a.mp4", { type: "video/mp4" }));
+}
+
 test("hiding Unggah keeps the chosen preview alive", async () => {
-  const ui = (mode: "visible" | "hidden") => (
-    <Activity mode={mode}>
-      <UnggahForm products={products} />
-    </Activity>
-  );
-  const { rerender } = render(ui("visible"));
-  await userEvent.setup({ applyAccept: false }).upload(
-    screen.getByLabelText("Pilih video atau foto"),
-    new File(["x"], "a.mp4", { type: "video/mp4" }),
-  );
-  rerender(ui("hidden"));
-  rerender(ui("visible"));
+  const { rerender } = render(flow("visible"));
+  await toStep2(userEvent.setup({ applyAccept: false }));
+  rerender(flow("hidden"));
+  rerender(flow("visible"));
   expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+  expect(screen.getByTestId("preview")).toBeInTheDocument();
 });
 
-test("after Posting, coming back to Unggah shows a fresh form", async () => {
+test("after publishing, coming back to Unggah shows a fresh step 1", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const u = userEvent.setup({ applyAccept: false, advanceTimers: vi.advanceTimersByTime });
-  const ui = (mode: "visible" | "hidden") => (
-    <Activity mode={mode}>
-      <UnggahForm products={products} />
-    </Activity>
-  );
-  const { rerender } = render(ui("visible"));
-  await u.upload(screen.getByLabelText("Pilih video atau foto"), new File(["x"], "a.mp4", { type: "video/mp4" }));
-  await u.click(screen.getByRole("button", { name: "Posting" }));
+  const { rerender } = render(flow("visible"));
+  await toStep2(u);
+  await u.type(screen.getByLabelText(/Judul cerita/), "Strike");
+  await u.click(screen.getByRole("button", { name: "Terbitkan konten" }));
+  await screen.findByRole("status");
   act(() => vi.advanceTimersByTime(1500));
-  expect(push).toHaveBeenCalledWith("/");
-  rerender(ui("hidden"));
-  rerender(ui("visible"));
+  expect(push).toHaveBeenCalled();
+  rerender(flow("hidden"));
+  rerender(flow("visible"));
   expect(screen.queryByRole("status")).toBeNull();
-  expect(screen.getByRole("button", { name: "Posting" })).toBeDisabled();
+  expect((screen.getByLabelText("Segmen") as HTMLSelectElement).value).toBe("");
   vi.useRealTimers();
 });
