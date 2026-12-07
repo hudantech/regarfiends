@@ -69,7 +69,9 @@ export const posts: Post[] = [
   {
     id: "post-3",
     creator: "sari.lari",
-    media: { kind: "video"Intip update bahan dari Regarsport buat pesanan hoodie Running Edition 3 komunitas lari kami! Bahannya ringan dan nggak gerah walau dipakai lari sampai 10K. Desainnya kami pilih bareng-bareng, warnanya ngejreng biar gampang saling cari di keramaian. Kami lari tiap Minggu jam 5.30, yang mau gabung kabari di komentar ya! #regarfriends #larikomunitas #runningedition"r ya! #regarfriends #larikomunitas #runningedition",
+    media: { kind: "video", src: "/media/video-2.mp4" },
+    caption:
+      "Intip update bahan dari Regarsport buat pesanan hoodie Running Edition 3 komunitas lari kami! Bahannya ringan dan nggak gerah walau dipakai lari sampai 10K. Desainnya kami pilih bareng-bareng, warnanya ngejreng biar gampang saling cari di keramaian. Kami lari tiap Minggu jam 5.30, yang mau gabung kabari di komentar ya! #regarfriends #larikomunitas #runningedition",
     productCodes: ["DSSBLM184866", "TIDAKADA999"],
     likes: 3120,
     comments: 87,
