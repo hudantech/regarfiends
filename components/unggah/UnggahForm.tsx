@@ -36,20 +36,33 @@ export default function UnggahForm({ products }: { products: Product[] }) {
   const [query, setQuery] = useState("");
   const [posted, setPosted] = useState(false);
 
-  // Bersihkan URL preview lama saat diganti atau saat halaman ditinggalkan.
-  useEffect(() => () => picked?.urls.forEach((u) => URL.revokeObjectURL(u)), [picked]);
+  // URL preview dicabut hanya saat diganti atau form direset. Bukan di cleanup effect,
+  // karena Next 16 menyembunyikan route (bukan unmount) dan preview harus tetap hidup.
+  function replacePicked(next: Picked | null) {
+    setPicked((prev) => {
+      prev?.urls.forEach((u) => URL.revokeObjectURL(u));
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (!posted) return;
-    const t = setTimeout(() => router.push("/"), 1500);
+    const t = setTimeout(() => {
+      replacePicked(null);
+      setCaption("");
+      setSelected([]);
+      setError(null);
+      setPosted(false);
+      router.push("/");
+    }, 1500);
     return () => clearTimeout(t);
   }, [posted, router]);
 
   function onFiles(list: FileList | null) {
     const { picked: next, error: err } = validate(Array.from(list ?? []));
     setError(err ?? null);
-    if (next) setPicked(next);
-    else if (err) setPicked(null);
+    if (next) replacePicked(next);
+    else if (err) replacePicked(null);
   }
 
   const toggle = (code: string) =>

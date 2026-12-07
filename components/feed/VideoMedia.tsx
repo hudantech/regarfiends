@@ -24,6 +24,8 @@ export default function VideoMedia({ src, isActive, muted, onToggleMute }: Props
     } else {
       video.pause();
     }
+    // Next 16 menyembunyikan route lama (bukan unmount): video harus berhenti saat Beranda ditinggalkan.
+    return () => video.pause();
   }, [isActive]);
 
   function togglePlay() {
