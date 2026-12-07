@@ -1,10 +1,35 @@
+import { ShoppingBag } from "lucide-react";
 import PageTopBar from "@/components/nav/PageTopBar";
+import Avatar from "@/components/ui/Avatar";
+import { getNotifications } from "@/lib/data";
 
-export default function NotifPage() {
+export default async function NotifPage() {
+  const items = await getNotifications();
   return (
-    <div className="flex h-full flex-col overflow-y-auto">
+    <div className="h-full overflow-y-auto">
       <PageTopBar title="Notifikasi" />
-      <p className="px-4 text-sm text-ink-muted">Segera hadir</p>
+      <ul className="flex flex-col">
+        {items.map((n) => (
+          <li key={n.id} className="flex items-center gap-3 px-4 py-3">
+            {n.type === "sale" ? (
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-chip text-regar-orange">
+                <ShoppingBag size={22} aria-hidden />
+              </span>
+            ) : (
+              <Avatar creator={{ displayName: n.actor }} size={44} />
+            )}
+            <p className="min-w-0 flex-1 text-sm text-ink">
+              {n.type === "sale" ? (
+                <span className="font-semibold">Penjualan baru · </span>
+              ) : (
+                <span className="font-semibold">@{n.actor} </span>
+              )}
+              {n.text}
+            </p>
+            <span className="shrink-0 text-xs text-ink-muted">{n.time}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
