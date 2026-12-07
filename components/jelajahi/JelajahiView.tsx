@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Images, Play, Search } from "lucide-react";
+import { BadgeCheck, Images, Play, Search } from "lucide-react";
 import BeliLink from "@/components/keranjang/BeliLink";
 import Chip from "@/components/ui/Chip";
+import Avatar from "@/components/ui/Avatar";
 import ProductThumb from "@/components/ui/ProductThumb";
 import { formatCount, formatRupiah } from "@/lib/format";
-import type { FeedItem, Product } from "@/lib/types";
+import { trendingHashtags } from "@/lib/hashtags";
+import type { Creator, FeedItem, Product } from "@/lib/types";
 
 const FILTERS = ["Semua", "Video", "Foto"] as const;
 type Filter = (typeof FILTERS)[number];
@@ -54,7 +56,32 @@ function ProductTile({ product }: { product: Product }) {
   );
 }
 
-export default function JelajahiView({ posts, products }: { posts: FeedItem[]; products: Product[] }) {
+function CreatorCard({ creator }: { creator: Creator }) {
+  const [following, setFollowing] = useState(false);
+  return (
+    <div className="flex w-36 shrink-0 flex-col items-center gap-1 rounded-2xl border border-hairline p-3 text-center">
+      <Avatar creator={creator} size={56} />
+      <span className="flex max-w-full items-center gap-1 text-sm font-semibold text-ink">
+        <span className="truncate">{creator.displayName}</span>
+        {creator.verified && <BadgeCheck size={14} className="shrink-0 fill-regar-orange text-on-media" aria-label="Terverifikasi" />}
+      </span>
+      <span className="max-w-full truncate text-xs text-ink-muted">@{creator.username}</span>
+      <span className="text-xs text-ink-muted">{formatCount(creator.followers)} pengikut</span>
+      <button
+        type="button"
+        onClick={() => setFollowing((f) => !f)}
+        aria-label={following ? `Berhenti mengikuti @${creator.username}` : `Ikuti @${creator.username}`}
+        className={`mt-1 min-h-9 w-full rounded-full text-sm font-semibold ${
+          following ? "border border-hairline text-ink" : "bg-regar-orange text-on-media active:bg-regar-orange-pressed"
+        }`}
+      >
+        {following ? "Mengikuti" : "Ikuti"}
+      </button>
+    </div>
+  );
+}
+
+export default function JelajahiView({ posts, products, creators }: { posts: FeedItem[]; products: Product[]; creators: Creator[] }) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("Semua");
   const q = query.trim().toLowerCase();
@@ -70,6 +97,7 @@ export default function JelajahiView({ posts, products }: { posts: FeedItem[]; p
   );
   const shownProducts = useMemo(() => products.filter((p) => !q || matches(q, p.name, p.code)), [products, q]);
   const empty = shownPosts.length === 0 && shownProducts.length === 0;
+  const tags = useMemo(() => trendingHashtags(posts.map((p) => p.caption), 6), [posts]);
 
   return (
     <div className="flex flex-col gap-4 px-4 pb-6">
@@ -90,6 +118,34 @@ export default function JelajahiView({ posts, products }: { posts: FeedItem[]; p
           <Chip key={f} label={f} selected={filter === f} onClick={() => setFilter(f)} />
         ))}
       </div>
+
+      {!q && (
+        <>
+          <section className="flex flex-col gap-2">
+            <h2 className="text-base font-semibold text-ink">Tagar populer</h2>
+            <div className="flex flex-wrap gap-2">
+              {tags.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setQuery(t)}
+                  className="min-h-9 rounded-full bg-surface-chip px-3 text-sm font-medium text-ink"
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className="flex flex-col gap-3">
+            <h2 className="text-base font-semibold text-ink">Kreator populer</h2>
+            <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4">
+              {creators.map((c) => (
+                <CreatorCard key={c.username} creator={c} />
+              ))}
+            </div>
+          </section>
+        </>
+      )}
 
       {empty ? (
         <p className="py-12 text-center text-sm text-ink-muted">Tidak ada hasil untuk “{query.trim()}”</p>

@@ -14,13 +14,10 @@ function Stat({ label, value }: { label: string; value: string }) {
 export default function EarningsCard({ earnings }: { earnings: Earnings }) {
   return (
     <section aria-labelledby="penghasilan" className="flex flex-col gap-3 rounded-2xl border border-hairline bg-canvas p-4">
-      <div className="flex items-center justify-between">
-        <h2 id="penghasilan" className="flex items-center gap-2 text-base font-semibold text-ink">
-          <Wallet size={20} className="text-regar-orange" aria-hidden />
-          Penghasilan
-        </h2>
-        <span className="rounded-full bg-surface-chip px-2 py-0.5 text-[11px] font-medium text-ink-muted">Data contoh</span>
-      </div>
+      <h2 id="penghasilan" className="flex items-center gap-2 text-base font-semibold text-ink">
+        <Wallet size={20} className="text-regar-orange" aria-hidden />
+        Penghasilan
+      </h2>
       <div className="flex flex-col">
         <span className="text-xs text-ink-muted">Komisi bulan ini</span>
         <span className="text-2xl leading-[1.3] font-bold text-ink">{formatRupiah(earnings.monthTotal)}</span>

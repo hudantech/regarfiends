@@ -66,13 +66,13 @@ test("the caption counter tracks length", async () => {
   expect(screen.getByText("4/2200")).toBeInTheDocument();
 });
 
-test("Posting shows the prototype notice then returns home", async () => {
+test("Posting confirms the upload then returns home", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const u = userEvent.setup({ applyAccept: false, advanceTimers: vi.advanceTimersByTime });
   render(<UnggahForm products={products} />);
   await u.upload(pick(), new File(["x"], "a.mp4", { type: "video/mp4" }));
   await u.click(screen.getByRole("button", { name: "Posting" }));
-  expect(screen.getByRole("status")).toHaveTextContent("Prototype: konten tidak disimpan");
+  expect(screen.getByRole("status")).toHaveTextContent("Konten berhasil diunggah");
   act(() => vi.advanceTimersByTime(1500));
   expect(push).toHaveBeenCalledWith("/");
 });

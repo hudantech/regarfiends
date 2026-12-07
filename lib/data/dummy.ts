@@ -82,6 +82,8 @@ export const posts: Post[] = [
 
 export const currentUsername = "sari.lari";
 
+export const likedPostIds = ["post-1", "post-2"];
+
 export const earnings: Earnings = { monthTotal: 245000, pending: 82000, clicks: 1340, orders: 17 };
 
 export const notifications: Notification[] = [

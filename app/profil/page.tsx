@@ -1,13 +1,13 @@
-import Link from "next/link";
-import { Images, Play } from "lucide-react";
+import { Settings, Share2 } from "lucide-react";
 import PageTopBar from "@/components/nav/PageTopBar";
 import EarningsCard from "@/components/profil/EarningsCard";
+import ProfilTabs from "@/components/profil/ProfilTabs";
 import Avatar from "@/components/ui/Avatar";
 import { getCurrentUser } from "@/lib/data";
 import { formatCount } from "@/lib/format";
 
 export default async function ProfilPage() {
-  const { creator, posts, earnings } = await getCurrentUser();
+  const { creator, posts, liked, earnings } = await getCurrentUser();
   const stats = [
     { label: "Mengikuti", value: creator.following },
     { label: "Pengikut", value: creator.followers },
@@ -16,11 +16,18 @@ export default async function ProfilPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <PageTopBar title="Profil" />
-      <div className="flex flex-col items-center gap-2 px-4 pt-2">
-        <Avatar creator={creator} size={80} />
-        <h2 className="text-base font-semibold text-ink">@{creator.username}</h2>
-        <div className="flex gap-6">
+      <PageTopBar
+        title={creator.displayName}
+        right={
+          <button type="button" aria-label="Pengaturan" className="-mr-2 flex size-11 items-center justify-center text-ink">
+            <Settings size={22} aria-hidden />
+          </button>
+        }
+      />
+      <div className="flex flex-col items-center gap-3 px-4 pt-2">
+        <Avatar creator={creator} size={88} />
+        <p className="text-base font-semibold text-ink">@{creator.username}</p>
+        <div className="flex gap-8">
           {stats.map((s) => (
             <div key={s.label} className="flex flex-col items-center">
               <span className="text-base font-semibold text-ink">{formatCount(s.value)}</span>
@@ -28,33 +35,26 @@ export default async function ProfilPage() {
             </div>
           ))}
         </div>
-        <button type="button" className="min-h-9 rounded-full border border-hairline px-6 text-sm font-medium text-ink">
-          Edit profil
-        </button>
-        <p className="text-center text-sm text-ink">{creator.bio}</p>
+        <div className="flex gap-2">
+          <button type="button" className="min-h-10 rounded-full border border-hairline px-6 text-sm font-semibold text-ink">
+            Edit profil
+          </button>
+          <button
+            type="button"
+            className="flex min-h-10 items-center gap-1.5 rounded-full border border-hairline px-4 text-sm font-semibold text-ink"
+          >
+            <Share2 size={16} aria-hidden />
+            Bagikan profil
+          </button>
+        </div>
+        <p className="max-w-[300px] text-center text-sm text-ink">{creator.bio}</p>
       </div>
 
       <div className="px-4 py-4">
         <EarningsCard earnings={earnings} />
       </div>
 
-      <h2 className="px-4 pb-2 text-base font-semibold text-ink">Konten saya</h2>
-      <div className="grid grid-cols-3 gap-0.5 pb-4">
-        {posts.map((p) => (
-          <Link key={p.id} href={`/#${p.id}`} className="relative aspect-[3/4] overflow-hidden bg-surface-chip">
-            {p.media.kind === "video" ? (
-              <video src={p.media.src} muted playsInline preload="metadata" className="size-full object-cover" aria-hidden />
-            ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={p.media.images[0]} alt="" className="size-full object-cover" />
-            )}
-            <span className="text-shadow-media absolute bottom-1 left-1 flex items-center gap-1 text-xs font-semibold text-on-media">
-              {p.media.kind === "video" ? <Play size={12} className="fill-on-media" aria-hidden /> : <Images size={12} aria-hidden />}
-              {formatCount(p.likes)}
-            </span>
-          </Link>
-        ))}
-      </div>
+      <ProfilTabs posts={posts} liked={liked} />
     </div>
   );
 }

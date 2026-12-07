@@ -1,6 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import EarningsCard from "@/components/profil/EarningsCard";
+import ProfilTabs from "@/components/profil/ProfilTabs";
+import userEvent from "@testing-library/user-event";
+import { getCurrentUser } from "@/lib/data";
 
 test("summarises this month's commission, pending, clicks and orders", () => {
   render(<EarningsCard earnings={{ monthTotal: 245000, pending: 82000, clicks: 1340, orders: 17 }} />);
@@ -9,5 +12,14 @@ test("summarises this month's commission, pending, clicks and orders", () => {
   expect(screen.getByText("Rp82.000")).toBeInTheDocument();
   expect(screen.getByText("1,3rb")).toBeInTheDocument();
   expect(screen.getByText("17")).toBeInTheDocument();
-  expect(screen.getByText("Data contoh")).toBeInTheDocument();
+  expect(screen.queryByText(/contoh|dummy|prototype/i)).toBeNull();
+});
+
+test("profile tabs switch between own and liked content", async () => {
+  const me = await getCurrentUser();
+  render(<ProfilTabs posts={me.posts} liked={me.liked} />);
+  expect(screen.getByRole("tab", { name: /Konten/ })).toHaveAttribute("aria-selected", "true");
+  expect(screen.getAllByTestId("profile-tile")).toHaveLength(1);
+  await userEvent.click(screen.getByRole("tab", { name: /Disukai/ }));
+  expect(screen.getAllByTestId("profile-tile")).toHaveLength(2);
 });

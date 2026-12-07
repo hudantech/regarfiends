@@ -28,12 +28,25 @@ export async function getProducts(): Promise<Product[]> {
   return dummy.products;
 }
 
-export async function getCurrentUser(): Promise<{ creator: Creator; posts: FeedItem[]; earnings: Earnings }> {
+export async function getCurrentUser(): Promise<{
+  creator: Creator;
+  posts: FeedItem[];
+  liked: FeedItem[];
+  earnings: Earnings;
+}> {
   return {
     creator: findCreator(dummy.currentUsername),
     posts: dummy.posts.filter((p) => p.creator === dummy.currentUsername).map(toFeedItem),
+    liked: dummy.posts.filter((p) => dummy.likedPostIds.includes(p.id)).map(toFeedItem),
     earnings: dummy.earnings,
   };
+}
+
+/** Kreator lain (bukan pengguna saat ini), paling banyak pengikut lebih dulu. */
+export async function getCreators(): Promise<Creator[]> {
+  return dummy.creators
+    .filter((c) => c.username !== dummy.currentUsername)
+    .sort((a, b) => b.followers - a.followers);
 }
 
 export async function getNotifications(): Promise<Notification[]> {

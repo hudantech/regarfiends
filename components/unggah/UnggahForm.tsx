@@ -170,7 +170,7 @@ export default function UnggahForm({ products }: { products: Product[] }) {
 
       {posted && (
         <p role="status" className="fixed inset-x-0 top-4 z-50 mx-auto w-fit rounded-full bg-ink px-4 py-2 text-sm text-on-media">
-          Prototype: konten tidak disimpan
+          Konten berhasil diunggah
         </p>
       )}
 
