@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import BottomNav from "@/components/nav/BottomNav";
 import "./globals.css";
 
 // Poppins disimpan lokal (dari @fontsource/poppins) agar build tidak bergantung pada Google Fonts.
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="font-sans">
         <div className="mx-auto flex h-dvh max-w-[430px] flex-col overflow-hidden bg-canvas">
           <main className="relative min-h-0 flex-1">{children}</main>
+          <BottomNav />
         </div>
       </body>
     </html>
