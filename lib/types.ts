@@ -1,0 +1,51 @@
+export type Product = {
+  code: string;
+  name: string;
+  price: number;
+  category: string;
+  image?: string;
+};
+
+export type Creator = {
+  username: string;
+  displayName: string;
+  bio: string;
+  followers: number;
+  following: number;
+  likes: number;
+  verified?: boolean;
+};
+
+export type Media = { kind: "video"; src: string } | { kind: "carousel"; images: string[] };
+
+export type Post = {
+  id: string;
+  creator: string;
+  media: Media;
+  caption: string;
+  productCodes: string[];
+  likes: number;
+  comments: number;
+  saves: number;
+  shares: number;
+};
+
+export type FeedItem = Omit<Post, "creator" | "productCodes"> & {
+  creator: Creator;
+  products: Product[];
+};
+
+export type Notification = {
+  id: string;
+  type: "like" | "comment" | "follow" | "sale";
+  actor: string;
+  text: string;
+  time: string;
+};
+
+export type Earnings = {
+  monthTotal: number;
+  pending: number;
+  clicks: number;
+  orders: number;
+};

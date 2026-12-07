@@ -1,0 +1,94 @@
+import type { Creator, Earnings, Notification, Post, Product } from "@/lib/types";
+
+// Semua data di file ini adalah DUMMY untuk prototype (PRD Fase 1).
+
+export const products: Product[] = [
+  { code: "DSSBLM166325", name: "Jersey Mancing Phoenix", price: 126999, category: "Sublime" },
+  { code: "DSSBLM184866", name: "Hoodie Running Edition 3", price: 136999, category: "Sublime" },
+  { code: "DSBRDR324924", name: "Kemeja Nataru Maroon", price: 149999, category: "Bordir", image: "/media/nataru-3.jpeg" },
+  { code: "DSSBLM324915", name: "Kemeja Nataru Merah Lengan Panjang", price: 159999, category: "Sublime", image: "/media/nataru-2.jpeg" },
+  { code: "DSSBLM324921", name: "Kemeja Nataru Hijau", price: 154999, category: "Sublime", image: "/media/nataru-2.jpeg" },
+];
+
+export const creators: Creator[] = [
+  {
+    username: "regarsport_official",
+    displayName: "Regarsport",
+    bio: "Sportswear beyond limits. Belanja di regarmarket.id",
+    followers: 128400,
+    following: 12,
+    likes: 2310000,
+    verified: true,
+  },
+  {
+    username: "dimas.mancing",
+    displayName: "Dimas Mancing",
+    bio: "Mancing tiap akhir pekan 🎣",
+    followers: 8420,
+    following: 311,
+    likes: 96100,
+  },
+  {
+    username: "sari.lari",
+    displayName: "Sari",
+    bio: "Admin komunitas lari pagi. Jersey custom tim kami dari Regar 🏃‍♀️",
+    followers: 3150,
+    following: 204,
+    likes: 41800,
+  },
+];
+
+export const posts: Post[] = [
+  {
+    id: "post-1",
+    creator: "dimas.mancing",
+    media: { kind: "video", src: "/media/video-1.mp4" },
+    caption:
+      "Jersey mancing andalan buat trip akhir pekan 🎣 Bahannya adem, warnanya nggak luntur! #regarsport #mancing",
+    productCodes: ["DSSBLM166325"],
+    likes: 12400,
+    comments: 318,
+    saves: 1020,
+    shares: 211,
+  },
+  {
+    id: "post-2",
+    creator: "regarsport_official",
+    media: {
+      kind: "carousel",
+      images: ["/media/nataru-1.jpeg", "/media/nataru-2.jpeg", "/media/nataru-3.jpeg"],
+    },
+    caption:
+      "3 ide apparel untuk meriahkan momen Nataru! Pilih model dan desain yang paling sesuai gayamu 🎄 #nataru #regarmarket",
+    productCodes: ["DSBRDR324924", "DSSBLM324915", "DSSBLM324921"],
+    likes: 48200,
+    comments: 1250,
+    saves: 5300,
+    shares: 960,
+  },
+  {
+    id: "post-3",
+    creator: "sari.lari",
+    media: { kind: "video", src: "/media/video-2.mp4" },
+    caption:
+      "Lari pagi bareng komunitas tiap Minggu jam 5.30 di GBK! Udara masih dingin jadi kami pakai hoodie Running Edition 3 yang ringan dan nggak gerah walau dipakai sampai 10K. Desainnya kami pilih bareng-bareng, warnanya ngejreng biar gampang saling cari di keramaian. Yang mau gabung, kabari di komentar ya! #regarfriends #larikomunitas #runningedition",
+    productCodes: ["DSSBLM184866", "TIDAKADA999"],
+    likes: 3120,
+    comments: 87,
+    saves: 240,
+    shares: 35,
+  },
+];
+
+export const currentUsername = "sari.lari";
+
+export const earnings: Earnings = { monthTotal: 245000, pending: 82000, clicks: 1340, orders: 17 };
+
+export const notifications: Notification[] = [
+  { id: "n1", type: "sale", actor: "regarmarket", text: "Hoodie Running Edition 3 terjual lewat kontenmu · komisi Rp13.700", time: "5 mnt" },
+  { id: "n2", type: "like", actor: "dimas.mancing", text: "menyukai videomu", time: "12 mnt" },
+  { id: "n3", type: "comment", actor: "rina.run", text: "berkomentar: \"Minggu depan ikut ya kak!\"", time: "1 jam" },
+  { id: "n4", type: "follow", actor: "budi.sepeda", text: "mulai mengikutimu", time: "3 jam" },
+  { id: "n5", type: "sale", actor: "regarmarket", text: "Hoodie Running Edition 3 terjual lewat kontenmu · komisi Rp13.700", time: "1 hari" },
+  { id: "n6", type: "like", actor: "regarsport_official", text: "menyukai videomu", time: "2 hari" },
+];
