@@ -118,7 +118,7 @@ export default function ProfilTabs({ posts, liked }: { posts: FeedItem[]; liked:
           )}
         </div>
       ) : (
-        <div role="tabpanel" className="grid grid-cols-3 gap-0.5 pb-4">
+        <div role="tabpanel" className="grid grid-cols-3 gap-0.5 pb-4 md:grid-cols-4 md:gap-1 lg:grid-cols-5">
           {tab === "konten" && published.map((p) => <MyTile key={p.id} post={p} />)}
           {shown.map((p) => (
             <Tile key={p.id} post={p} />

@@ -154,7 +154,7 @@ export default function JelajahiView({ posts, products, creators }: { posts: Fee
           {shownPosts.length > 0 && (
             <section className="flex flex-col gap-3">
               <h2 className="text-base font-semibold text-ink">Konten</h2>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
                 {shownPosts.map((p) => (
                   <PostTile key={p.id} post={p} />
                 ))}
@@ -164,7 +164,7 @@ export default function JelajahiView({ posts, products, creators }: { posts: Fee
           {shownProducts.length > 0 && (
             <section className="flex flex-col gap-3">
               <h2 className="text-base font-semibold text-ink">Produk Regar</h2>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
                 {shownProducts.map((p) => (
                   <ProductTile key={p.code} product={p} />
                 ))}

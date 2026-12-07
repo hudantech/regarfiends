@@ -34,7 +34,7 @@ const BENEFITS = [
 
 export default function PerjalananKreatorPage() {
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="page-scroll">
       <PageTopBar title="Perjalanan kreator" />
       <div className="flex flex-col gap-6 px-4 pb-8">
         <header className="flex flex-col gap-2 pt-2">

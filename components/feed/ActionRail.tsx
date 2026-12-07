@@ -10,10 +10,10 @@ import GabungSheet from "./GabungSheet";
 function RailButton({ label, count, onClick, children }: { label: string; count: number; onClick?: () => void; children: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center">
-      <button type="button" aria-label={label} aria-pressed={onClick ? undefined : undefined} onClick={onClick} className="flex size-11 items-center justify-center text-on-media">
+      <button type="button" aria-label={label} onClick={onClick} className="flex size-11 items-center justify-center text-on-media md:size-12 md:rounded-full md:bg-surface-chip md:text-ink md:hover:bg-hairline md:[&_svg]:filter-none">
         {children}
       </button>
-      <span className="text-shadow-media text-xs text-on-media">{formatCount(count)}</span>
+      <span className="text-shadow-media text-xs text-on-media md:mt-1 md:font-semibold md:text-ink md:[text-shadow:none]">{formatCount(count)}</span>
     </div>
   );
 }
@@ -25,7 +25,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
   const [gabungOpen, setGabungOpen] = useState(false);
 
   return (
-    <div className="absolute right-1 bottom-24 z-10 flex w-14 flex-col items-center gap-3">
+    <div className="absolute right-1 bottom-24 z-10 flex w-14 flex-col items-center gap-3 md:right-auto md:bottom-0 md:left-full md:ml-4">
       <div className="relative mb-2">
         <Avatar creator={item.creator} size={40} className="border-2 border-on-media" />
         <button
@@ -67,7 +67,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
             <Sparkles size={22} aria-hidden />
           </span>
         </button>
-        <span className="text-shadow-media text-xs font-semibold text-on-media">Gabung</span>
+        <span className="text-shadow-media text-xs font-semibold text-on-media md:mt-1 md:text-ink md:[text-shadow:none]">Gabung</span>
       </div>
       <GabungSheet open={gabungOpen} onClose={() => setGabungOpen(false)} />
     </div>

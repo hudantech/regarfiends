@@ -18,12 +18,17 @@ export default function PostItem({ item, isActive, muted, onToggleMute }: Props)
   const hasProducts = item.products.length > 0;
 
   return (
-    <article className="relative size-full overflow-hidden bg-media-black" aria-label={`Konten dari @${item.creator.username}`}>
+    <article
+      className="relative size-full md:aspect-[9/16] md:h-full md:w-auto md:max-w-full"
+      aria-label={`Konten dari @${item.creator.username}`}
+    >
+      <div className="absolute inset-0 overflow-hidden bg-media-black md:rounded-2xl">
       {item.media.kind === "video" ? (
         <VideoMedia src={item.media.src} isActive={isActive} muted={muted} onToggleMute={onToggleMute} />
       ) : (
         <CarouselMedia images={item.media.images} alt={item.title ?? item.caption.split("!")[0]} onIndexChange={setSlide} />
       )}
+      </div>
 
       <ActionRail item={item} />
 

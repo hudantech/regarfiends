@@ -18,7 +18,7 @@ export default async function UnggahPage() {
       withBasket: true,
     }));
   return (
-    <div className="relative h-full overflow-y-auto">
+    <div className="page-scroll relative">
       <PageTopBar title="Unggah konten" />
       <Suspense>
         <UnggahEntry catalog={catalog} ownPosts={ownPosts} />

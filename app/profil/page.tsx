@@ -15,7 +15,7 @@ export default async function ProfilPage() {
   ];
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="page-scroll-wide">
       <PageTopBar
         title={creator.displayName}
         right={

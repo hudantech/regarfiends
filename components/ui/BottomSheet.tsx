@@ -28,7 +28,7 @@ export default function BottomSheet({ open, onClose, title, children }: Props) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-y-0 left-1/2 z-40 flex w-full max-w-[430px] -translate-x-1/2 flex-col justify-end">
+    <div className="fixed inset-0 z-40 flex flex-col items-center justify-end md:justify-center md:p-6">
       <button type="button" aria-label="Tutup" className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div
         ref={dialogRef}
@@ -36,7 +36,7 @@ export default function BottomSheet({ open, onClose, title, children }: Props) {
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="animate-sheet-up relative flex max-h-[70%] flex-col rounded-t-2xl bg-canvas shadow-[0_-8px_24px_rgba(0,0,0,0.12)] outline-none"
+        className="animate-sheet-up relative flex max-h-[70%] w-full max-w-[430px] flex-col rounded-t-2xl bg-canvas shadow-[0_-8px_24px_rgba(0,0,0,0.12)] outline-none md:max-h-[80%] md:max-w-[480px] md:rounded-2xl"
       >
         <div
           data-testid="sheet-handle"
@@ -51,7 +51,7 @@ export default function BottomSheet({ open, onClose, title, children }: Props) {
             if (start != null && end != null && end - start > SWIPE_CLOSE_PX) onClose();
           }}
         >
-          <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-hairline" />
+          <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-hairline md:hidden" />
           <h2 className="px-4 pt-3 pb-2 text-base leading-[1.4] font-semibold text-ink">{title}</h2>
         </div>
         <div className="overflow-y-auto px-4 pb-[calc(16px+env(safe-area-inset-bottom))]">{children}</div>

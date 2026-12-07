@@ -2,14 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bell, Compass, Home, Plus, User } from "lucide-react";
-
-const items = [
-  { href: "/", label: "Beranda", Icon: Home },
-  { href: "/jelajahi", label: "Jelajahi", Icon: Compass },
-  { href: "/notif", label: "Notif", Icon: Bell },
-  { href: "/profil", label: "Profil", Icon: User },
-];
+import { Plus } from "lucide-react";
+import { isActivePath, NAV_ITEMS as items } from "./nav-items";
 
 function NavItem({ href, label, Icon, active }: (typeof items)[number] & { active: boolean }) {
   return (
@@ -26,11 +20,11 @@ function NavItem({ href, label, Icon, active }: (typeof items)[number] & { activ
 
 export default function BottomNav() {
   const pathname = usePathname();
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => isActivePath(pathname, href);
   const [beranda, jelajahi, notif, profil] = items;
 
   return (
-    <nav className="shrink-0 border-t border-hairline bg-canvas pb-[env(safe-area-inset-bottom)]">
+    <nav className="shrink-0 border-t md:hidden border-hairline bg-canvas pb-[env(safe-area-inset-bottom)]">
       <div className="flex h-16 items-center justify-around px-2">
         <NavItem {...beranda} active={isActive(beranda.href)} />
         <NavItem {...jelajahi} active={isActive(jelajahi.href)} />

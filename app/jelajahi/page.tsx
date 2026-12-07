@@ -5,7 +5,7 @@ import { getCreators, getFeed, getProducts } from "@/lib/data";
 export default async function JelajahiPage() {
   const [posts, products, creators] = await Promise.all([getFeed(), getProducts(), getCreators()]);
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="page-scroll-wide">
       <PageTopBar title="Jelajahi" />
       <JelajahiView posts={posts} products={products} creators={creators} />
     </div>

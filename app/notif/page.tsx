@@ -6,7 +6,7 @@ import { getNotifications } from "@/lib/data";
 export default async function NotifPage() {
   const items = await getNotifications();
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="page-scroll">
       <PageTopBar title="Notifikasi" />
       <ul className="flex flex-col">
         {items.map((n) => (
