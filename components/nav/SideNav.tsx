@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Plus, Route } from "lucide-react";
 import { isActivePath, NAV_ITEMS } from "./nav-items";
+import logo from "@/public/brand/RF_Logo_Primary_RGB.png";
 
 /** Navigasi tablet (ikon) dan desktop (ikon + label). Di ponsel diganti BottomNav. */
 export default function SideNav() {
@@ -13,9 +15,7 @@ export default function SideNav() {
   return (
     <aside className="hidden shrink-0 flex-col gap-6 border-r border-hairline bg-canvas py-5 md:flex md:w-[88px] md:px-2 xl:w-64 xl:px-4">
       <Link href="/" aria-label="Regarfriends" className="flex items-center gap-2 md:justify-center xl:justify-start xl:px-3">
-        <span aria-hidden className="flex size-9 items-center justify-center rounded-xl bg-regar-orange text-sm font-semibold text-on-media">
-          RF
-        </span>
+        <Image src={logo} alt="" aria-hidden width={36} height={36} loading="eager" className="size-9" />
         <span aria-hidden className="hidden text-lg font-semibold text-ink xl:inline">
           regarfriends
         </span>

@@ -1,10 +1,25 @@
 import { Suspense } from "react";
 import PageTopBar from "@/components/nav/PageTopBar";
+import BelumMasuk from "@/components/unggah/BelumMasuk";
 import UnggahEntry from "@/components/unggah/UnggahEntry";
 import { getCatalog, getCurrentUser } from "@/lib/data";
+import { isSignedIn } from "@/lib/session";
 import type { CoveragePost } from "@/lib/unggah/rules";
 
-export default async function UnggahPage() {
+export default function UnggahPage() {
+  return (
+    <div className="page-scroll-wide relative">
+      <PageTopBar title="Unggah konten" />
+      <Suspense>
+        <UnggahContent />
+      </Suspense>
+    </div>
+  );
+}
+
+async function UnggahContent() {
+  if (!(await isSignedIn())) return <BelumMasuk />;
+
   const [catalog, { posts }] = await Promise.all([getCatalog(), getCurrentUser()]);
   // Konten milik pengguna yang sudah terbit di server ikut dihitung cakupannya.
   const ownPosts: CoveragePost[] = posts
@@ -17,12 +32,5 @@ export default async function UnggahPage() {
       productCode: p.products[0].code,
       withBasket: true,
     }));
-  return (
-    <div className="page-scroll relative">
-      <PageTopBar title="Unggah konten" />
-      <Suspense>
-        <UnggahEntry catalog={catalog} ownPosts={ownPosts} />
-      </Suspense>
-    </div>
-  );
+  return <UnggahEntry catalog={catalog} ownPosts={ownPosts} />;
 }

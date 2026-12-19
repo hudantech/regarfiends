@@ -1,13 +1,11 @@
-// Placeholder sampai logo resmi Regarfriends tersedia.
+import Image from "next/image";
+import logo from "@/public/brand/RF_Logo_Primary_RGB.png";
+
+// Logo resmi Regarfriends (RF_Logo_Primary_RGB) + wordmark.
 export default function Logo() {
   return (
     <span className="flex items-center gap-2" aria-label="Regarfriends">
-      <span
-        aria-hidden
-        className="flex size-7 items-center justify-center rounded-lg bg-regar-orange text-xs font-semibold text-on-media"
-      >
-        RF
-      </span>
+      <Image src={logo} alt="" aria-hidden width={28} height={28} loading="eager" className="size-7" />
       <span aria-hidden className="text-base font-semibold text-ink">
         regarfriends
       </span>

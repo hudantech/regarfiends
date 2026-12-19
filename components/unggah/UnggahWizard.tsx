@@ -1,32 +1,33 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
+import { Check } from "lucide-react";
 import { getMedia } from "@/lib/my-posts/media";
 import { saveMyPost, useMyPosts, type StoredPost } from "@/lib/my-posts/store";
 import { categoryCoverage, readBarcode, validateBinding, type Barcode, type Catalog, type CoveragePost } from "@/lib/unggah/rules";
 import type { KeranjangKind } from "@/lib/types";
 import StepCerita from "./StepCerita";
-import StepRujukan from "./StepRujukan";
+import StepProduk from "./StepProduk";
+import StepSegmen from "./StepSegmen";
 
 export type PickedMedia = { kind: "video" | "carousel"; files: Blob[]; urls: string[] };
 
 export type WizardState = {
-  step: 1 | 2;
+  step: 1 | 2 | 3;
   route: "content" | "testimonial";
   segmentId: string;
   categoryId: string;
   kind: KeranjangKind;
   productCode: string;
-  plain: boolean;
   sku: string | null;
   po: string | null;
   barcode: string | null;
   barcodeStatus: "idle" | "ok" | "fail";
   title: string;
   caption: string;
-  withBasket: boolean;
-  skuConfirmed: boolean;
 };
+
+const STEPS = ["Pilih produk", "Pilih segmen", "Upload konten"] as const;
 
 const MAX_BYTES = 100 * 1024 * 1024;
 const MAX_PHOTOS = 10;
@@ -53,37 +54,32 @@ function initialState(catalog: Catalog, draft?: StoredPost, barcode?: string | n
     categoryId: "",
     kind: "custom",
     productCode: "",
-    plain: false,
     sku: null,
     po: null,
     barcode: null,
     barcodeStatus: "idle",
     title: "",
     caption: "",
-    withBasket: true,
-    skuConfirmed: false,
   };
   if (draft) {
     return {
       ...base,
-      step: 2,
+      step: draft.productCode ? 3 : 1,
       route: draft.route,
       segmentId: draft.segmentId,
       categoryId: draft.categoryId ?? "",
       kind: draft.kind,
       productCode: draft.productCode ?? "",
-      plain: !draft.productCode,
       sku: draft.sku,
       po: draft.po,
       barcode: draft.barcode,
       barcodeStatus: draft.barcode ? "ok" : "idle",
       title: draft.title,
       caption: draft.caption,
-      withBasket: draft.productCode ? draft.withBasket : true,
     };
   }
   const read = barcode ? readBarcode(catalog, barcode) : null;
-  if (barcode) return { ...base, route: "testimonial", ...(read ? fromBarcode(read) : { barcodeStatus: "fail" }) };
+  if (read) return { ...base, ...fromBarcode(read), step: 2 };
   return base;
 }
 
@@ -150,34 +146,50 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
     replaceMedia({ kind: r.kind, files, urls: files.map((f) => URL.createObjectURL(f)) });
   }
 
-  function readCode(code: string) {
+  /** Barcode packing: produk, segmen, dan PO terisi; langsung ke pilih segmen. */
+  function readCode(code: string): boolean {
     const b = readBarcode(catalog, code);
-    set(b ? fromBarcode(b) : { barcodeStatus: "fail", barcode: null, po: null });
+    if (!b) return false;
+    set({ ...fromBarcode(b), step: 2 });
+    return true;
   }
 
-  function next() {
-    if (!s.productCode) return setError("Pilih satu produk rujukan terlebih dahulu.");
+  function pickProduct(code: string) {
+    const p = catalog.products.find((x) => x.code === code);
+    if (!p) return;
+    // Ganti produk = rujukan baru; segmen lama dipertahankan hanya jika masih cocok.
+    const keepSegment = p.segmentIds?.includes(s.segmentId) ? s.segmentId : "";
+    set({
+      productCode: code,
+      kind: p.kind ?? "custom",
+      categoryId: p.categoryId ?? "",
+      sku: p.sku ?? null,
+      segmentId: keepSegment,
+      route: "content",
+      po: null,
+      barcode: null,
+      barcodeStatus: "idle",
+    });
+  }
+
+  function toSegment() {
+    if (!s.productCode) return setError("Pilih satu produk terlebih dahulu.");
+    set({ step: 2 });
+  }
+
+  function toStory() {
+    if (!s.segmentId) return setError("Pilih segmen untuk kontenmu.");
     const r = validateBinding(catalog, s, s.productCode);
     if (!r.ok) return setError(r.reason);
-    set({ step: 2, plain: false });
-  }
-
-  function plain() {
-    if (!s.segmentId) return setError("Pilih segmen untuk mengelompokkan konten biasa.");
-    set({ step: 2, plain: true });
+    set({ step: 3 });
   }
 
   async function submit(status: StoredPost["status"]) {
+    if (!s.productCode) return setError("Pilih satu produk terlebih dahulu.");
     if (!s.title.trim()) return setError("Isi judul konten terlebih dahulu.");
-    if (!catalog.segments.some((x) => x.id === s.segmentId)) return setError("Segmen belum valid.");
     if (status === "published" && !media) return setError("Pilih foto atau video terlebih dahulu.");
-    const productCode = s.plain ? null : s.productCode || null;
-    const withBasket = Boolean(productCode && s.withBasket);
-    if (status === "published" && withBasket) {
-      if (s.kind === "ready" && !s.skuConfirmed) return setError("Konfirmasi bahwa SKU pada konten sama dengan produk sematan.");
-      const r = validateBinding(catalog, s, productCode!);
-      if (!r.ok) return setError(r.reason);
-    }
+    const r = validateBinding(catalog, s, s.productCode);
+    if (!r.ok) return setError(r.reason);
     const now = Date.now();
     const post: StoredPost = {
       id: draft?.id ?? `rf-${now}`,
@@ -188,8 +200,8 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
       categoryId: s.categoryId || null,
       kind: s.kind,
       sku: s.kind === "ready" ? s.sku : null,
-      productCode,
-      withBasket,
+      productCode: s.productCode,
+      withBasket: true,
       po: s.po,
       barcode: s.barcode,
       title: s.title.trim(),
@@ -202,10 +214,7 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
       return setError("Foto/video belum berhasil disimpan. Coba berkas yang lebih kecil.");
     }
     if (status === "draft") return onDone("Draft tersimpan; belum dihitung sebagai kategori tercakup.", "/profil");
-    onDone(
-      withBasket ? "Konten terbit dengan Keranjang RegarMarket." : "Konten terbit; rujukan kategori tersimpan untuk sematan berikutnya.",
-      `/#${post.id}`,
-    );
+    onDone("Konten terbit dengan Keranjang RegarMarket.", `/#${post.id}`);
   }
 
   return (
@@ -213,42 +222,60 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
       <header className="flex flex-col gap-1">
         <p className="text-[11px] font-semibold tracking-wide text-regar-orange">LENGKAPI CERITA, BUKA PELUANG</p>
         <p className="text-sm text-ink-muted">Satu cerita. Satu produk. Banyak inspirasi.</p>
-        <ol className="mt-2 flex gap-2" aria-label="Langkah unggah">
-          {(["Segmen & produk", "Cerita & terbitkan"] as const).map((label, i) => {
-            const current = s.step === i + 1;
+        <ol className="mt-3 flex items-start" aria-label="Langkah unggah">
+          {STEPS.map((label, i) => {
+            const n = i + 1;
+            const current = s.step === n;
+            const done = s.step > n;
             return (
-              <li
-                key={label}
-                aria-current={current ? "step" : undefined}
-                className={`flex flex-1 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold ${current ? "border-regar-orange text-ink" : "border-hairline text-ink-muted"}`}
-              >
-                <span className={current ? "text-regar-orange" : ""}>0{i + 1}</span>
-                {label}
-              </li>
+              <Fragment key={label}>
+                {i > 0 && (
+                  <li aria-hidden className={`mt-3.5 h-0.5 flex-1 rounded-full ${s.step >= n ? "bg-regar-orange" : "bg-hairline"}`} />
+                )}
+                <li aria-current={current ? "step" : undefined} className="flex w-20 shrink-0 flex-col items-center gap-1 text-center">
+                  <span
+                    className={`flex size-7 items-center justify-center rounded-full text-xs font-semibold ${
+                      current
+                        ? "bg-regar-orange text-on-media"
+                        : done
+                          ? "border-2 border-regar-orange text-regar-orange"
+                          : "border-2 border-hairline text-ink-muted"
+                    }`}
+                  >
+                    {done ? <Check size={14} strokeWidth={3} aria-hidden /> : n}
+                  </span>
+                  <span className={`text-xs ${current ? "font-semibold text-ink" : done ? "font-medium text-ink" : "text-ink-muted"}`}>{label}</span>
+                </li>
+              </Fragment>
             );
           })}
         </ol>
       </header>
 
-      {s.step === 1 ? (
-        <StepRujukan
+      {s.step === 1 && (
+        <StepProduk catalog={catalog} productCode={s.productCode} onPick={pickProduct} onReadCode={readCode} onNext={toSegment} error={error} />
+      )}
+      {s.step === 2 && (
+        <StepSegmen
           catalog={catalog}
           coverage={coverage}
-          state={s}
-          set={set}
-          onReadCode={readCode}
-          onNext={next}
-          onPlain={plain}
+          productCode={s.productCode}
+          segmentId={s.segmentId}
+          po={s.po}
+          onChoose={(segmentId) => set({ segmentId })}
+          onBack={() => set({ step: 1 })}
+          onNext={toStory}
           error={error}
         />
-      ) : (
+      )}
+      {s.step === 3 && (
         <StepCerita
           catalog={catalog}
           state={s}
           set={set}
           media={media}
           onPickFiles={pickFiles}
-          onBack={() => set({ step: 1 })}
+          onBack={() => set({ step: 2 })}
           onSubmit={submit}
           busy={busy}
           error={error}

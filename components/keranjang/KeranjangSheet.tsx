@@ -60,7 +60,7 @@ export default function KeranjangSheet({ open, onClose, products, creator }: Pro
   };
 
   return (
-    <BottomSheet open={open} onClose={close} title={single ? single.name : `Keranjang (${products.length})`}>
+    <BottomSheet variant="bottom" open={open} onClose={close} title={single ? single.name : `Keranjang (${products.length})`}>
       {chosen ? (
         <div className="flex flex-col gap-3">
           {!single && (

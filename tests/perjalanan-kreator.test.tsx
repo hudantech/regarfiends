@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import PerjalananKreatorPage from "@/app/perjalanan-kreator/page";
+import PerjalananKreatorPage from "@/app/(landing)/perjalanan-kreator/page";
 
 test("walks through the four creator steps and ends with sign-up", () => {
   const { container } = render(<PerjalananKreatorPage />);

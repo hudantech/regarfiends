@@ -45,15 +45,18 @@ const flow = (mode: "visible" | "hidden") => (
   </Activity>
 );
 
-async function toStep2(u: ReturnType<typeof userEvent.setup>) {
-  await u.selectOptions(screen.getByLabelText("Segmen"), "hobi--memancing");
-  await u.click(screen.getByRole("button", { name: "Buat konten biasa tanpa keranjang" }));
+async function toUpload(u: ReturnType<typeof userEvent.setup>) {
+  await u.type(screen.getByLabelText("Cari produk"), "Hoodie Running");
+  await u.click(screen.getByRole("button", { name: /Hoodie Running Edition 3/ }));
+  await u.click(screen.getByRole("button", { name: /Lanjut pilih segmen/ }));
+  await u.click(screen.getByRole("button", { name: /Lari/ }));
+  await u.click(screen.getByRole("button", { name: /Lanjut upload konten/ }));
   await u.upload(screen.getByLabelText("Pilih foto atau video"), new File(["x"], "a.mp4", { type: "video/mp4" }));
 }
 
 test("hiding Unggah keeps the chosen preview alive", async () => {
   const { rerender } = render(flow("visible"));
-  await toStep2(userEvent.setup({ applyAccept: false }));
+  await toUpload(userEvent.setup({ applyAccept: false }));
   rerender(flow("hidden"));
   rerender(flow("visible"));
   expect(URL.revokeObjectURL).not.toHaveBeenCalled();
@@ -64,7 +67,7 @@ test("after publishing, coming back to Unggah shows a fresh step 1", async () =>
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const u = userEvent.setup({ applyAccept: false, advanceTimers: vi.advanceTimersByTime });
   const { rerender } = render(flow("visible"));
-  await toStep2(u);
+  await toUpload(u);
   await u.type(screen.getByLabelText(/Judul cerita/), "Strike");
   await u.click(screen.getByRole("button", { name: "Terbitkan konten" }));
   await screen.findByRole("status");
@@ -73,6 +76,7 @@ test("after publishing, coming back to Unggah shows a fresh step 1", async () =>
   rerender(flow("hidden"));
   rerender(flow("visible"));
   expect(screen.queryByRole("status")).toBeNull();
-  expect((screen.getByLabelText("Segmen") as HTMLSelectElement).value).toBe("");
+  expect(screen.getByText("Pilih produk").closest("li")).toHaveAttribute("aria-current", "step");
+  expect(screen.getByLabelText("Cari produk")).toHaveValue("");
   vi.useRealTimers();
 });
