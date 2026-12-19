@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { SITE_URL } from "@/lib/share";
 import "./globals.css";
 
 // Poppins disimpan lokal (dari @fontsource/poppins) agar build tidak bergantung pada Google Fonts.
@@ -15,6 +16,7 @@ const poppins = localFont({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Regarfriends",
   description: "TikTok-nya ekosistem Regar: tonton, lihat keranjangnya, beli di regarmarket.",
 };

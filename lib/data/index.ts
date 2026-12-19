@@ -2,11 +2,14 @@ import type { Creator, Earnings, FeedItem, Notification, Post, Product } from "@
 import type { Catalog } from "@/lib/unggah/rules";
 import { catalogProducts } from "./catalog-products";
 import * as dummy from "./dummy";
+import { productMotifs } from "./product-motifs";
 import taxonomy from "./taxonomy.json";
 
 // Satu-satunya pintu ke data. Ganti isi fungsi-fungsi ini ke API/database nanti.
 
-const allProducts: Product[] = [...dummy.products, ...catalogProducts];
+const withMotif = (p: Product): Product => (productMotifs[p.code] ? { ...p, motif: productMotifs[p.code] } : p);
+const feedProducts: Product[] = dummy.products.map(withMotif);
+const allProducts: Product[] = [...feedProducts, ...catalogProducts.map(withMotif)];
 
 function findCreator(username: string): Creator {
   const creator = dummy.creators.find((c) => c.username === username);
@@ -29,8 +32,14 @@ export async function getFeed(): Promise<FeedItem[]> {
   return dummy.posts.map(toFeedItem);
 }
 
+/** Satu konten dari feed server; undefined bila tidak ada. */
+export async function getPost(id: string): Promise<FeedItem | undefined> {
+  const post = dummy.posts.find((p) => p.id === id);
+  return post ? toFeedItem(post) : undefined;
+}
+
 export async function getProducts(): Promise<Product[]> {
-  return dummy.products;
+  return feedProducts;
 }
 
 export async function getCurrentUser(): Promise<{

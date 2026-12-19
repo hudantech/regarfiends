@@ -1,13 +1,19 @@
 import { ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/types";
 
-/** Tanpa `size`, thumbnail mengisi penuh wadahnya. */
-export default function ProductThumb({ product, size, rounded = "rounded-lg" }: { product: Product; size?: number; rounded?: string }) {
+type Props = { product: Product; size?: number; rounded?: string; feed?: boolean };
+
+/**
+ * Tanpa `size`, thumbnail mengisi penuh wadahnya.
+ * Di feed (`feed`) produk memakai gambar dari kontennya; di tempat lain memakai motif RegarMarket.
+ */
+export default function ProductThumb({ product, size, rounded = "rounded-lg", feed = false }: Props) {
   const style = size ? { width: size, height: size } : undefined;
   const box = size ? "" : "size-full";
-  if (product.image) {
+  const src = feed ? product.image : (product.motif ?? product.image);
+  if (src) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={product.image} alt="" style={style} className={`${rounded} ${box} shrink-0 bg-surface-chip object-cover`} />;
+    return <img src={src} alt="" loading="lazy" style={style} className={`${rounded} ${box} shrink-0 bg-surface-chip object-cover`} />;
   }
   return (
     <span style={style} className={`${rounded} ${box} flex shrink-0 items-center justify-center bg-surface-chip text-ink-muted`}>

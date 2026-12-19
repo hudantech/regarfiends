@@ -17,7 +17,7 @@ function ProductDetail({ product, creator }: { product: Product; creator: string
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <ProductThumb product={product} size={72} rounded="rounded-xl" />
+        <ProductThumb feed product={product} size={72} rounded="rounded-xl" />
         <div className="flex min-w-0 flex-col">
           <span className="line-clamp-2 text-sm text-ink">{product.name}</span>
           <span className="text-base leading-[1.3] font-bold text-ink">{formatRupiah(product.price)}</span>
@@ -60,7 +60,7 @@ export default function KeranjangSheet({ open, onClose, products, creator }: Pro
   };
 
   return (
-    <BottomSheet variant="bottom" open={open} onClose={close} title={single ? single.name : `Keranjang (${products.length})`}>
+    <BottomSheet open={open} onClose={close} title={single ? single.name : `Keranjang (${products.length})`}>
       {chosen ? (
         <div className="flex flex-col gap-3">
           {!single && (
@@ -81,7 +81,7 @@ export default function KeranjangSheet({ open, onClose, products, creator }: Pro
           {products.map((p) => (
             <li key={p.code}>
               <button type="button" onClick={() => setPicked(p.code)} className="flex min-h-16 w-full items-center gap-3 text-left">
-                <ProductThumb product={p} size={64} rounded="rounded-xl" />
+                <ProductThumb feed product={p} size={64} rounded="rounded-xl" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="line-clamp-2 text-sm text-ink">{p.name}</span>
                   <span className="text-base leading-[1.3] font-bold text-ink">{formatRupiah(p.price)}</span>

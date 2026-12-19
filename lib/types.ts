@@ -4,6 +4,8 @@ export type Product = {
   price: number;
   category: string;
   image?: string;
+  /** Thumbnail motif/desain RegarMarket; dipakai di luar feed. */
+  motif?: string;
   kind?: KeranjangKind;
   categoryId?: string;
   segmentIds?: string[];

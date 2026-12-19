@@ -19,7 +19,7 @@ export default function KeranjangCard({ products, creator, onOpenSheet }: Props)
         aria-label={`Lihat keranjang, ${products.length} produk`}
         className="flex min-w-0 flex-1 items-center gap-2 text-left"
       >
-        <ProductThumb product={first} size={48} />
+        <ProductThumb feed product={first} size={48} />
         <span className="flex min-w-0 flex-col">
           <span className="flex items-center gap-1">
             <ShoppingCart size={16} className="shrink-0 text-regar-orange" aria-hidden />

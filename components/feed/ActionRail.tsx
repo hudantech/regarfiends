@@ -6,6 +6,7 @@ import Avatar from "@/components/ui/Avatar";
 import { formatCount } from "@/lib/format";
 import type { FeedItem } from "@/lib/types";
 import GabungSheet from "./GabungSheet";
+import ShareSheet from "./ShareSheet";
 
 function RailButton({ label, count, onClick, children }: { label: string; count: number; onClick?: () => void; children: React.ReactNode }) {
   return (
@@ -23,6 +24,8 @@ export default function ActionRail({ item }: { item: FeedItem }) {
   const [saved, setSaved] = useState(false);
   const [following, setFollowing] = useState(false);
   const [gabungOpen, setGabungOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shared, setShared] = useState(false);
 
   return (
     <div className="absolute right-1 bottom-24 z-10 flex w-14 flex-col items-center gap-3 md:right-auto md:bottom-0 md:left-full md:ml-4">
@@ -53,7 +56,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
       <RailButton label={saved ? "Batal simpan" : "Simpan"} count={item.saves + (saved ? 1 : 0)} onClick={() => setSaved((s) => !s)}>
         <Bookmark size={28} aria-hidden className={`icon-shadow-media ${saved ? "fill-regar-orange text-regar-orange" : ""}`} />
       </RailButton>
-      <RailButton label="Bagikan" count={item.shares}>
+      <RailButton label="Bagikan" count={item.shares + (shared ? 1 : 0)} onClick={() => setShareOpen(true)}>
         <Share2 size={28} aria-hidden className="icon-shadow-media" />
       </RailButton>
       <div className="flex flex-col items-center">
@@ -70,6 +73,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
         <span className="text-shadow-media text-xs font-semibold text-on-media md:mt-1 md:text-ink md:[text-shadow:none]">Gabung</span>
       </div>
       <GabungSheet open={gabungOpen} onClose={() => setGabungOpen(false)} />
+      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} item={item} onShared={() => setShared(true)} />
     </div>
   );
 }

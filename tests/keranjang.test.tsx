@@ -76,10 +76,12 @@ describe("KeranjangSheet", () => {
   });
 });
 
-test("the keranjang is a bottom sheet with a drag handle on every screen size", async () => {
+test("the keranjang is a bottom sheet on touch screens and a modal with a close button on desktop", async () => {
   const onClose = vi.fn();
   render(<KeranjangSheet open products={p3} creator="regarsport_official" onClose={onClose} />);
-  expect(screen.getByTestId("sheet-handle").querySelector("span")).not.toHaveClass("md:hidden");
-  await userEvent.click(screen.getByRole("button", { name: "Tutup" }));
+  const dialog = screen.getByRole("dialog", { name: /Keranjang/ });
+  expect(dialog).toHaveClass("rounded-t-2xl", "desktop:rounded-2xl");
+  expect(screen.getByTestId("sheet-handle").querySelector("span")).toHaveClass("desktop:hidden");
+  await userEvent.click(screen.getByRole("button", { name: "Tutup Keranjang (3)" }));
   expect(onClose).toHaveBeenCalled();
 });
