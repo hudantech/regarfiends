@@ -1,12 +1,40 @@
-import { Settings, Share2 } from "lucide-react";
+import { Suspense } from "react";
+import { LogOut, Settings, Share2, User } from "lucide-react";
 import PageTopBar from "@/components/nav/PageTopBar";
 import EarningsCard from "@/components/profil/EarningsCard";
 import ProfilTabs from "@/components/profil/ProfilTabs";
 import Avatar from "@/components/ui/Avatar";
+import BelumMasuk from "@/components/unggah/BelumMasuk";
 import { getCurrentUser } from "@/lib/data";
 import { formatCount } from "@/lib/format";
+import { isSignedIn } from "@/lib/session";
+import { keluar } from "@/lib/session-actions";
 
-export default async function ProfilPage() {
+export default function ProfilPage() {
+  return (
+    <div className="page-scroll-wide">
+      <Suspense fallback={<PageTopBar title="Profil" />}>
+        <ProfilContent />
+      </Suspense>
+    </div>
+  );
+}
+
+async function ProfilContent() {
+  if (!(await isSignedIn())) {
+    return (
+      <>
+        <PageTopBar title="Profil" />
+        <BelumMasuk
+          next="/profil"
+          Icon={User}
+          title="Masuk untuk melihat profilmu"
+          description="Lihat konten yang sudah kamu unggah, konten yang kamu sukai, dan komisi dari setiap pesanan."
+        />
+      </>
+    );
+  }
+
   const { creator, posts, liked, earnings } = await getCurrentUser();
   const stats = [
     { label: "Mengikuti", value: creator.following },
@@ -15,13 +43,21 @@ export default async function ProfilPage() {
   ];
 
   return (
-    <div className="page-scroll-wide">
+    <>
       <PageTopBar
         title={creator.displayName}
         right={
-          <button type="button" aria-label="Pengaturan" className="-mr-2 flex size-11 items-center justify-center text-ink">
-            <Settings size={22} aria-hidden />
-          </button>
+          <div className="-mr-2 flex items-center">
+            <button type="button" aria-label="Pengaturan" className="flex size-11 items-center justify-center text-ink">
+              <Settings size={22} aria-hidden />
+            </button>
+            <form action={keluar}>
+              <input type="hidden" name="next" value="/profil" />
+              <button type="submit" aria-label="Keluar" title="Keluar" className="flex size-11 items-center justify-center text-ink">
+                <LogOut size={22} aria-hidden />
+              </button>
+            </form>
+          </div>
         }
       />
       <div className="flex flex-col items-center gap-3 px-4 pt-2">
@@ -55,6 +91,6 @@ export default async function ProfilPage() {
       </div>
 
       <ProfilTabs posts={posts} liked={liked} />
-    </div>
+    </>
   );
 }
