@@ -26,7 +26,6 @@ async function ProfilContent() {
       <>
         <PageTopBar title="Profil" />
         <BelumMasuk
-          next="/profil"
           Icon={User}
           title="Masuk untuk melihat profilmu"
           description="Lihat konten yang sudah kamu unggah, konten yang kamu sukai, dan komisi dari setiap pesanan."
@@ -52,7 +51,6 @@ async function ProfilContent() {
               <Settings size={22} aria-hidden />
             </button>
             <form action={keluar}>
-              <input type="hidden" name="next" value="/profil" />
               <button type="submit" aria-label="Keluar" title="Keluar" className="flex size-11 items-center justify-center text-ink">
                 <LogOut size={22} aria-hidden />
               </button>

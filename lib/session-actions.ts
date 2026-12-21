@@ -1,22 +1,26 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-import { SESSION_COOKIE, safeNext } from "@/lib/session";
+import { SESSION_COOKIE } from "@/lib/session";
 
-/** Masuk tiruan: set cookie sesi lalu kembali ke halaman asal (field `next`). */
-export async function masuk(formData: FormData) {
+// Mengubah cookie di Server Action otomatis me-render ulang halaman saat ini.
+// revalidatePath membuang rute yang sudah di-prefetch dari cache klien, supaya
+// halaman lain (/profil, /unggah, ...) tidak menampilkan status login yang lama.
+
+/** Masuk tiruan: set cookie sesi. */
+export async function masuk() {
   (await cookies()).set(SESSION_COOKIE, "demo", {
     httpOnly: true,
     sameSite: "lax",
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });
-  redirect(safeNext(formData.get("next")));
+  revalidatePath("/", "layout");
 }
 
-/** Keluar: hapus cookie sesi lalu kembali ke halaman asal (field `next`). */
-export async function keluar(formData: FormData) {
+/** Keluar: hapus cookie sesi. */
+export async function keluar() {
   (await cookies()).delete(SESSION_COOKIE);
-  redirect(safeNext(formData.get("next")));
+  revalidatePath("/", "layout");
 }

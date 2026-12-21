@@ -4,8 +4,6 @@ import { masuk } from "@/lib/session-actions";
 import { titenChatUrl } from "@/lib/links";
 
 type Props = {
-  /** Halaman tujuan setelah masuk. */
-  next?: string;
   title?: string;
   description?: string;
   Icon?: LucideIcon;
@@ -13,7 +11,6 @@ type Props = {
 
 /** Ajakan masuk untuk halaman yang butuh sesi (default: /unggah). */
 export default function BelumMasuk({
-  next = "/unggah",
   title = "Masuk untuk mengunggah",
   description = "Unggah cerita pakai produk Regar, sematkan keranjang, dan dapatkan komisi dari setiap pesanan. Masuk dulu supaya kontenmu tercatat atas namamu.",
   Icon = Upload,
@@ -29,7 +26,6 @@ export default function BelumMasuk({
       </div>
       <div className="flex w-full max-w-[320px] flex-col gap-2">
         <form action={masuk}>
-          <input type="hidden" name="next" value={next} />
           <button
             type="submit"
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-regar-orange text-base font-semibold text-on-media active:bg-regar-orange-pressed"

@@ -5,10 +5,6 @@ import { cookies } from "next/headers";
 export const SESSION_COOKIE = "rf_sesi";
 
 export async function isSignedIn(): Promise<boolean> {
-  return (await cookies()).has(SESSION_COOKIE);
-}
-
-/** Tujuan redirect setelah masuk/keluar: hanya path internal, selain itu ke beranda. */
-export function safeNext(value: unknown): string {
-  return typeof value === "string" && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\") ? value : "/";
+  // Cek nilainya, bukan has(): setelah delete() di Server Action cookie masih ada dengan nilai kosong.
+  return Boolean((await cookies()).get(SESSION_COOKIE)?.value);
 }
