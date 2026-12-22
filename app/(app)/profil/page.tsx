@@ -28,13 +28,13 @@ async function ProfilContent() {
         <BelumMasuk
           Icon={User}
           title="Masuk untuk melihat profilmu"
-          description="Lihat konten yang sudah kamu unggah, konten yang kamu sukai, dan komisi dari setiap pesanan."
+          description="Lihat konten yang sudah kamu unggah, konten yang kamu simpan, dan penghasilan dari setiap pesanan."
         />
       </>
     );
   }
 
-  const { creator, posts, liked, earnings } = await getCurrentUser();
+  const { creator, posts, saved, earnings } = await getCurrentUser();
   const stats = [
     { label: "Mengikuti", value: creator.following },
     { label: "Pengikut", value: creator.followers },
@@ -88,7 +88,7 @@ async function ProfilContent() {
         <EarningsCard earnings={earnings} />
       </div>
 
-      <ProfilTabs posts={posts} liked={liked} />
+      <ProfilTabs posts={posts} saved={saved} />
     </>
   );
 }

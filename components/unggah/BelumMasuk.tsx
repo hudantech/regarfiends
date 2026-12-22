@@ -12,7 +12,7 @@ type Props = {
 /** Ajakan masuk untuk halaman yang butuh sesi (default: /unggah). */
 export default function BelumMasuk({
   title = "Masuk untuk mengunggah",
-  description = "Unggah cerita pakai produk Regar, sematkan keranjang, dan dapatkan komisi dari setiap pesanan. Masuk dulu supaya kontenmu tercatat atas namamu.",
+  description = "Unggah cerita pakai produk Regar, sematkan keranjang, dan dapatkan penghasilan dari setiap pesanan. Masuk dulu supaya kontenmu tercatat atas namamu.",
   Icon = Upload,
 }: Props) {
   return (

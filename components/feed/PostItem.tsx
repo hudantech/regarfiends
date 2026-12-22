@@ -10,9 +10,9 @@ import CarouselMedia, { CarouselDots } from "./CarouselMedia";
 import PostInfo from "./PostInfo";
 import VideoMedia from "./VideoMedia";
 
-type Props = { item: FeedItem; isActive: boolean; muted: boolean; onToggleMute: () => void };
+type Props = { item: FeedItem; isActive: boolean; muted: boolean; onToggleMute: () => void; signedIn?: Promise<boolean> };
 
-export default function PostItem({ item, isActive, muted, onToggleMute }: Props) {
+export default function PostItem({ item, isActive, muted, onToggleMute, signedIn }: Props) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [slide, setSlide] = useState(0);
   const hasProducts = item.products.length > 0;
@@ -30,7 +30,7 @@ export default function PostItem({ item, isActive, muted, onToggleMute }: Props)
       )}
       </div>
 
-      <ActionRail item={item} />
+      <ActionRail item={item} signedIn={signedIn} />
 
       <div data-testid="post-info" className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex flex-col gap-2 pr-[72px] pl-3 [&>*]:pointer-events-auto">
         {item.media.kind === "carousel" && <CarouselDots count={item.media.images.length} index={slide} />}

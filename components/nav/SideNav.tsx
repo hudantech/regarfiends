@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus, Route } from "lucide-react";
+import { Plus } from "lucide-react";
 import { isActivePath, NAV_ITEMS } from "./nav-items";
 import logo from "@/public/brand/RF_Logo_Primary_RGB.png";
 
@@ -51,14 +51,6 @@ export default function SideNav() {
         })}
       </nav>
 
-      <Link
-        href="/perjalanan-kreator"
-        className="mt-auto flex flex-col items-center gap-1 rounded-2xl p-2 text-center hover:bg-surface-chip xl:items-start xl:gap-2 xl:bg-regar-orange/10 xl:p-4 xl:text-left xl:hover:bg-regar-orange/15"
-      >
-        <Route size={22} className="text-regar-orange" aria-hidden />
-        <span className="text-[11px] font-semibold text-ink xl:text-sm">Perjalanan kreator</span>
-        <span className="hidden text-xs text-ink-muted xl:block">Ceritakan produk Regar-mu dan dapatkan komisi dari setiap pesanan.</span>
-      </Link>
     </aside>
   );
 }

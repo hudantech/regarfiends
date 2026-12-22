@@ -13,6 +13,11 @@ export function titenChatUrl(): string {
   return `${TITEN_URL}/chat?topik=daftar-kreator`;
 }
 
+/** Chat TITEN AI untuk bertanya soal peluang kreator Regarfriends. */
+export function titenAskUrl(): string {
+  return `${TITEN_URL}/chat?topik=peluang-kreator`;
+}
+
 /** Frontpage produk RegarMarket di TITEN AI: spesifikasi dan panduan ukuran. */
 export function titenProductUrl(code: string): string {
   return `${TITEN_URL}/regarmarket/produk/${encodeURIComponent(code)}`;
@@ -21,4 +26,9 @@ export function titenProductUrl(code: string): string {
 /** Detail template desain di RegarMarket, membawa ref kreator untuk komisi. */
 export function designTemplateUrl(code: string, ref: string): string {
   return `${REGARMARKET_URL}/desain/${encodeURIComponent(code)}?ref=${encodeURIComponent(ref)}`;
+}
+
+/** Pendaftaran kreator lewat RegarMarket. Ganti dengan path halaman daftar saat sudah pasti. */
+export function regarmarketSignupUrl(): string {
+  return REGARMARKET_URL;
 }

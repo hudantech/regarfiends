@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Feed from "@/components/feed/Feed";
 import { getCatalog, getCurrentUser, getFeed, getPost } from "@/lib/data";
 import { formatRupiah } from "@/lib/format";
+import { isSignedIn } from "@/lib/session";
 import { postPath, shareText } from "@/lib/share";
 
 // Halaman satu konten: tujuan tautan bagikan. Pratinjau (Open Graph) dibaca WhatsApp, Facebook, X, dll.
@@ -51,5 +52,5 @@ async function PostFeed({ params }: Pick<PageProps<"/p/[id]">, "params">) {
   if (!post) notFound();
   // Konten yang dibagikan tampil pertama, lalu feed berlanjut seperti biasa.
   const items = [post, ...feed.filter((p) => p.id !== id)];
-  return <Feed items={items} me={creator} catalog={catalog} />;
+  return <Feed items={items} me={creator} catalog={catalog} signedIn={isSignedIn()} />;
 }

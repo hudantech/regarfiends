@@ -70,7 +70,7 @@ test("Profil shows my new content and lets me resume or delete drafts", async ()
   await saveMyPost(post({}), [new Blob(["v"], { type: "video/mp4" })]);
   await saveMyPost(post({ id: "rf-d", status: "draft", title: "Masih draft", createdAt: 2, media: null }));
   const u = userEvent.setup();
-  render(<ProfilTabs posts={me.posts} liked={me.liked} />);
+  render(<ProfilTabs posts={me.posts} saved={me.saved} />);
   expect(await screen.findAllByTestId("profile-tile")).toHaveLength(me.posts.length + 1);
   await u.click(screen.getByRole("tab", { name: /Draft/ }));
   expect(screen.getByText("Masih draft")).toBeInTheDocument();

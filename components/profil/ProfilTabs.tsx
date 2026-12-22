@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { FilePen, Grid3x3, Heart, Images, Play, Trash2 } from "lucide-react";
+import { Bookmark, FilePen, Grid3x3, Images, Play, Trash2 } from "lucide-react";
 import { formatCount } from "@/lib/format";
 import { useMediaUrls } from "@/lib/my-posts/media-urls";
 import { deleteMyPost, useMyPosts, type StoredPost } from "@/lib/my-posts/store";
@@ -11,7 +11,7 @@ import type { FeedItem } from "@/lib/types";
 const TABS = [
   { id: "konten", label: "Konten", Icon: Grid3x3 },
   { id: "draft", label: "Draft", Icon: FilePen },
-  { id: "disukai", label: "Disukai", Icon: Heart },
+  { id: "disimpan", label: "Disimpan", Icon: Bookmark },
 ] as const;
 
 function Thumb({ post }: { post: StoredPost }) {
@@ -79,12 +79,12 @@ function Tile({ post }: { post: FeedItem }) {
   );
 }
 
-export default function ProfilTabs({ posts, liked }: { posts: FeedItem[]; liked: FeedItem[] }) {
+export default function ProfilTabs({ posts, saved }: { posts: FeedItem[]; saved: FeedItem[] }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("konten");
   const mine = useMyPosts();
   const published = mine.filter((p) => p.status === "published");
   const drafts = mine.filter((p) => p.status === "draft");
-  const shown = tab === "konten" ? posts : liked;
+  const shown = tab === "konten" ? posts : saved;
 
   return (
     <section>

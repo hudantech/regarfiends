@@ -7,9 +7,11 @@ import { useMediaUrls } from "@/lib/my-posts/media-urls";
 import { useMyPosts, type StoredPost } from "@/lib/my-posts/store";
 import type { Catalog } from "@/lib/unggah/rules";
 import type { Creator, FeedItem } from "@/lib/types";
+import PerjalananBubble from "./PerjalananBubble";
 import PostItem from "./PostItem";
+import { GuestOnly } from "./SignedInGate";
 
-type ItemProps = { isActive: boolean; muted: boolean; onToggleMute: () => void };
+type ItemProps = { isActive: boolean; muted: boolean; onToggleMute: () => void; signedIn?: Promise<boolean> };
 
 /** Konten milik pengguna dari browser ini; media dimuat dari penyimpanan lokal. */
 function MyPostItem({ post, me, catalog, ...rest }: ItemProps & { post: StoredPost; me: Creator; catalog: Catalog }) {
@@ -18,9 +20,9 @@ function MyPostItem({ post, me, catalog, ...rest }: ItemProps & { post: StoredPo
   return <PostItem item={toFeedItem(post, me, catalog, urls)} {...rest} />;
 }
 
-type Props = { items: FeedItem[]; me: Creator; catalog: Catalog };
+type Props = { items: FeedItem[]; me: Creator; catalog: Catalog; signedIn?: Promise<boolean> };
 
-export default function Feed({ items, me, catalog }: Props) {
+export default function Feed({ items, me, catalog, signedIn }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [muted, setMuted] = useState(true);
@@ -48,6 +50,7 @@ export default function Feed({ items, me, catalog }: Props) {
     isActive: i === activeIndex,
     muted,
     onToggleMute: () => setMuted((m) => !m),
+    signedIn,
   });
 
   function changeTab(t: FeedTab) {
@@ -73,6 +76,9 @@ export default function Feed({ items, me, catalog }: Props) {
           );
         })}
       </div>
+      <GuestOnly signedIn={signedIn}>
+        <PerjalananBubble />
+      </GuestOnly>
     </div>
   );
 }

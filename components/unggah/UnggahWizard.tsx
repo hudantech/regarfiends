@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ImagePlus } from "lucide-react";
+import { History, ImagePlus, LayoutTemplate, ScanBarcode } from "lucide-react";
+import BottomSheet from "@/components/ui/BottomSheet";
 import { getMedia } from "@/lib/my-posts/media";
 import { saveMyPost, useMyPosts, type StoredPost } from "@/lib/my-posts/store";
 import { categoryCoverage, readBarcode, validateBinding, type Barcode, type Catalog, type CoveragePost } from "@/lib/unggah/rules";
 import type { KeranjangKind } from "@/lib/types";
 import FullPanel from "./FullPanel";
+import ScanBarcodeForm from "./ScanBarcodeForm";
 import StepCerita from "./StepCerita";
 import StepProduk from "./StepProduk";
 import StepSegmen from "./StepSegmen";
@@ -25,8 +27,7 @@ export type WizardState = {
   po: string | null;
   barcode: string | null;
   barcodeStatus: "idle" | "ok" | "fail";
-  title: string;
-  /** Deskripsi (opsional). */
+  /** Satu kolom caption; baris pertama disimpan sebagai judul konten. */
   caption: string;
 };
 
@@ -59,7 +60,6 @@ function initialState(catalog: Catalog, draft?: StoredPost, barcode?: string | n
     po: null,
     barcode: null,
     barcodeStatus: "idle",
-    title: "",
     caption: "",
   };
   if (draft) {
@@ -75,8 +75,7 @@ function initialState(catalog: Catalog, draft?: StoredPost, barcode?: string | n
       po: draft.po,
       barcode: draft.barcode,
       barcodeStatus: draft.barcode ? "ok" : "idle",
-      title: draft.title,
-      caption: draft.caption,
+      caption: [draft.title, draft.caption].filter(Boolean).join("\n"),
     };
   }
   const read = barcode ? readBarcode(catalog, barcode) : null;
@@ -107,7 +106,7 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
   const [s, setState] = useState(() => initialState(catalog, draft, barcode));
   const [media, setMedia] = useState<PickedMedia | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [panel, setPanel] = useState<null | "produk" | "segmen">(null);
+  const [panel, setPanel] = useState<null | "sumber" | "produk" | "pernah" | "scan" | "segmen">(null);
   const [showMissing, setShowMissing] = useState(false);
   const myPosts = useMyPosts();
   const set = (patch: Partial<WizardState>) => {
@@ -118,6 +117,12 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
   const coverage = useMemo(
     () => categoryCoverage(catalog, [...ownPosts, ...myPosts.map((p) => ({ ...p, categoryId: p.categoryId ?? undefined }))]),
     [catalog, ownPosts, myPosts],
+  );
+
+  /** Produk yang pernah disematkan di konten sendiri (server + browser ini), terbaru dulu, tanpa duplikat. */
+  const pinnedCodes = useMemo(
+    () => [...new Set([...myPosts, ...ownPosts].flatMap((p) => (p.withBasket && p.productCode ? [p.productCode] : [])))],
+    [ownPosts, myPosts],
   );
 
   // Draft yang dilanjutkan: muat ulang foto/videonya dari browser.
@@ -190,7 +195,8 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
       const r = validateBinding(catalog, s, s.productCode);
       if (!r.ok) return setError(r.reason);
     }
-    if (!s.title.trim()) return setError("Isi judul konten terlebih dahulu.");
+    if (!s.caption.trim()) return setError("Tulis caption terlebih dahulu.");
+    const [first = "", ...rest] = s.caption.trim().split("\n");
     const now = Date.now();
     const post: StoredPost = {
       id: draft?.id ?? `rf-${now}`,
@@ -205,8 +211,8 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
       withBasket: Boolean(s.productCode),
       po: s.po,
       barcode: s.barcode,
-      title: s.title.trim(),
-      caption: s.caption.trim(),
+      title: first.trim().slice(0, 80),
+      caption: rest.join("\n").trim(),
       media: media ? { kind: media.kind, count: media.files.length } : (draft?.media ?? null),
     };
     try {
@@ -229,7 +235,7 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
           set={set}
           media={media}
           onPickFiles={pickFiles}
-          onOpenProduk={() => setPanel("produk")}
+          onOpenProduk={() => setPanel("sumber")}
           onOpenSegmen={() => setPanel("segmen")}
           showMissing={showMissing}
           onSubmit={submit}
@@ -238,9 +244,39 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
         />
       )}
 
+      {/* Sumber produk, sejajar seperti "Tambah dari" di TikTok. */}
+      <BottomSheet open={panel === "sumber"} onClose={() => setPanel(null)} title="Tambah dari">
+        <ul className="-mx-4 flex flex-col">
+          {[
+            { label: "Template desain", Icon: LayoutTemplate, to: "produk" as const },
+            { label: "Pernah saya sematkan", Icon: History, to: "pernah" as const },
+            { label: "Scan barcode", Icon: ScanBarcode, to: "scan" as const },
+          ].map(({ label, Icon, to }) => (
+            <li key={to} className="border-b border-hairline last:border-b-0">
+              <button
+                type="button"
+                onClick={() => setPanel(to)}
+                className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-base font-semibold text-ink active:bg-surface-chip"
+              >
+                <Icon size={22} aria-hidden />
+                {label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </BottomSheet>
+      <BottomSheet open={panel === "scan"} onClose={() => setPanel(null)} title="Pindai barcode packing">
+        <ScanBarcodeForm onReadCode={readCode} />
+      </BottomSheet>
+
       {panel === "produk" && (
         <FullPanel title="Keranjang belanja" onClose={() => setPanel(null)}>
-          <StepProduk catalog={catalog} productCode={s.productCode} onPick={pickProduct} onReadCode={readCode} />
+          <StepProduk catalog={catalog} productCode={s.productCode} onPick={pickProduct} />
+        </FullPanel>
+      )}
+      {panel === "pernah" && (
+        <FullPanel title="Pernah saya sematkan" onClose={() => setPanel(null)}>
+          <StepProduk catalog={catalog} productCode={s.productCode} onPick={pickProduct} only={pinnedCodes} />
         </FullPanel>
       )}
       {panel === "segmen" && (

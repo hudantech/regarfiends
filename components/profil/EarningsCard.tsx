@@ -20,7 +20,7 @@ export default function EarningsCard({ earnings }: { earnings: Earnings }) {
         Penghasilan
       </h2>
       <div className="flex flex-col">
-        <span className="text-xs text-ink-muted">Komisi bulan ini</span>
+        <span className="text-xs text-ink-muted">Penghasilan bulan ini</span>
         <span className="text-2xl leading-[1.3] font-bold text-ink">{formatRupiah(earnings.monthTotal)}</span>
       </div>
       <div className="flex gap-3 border-t border-hairline pt-3">

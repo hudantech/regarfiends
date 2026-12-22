@@ -4,7 +4,7 @@ import SideNav from "@/components/nav/SideNav";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/profil" }));
 
-test("the tablet/desktop sidebar carries the same destinations plus the creator invite", () => {
+test("the tablet/desktop sidebar carries the same destinations; Peluang Kreator lives in the floating promo instead", () => {
   render(<SideNav />);
   const nav = screen.getByRole("navigation", { name: "Menu utama" });
   expect(nav).toBeInTheDocument();
@@ -17,5 +17,5 @@ test("the tablet/desktop sidebar carries the same destinations plus the creator 
   ]) {
     expect(screen.getByRole("link", { name })).toHaveAttribute("href", href);
   }
-  expect(screen.getByRole("link", { name: /Perjalanan kreator/ })).toHaveAttribute("href", "/perjalanan-kreator");
+  expect(screen.queryByRole("link", { name: /Peluang Kreator/ })).toBeNull();
 });

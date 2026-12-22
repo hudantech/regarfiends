@@ -8,7 +8,6 @@ import { segmentHashtag } from "@/lib/my-posts/feed-item";
 import type { Catalog } from "@/lib/unggah/rules";
 import type { PickedMedia, WizardState } from "./UnggahWizard";
 
-const MAX_TITLE = 80;
 const MAX_STORY = 1000;
 
 type Props = {
@@ -117,22 +116,14 @@ export default function StepCerita({
         </label>
       )}
 
-      <input
-        aria-label="Judul cerita"
-        maxLength={MAX_TITLE}
-        value={s.title}
-        onChange={(e) => set({ title: e.target.value })}
-        placeholder="Tambahkan judul menarik"
-        className="mt-4 h-11 w-full bg-transparent text-lg font-semibold text-ink outline-none placeholder:text-ink-muted"
-      />
       <textarea
         aria-label="Deskripsi"
-        rows={2}
+        rows={4}
         maxLength={MAX_STORY}
         value={s.caption}
         onChange={(e) => set({ caption: e.target.value })}
-        placeholder="Tambahkan deskripsi (opsional)"
-        className="w-full resize-none bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
+        placeholder="Tulis caption… ceritakan pengalamanmu"
+        className="mt-4 w-full resize-none bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
       />
       <p className="flex justify-between gap-2 pb-2 text-xs text-ink-muted">
         <span>{segment ? `Tagar otomatis: ${segmentHashtag(segment.label)}` : ""}</span>

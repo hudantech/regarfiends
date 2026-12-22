@@ -48,6 +48,7 @@ const flow = (mode: "visible" | "hidden") => (
 async function toUpload(u: ReturnType<typeof userEvent.setup>) {
   await u.upload(screen.getByLabelText("Pilih foto atau video"), new File(["x"], "a.mp4", { type: "video/mp4" }));
   await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  await u.click(screen.getByRole("button", { name: "Template desain" }));
   await u.type(screen.getByLabelText("Cari produk"), "Hoodie Running");
   await u.click(screen.getByRole("button", { name: /Hoodie Running Edition 3/ }));
   await u.click(screen.getByRole("button", { name: /Segmen/ }));
@@ -68,7 +69,7 @@ test("after publishing, coming back to Unggah starts again at choosing media", a
   const u = userEvent.setup({ applyAccept: false, advanceTimers: vi.advanceTimersByTime });
   const { rerender } = render(flow("visible"));
   await toUpload(u);
-  await u.type(screen.getByLabelText("Judul cerita"), "Strike");
+  await u.type(screen.getByLabelText("Deskripsi"), "Strike");
   await u.click(screen.getByRole("button", { name: "Terbitkan" }));
   await screen.findByRole("status");
   act(() => vi.advanceTimersByTime(1500));

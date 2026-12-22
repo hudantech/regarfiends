@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 
-export const FEED_TABS = ["Friends", "Following", "Untukmu"] as const;
+export const FEED_TABS = ["Teman", "Mengikuti", "Untukmu"] as const;
 export type FeedTab = (typeof FEED_TABS)[number];
 
 export default function FeedTopBar({ tab, onTabChange }: { tab: FeedTab; onTabChange: (t: FeedTab) => void }) {
   return (
-    <header className="absolute inset-x-0 top-0 z-20 flex h-14 shrink-0 items-center justify-center px-12 pt-[env(safe-area-inset-top)] md:static md:pr-20">
+    <header className="absolute inset-x-0 top-0 z-20 flex h-14 shrink-0 items-center justify-center px-12 pt-[env(safe-area-inset-top)] md:static md:pr-20 md:pl-0">
       <nav aria-label="Pilih feed" className="flex gap-5">
         {FEED_TABS.map((t) => (
           <button

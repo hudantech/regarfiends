@@ -45,13 +45,13 @@ export async function getProducts(): Promise<Product[]> {
 export async function getCurrentUser(): Promise<{
   creator: Creator;
   posts: FeedItem[];
-  liked: FeedItem[];
+  saved: FeedItem[];
   earnings: Earnings;
 }> {
   return {
     creator: findCreator(dummy.currentUsername),
     posts: dummy.posts.filter((p) => p.creator === dummy.currentUsername).map(toFeedItem),
-    liked: dummy.posts.filter((p) => dummy.likedPostIds.includes(p.id)).map(toFeedItem),
+    saved: dummy.posts.filter((p) => dummy.savedPostIds.includes(p.id)).map(toFeedItem),
     earnings: dummy.earnings,
   };
 }

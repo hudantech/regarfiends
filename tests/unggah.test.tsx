@@ -35,6 +35,7 @@ async function pickMedia(u: ReturnType<typeof user>) {
 
 async function linkHoodie(u: ReturnType<typeof user>) {
   await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  await u.click(screen.getByRole("button", { name: "Template desain" }));
   await u.type(panel("Keranjang belanja").getByLabelText("Cari produk"), "Hoodie Running");
   await u.click(panel("Keranjang belanja").getByRole("button", { name: /Hoodie Running Edition 3/ }));
 }
@@ -51,8 +52,8 @@ test("upload starts by choosing media, like a regular post", async () => {
   expect(screen.queryByRole("button", { name: /Tambahkan tautan/ })).toBeNull();
   await pickMedia(u);
   expect(screen.getByTestId("preview")).toBeInTheDocument();
-  expect(screen.getByLabelText("Judul cerita")).toBeInTheDocument();
   expect(screen.getByLabelText("Deskripsi")).toBeInTheDocument();
+  expect(screen.queryByLabelText(/Judul/)).toBeNull();
 });
 
 test("several photos preview as a swipeable carousel on the Posting screen", async () => {
@@ -87,6 +88,7 @@ test("testimoni card, plain content and ready stock are gone", async () => {
   expect(screen.queryByText(/tanpa keranjang/)).toBeNull();
   await pickMedia(u);
   await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  await u.click(screen.getByRole("button", { name: "Template desain" }));
   expect(screen.queryByText(/Ready Stok/)).toBeNull();
   await u.type(panel("Keranjang belanja").getByLabelText("Cari produk"), "Jersey Teal");
   expect(screen.getByText(/Produk tidak ditemukan/)).toBeInTheDocument();
@@ -97,6 +99,7 @@ test("search and category chips narrow the list; long lists load more on demand"
   render(ui());
   await pickMedia(u);
   await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  await u.click(screen.getByRole("button", { name: "Template desain" }));
   const grid = () => within(screen.getByRole("list", { name: "Hasil produk" }));
   expect(grid().getAllByRole("listitem")).toHaveLength(12);
   await u.click(screen.getByRole("button", { name: /Tampilkan lebih banyak/ }));
@@ -125,9 +128,8 @@ test("linking a product closes the cart; Segmen offers only its segments; publis
   await u.click(panel("Pilih segmen").getByRole("button", { name: /Lari/ }));
   expect(screen.getByRole("button", { name: /Segmen/ })).toHaveTextContent("Lari");
   await u.click(screen.getByRole("button", { name: "Terbitkan" }));
-  expect(screen.getByRole("alert")).toHaveTextContent("Isi judul konten terlebih dahulu.");
-  await u.type(screen.getByLabelText("Judul cerita"), "Lari pagi bareng tim");
-  await u.type(screen.getByLabelText("Deskripsi"), "Seru!");
+  expect(screen.getByRole("alert")).toHaveTextContent("Tulis caption terlebih dahulu.");
+  await u.type(screen.getByLabelText("Deskripsi"), "Lari pagi bareng tim{Enter}Seru!");
   await u.click(screen.getByRole("button", { name: "Terbitkan" }));
   expect(await screen.findByRole("status")).toHaveTextContent("Konten terbit.");
   const [saved] = getMyPosts();
@@ -148,12 +150,12 @@ test("media must be a photo or video under 100 MB", async () => {
   expect(screen.getByRole("alert")).toHaveTextContent("Pilih foto/video di bawah 100 MB.");
 });
 
-test("the barcode icon reads a packing code and fills product, segment and order", async () => {
+test("Scan barcode reads a packing code and fills product, segment and order", async () => {
   const u = user();
   render(ui());
   await pickMedia(u);
   await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
-  await u.click(screen.getByRole("button", { name: "Pindai barcode packing" }));
+  await u.click(screen.getByRole("button", { name: "Scan barcode" }));
   const sheet = within(screen.getByRole("dialog", { name: "Pindai barcode packing" }));
   await u.type(sheet.getByLabelText("Kode barcode produk/packing"), "XYZ");
   await u.click(sheet.getByRole("button", { name: "Baca kode" }));
@@ -164,6 +166,42 @@ test("the barcode icon reads a packing code and fills product, segment and order
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(screen.getByText(/PO-261001/)).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Segmen/ })).toHaveTextContent("Lari");
+});
+
+test("Tambahkan tautan offers two sources side by side; the cart page has no scan icon", async () => {
+  const u = user();
+  render(ui());
+  await pickMedia(u);
+  await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  const sheet = within(screen.getByRole("dialog", { name: "Tambah dari" }));
+  expect(sheet.getAllByRole("button").map((b) => b.textContent)).toEqual(
+    expect.arrayContaining(["Template desain", "Pernah saya sematkan", "Scan barcode"]),
+  );
+  expect(sheet.queryByText(/dibeli/)).toBeNull();
+  await u.click(sheet.getByRole("button", { name: "Template desain" }));
+  expect(panel("Keranjang belanja").queryByRole("button", { name: "Pindai barcode packing" })).toBeNull();
+});
+
+test("Pernah saya sematkan lists only products from your own posts", async () => {
+  const u = user();
+  const own = { segmentId: "olahraga--lari", kind: "custom" as const, status: "published" as const, productCode: "DSSBLM184866", withBasket: true };
+  render(ui({ ownPosts: [own] }));
+  await pickMedia(u);
+  await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  await u.click(screen.getByRole("button", { name: "Pernah saya sematkan" }));
+  const rows = panel("Pernah saya sematkan").getAllByTestId("product-row");
+  expect(rows).toHaveLength(1);
+  await u.click(within(rows[0]).getByRole("button", { name: /Hoodie Running Edition 3/ }));
+  expect(screen.getByRole("button", { name: /Tambahkan tautan/ })).toHaveTextContent("Hoodie Running Edition 3");
+});
+
+test("Pernah saya sematkan is empty before your first pinned post", async () => {
+  const u = user();
+  render(ui());
+  await pickMedia(u);
+  await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  await u.click(screen.getByRole("button", { name: "Pernah saya sematkan" }));
+  expect(screen.getByText(/Belum ada produk yang pernah kamu sematkan/)).toBeInTheDocument();
 });
 
 test("a barcode in the link opens the Posting screen already filled", () => {
@@ -180,7 +218,7 @@ test("saving a draft keeps it out of coverage and goes to Profil", async () => {
   await pickMedia(u);
   await linkHoodie(u);
   await chooseLari(u);
-  await u.type(screen.getByLabelText("Judul cerita"), "Belum selesai");
+  await u.type(screen.getByLabelText("Deskripsi"), "Belum selesai");
   await u.click(screen.getByRole("button", { name: "Draf" }));
   expect(await screen.findByRole("status")).toHaveTextContent("Draft tersimpan; belum dihitung sebagai kategori tercakup.");
   expect(getMyPosts()[0]).toMatchObject({ status: "draft", title: "Belum selesai", withBasket: true });
@@ -208,8 +246,8 @@ test("a draft resumes on the Posting screen with its rows filled", async () => {
   };
   await saveMyPost(draft);
   render(ui({ draftId: "rf-draft" }));
-  expect(screen.getByLabelText("Judul cerita")).toHaveValue("Draft lari");
-  expect(screen.getByLabelText("Deskripsi")).toHaveValue("cerita");
+  expect(screen.getByLabelText("Deskripsi")).toHaveValue("Draft lari\ncerita");
+  expect(screen.queryByLabelText(/Judul/)).toBeNull();
   expect(screen.getByRole("button", { name: /Tambahkan tautan/ })).toHaveTextContent("Hoodie Running Edition 3");
   expect(screen.getByRole("button", { name: /Segmen/ })).toHaveTextContent("Lari");
 });
@@ -229,6 +267,7 @@ test("product step is a shopping-cart list: commission estimate, Tambah → Dipi
   render(ui());
   await pickMedia(u);
   await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  await u.click(screen.getByRole("button", { name: "Template desain" }));
   expect(screen.getByRole("heading", { name: "Keranjang belanja" })).toBeInTheDocument();
   await u.type(screen.getByLabelText("Cari produk"), "Hoodie Running Edition 3");
   const row = screen.getAllByTestId("product-row").find((r) => within(r).queryByText("Hoodie Running Edition 3"))!;
@@ -240,5 +279,6 @@ test("product step is a shopping-cart list: commission estimate, Tambah → Dipi
   expect(screen.queryByRole("note")).toBeNull();
   await u.click(pick);
   await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  await u.click(screen.getByRole("button", { name: "Template desain" }));
   expect(panel("Keranjang belanja").getByRole("button", { name: /Hoodie Running Edition 3/ })).toHaveTextContent("Dipilih");
 });

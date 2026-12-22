@@ -41,9 +41,9 @@ test("getNotifications returns six items covering every type", async () => {
   expect(new Set(n.map((x) => x.type))).toEqual(new Set(["like", "comment", "follow", "sale"]));
 });
 
-test("getCurrentUser also returns the posts she liked", async () => {
+test("getCurrentUser also returns the posts they saved", async () => {
   const me = await getCurrentUser();
-  expect(me.liked.map((p) => p.id)).toEqual(["post-1", "post-2"]);
+  expect(me.saved.map((p) => p.id)).toEqual(["post-1", "post-2"]);
 });
 
 test("getCreators lists other creators, most followed first", async () => {

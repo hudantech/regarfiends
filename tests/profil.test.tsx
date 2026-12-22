@@ -16,11 +16,11 @@ test("summarises this month's commission, pending, clicks and orders", () => {
   expect(screen.getByRole("link", { name: /Lihat laporan lengkap di TITEN AI/ })).toHaveAttribute("href", "http://localhost:3001/");
 });
 
-test("profile tabs switch between own and liked content", async () => {
+test("profile tabs switch between own and saved content", async () => {
   const me = await getCurrentUser();
-  render(<ProfilTabs posts={me.posts} liked={me.liked} />);
+  render(<ProfilTabs posts={me.posts} saved={me.saved} />);
   expect(screen.getByRole("tab", { name: /Konten/ })).toHaveAttribute("aria-selected", "true");
   expect(screen.getAllByTestId("profile-tile")).toHaveLength(1);
-  await userEvent.click(screen.getByRole("tab", { name: /Disukai/ }));
+  await userEvent.click(screen.getByRole("tab", { name: /Disimpan/ }));
   expect(screen.getAllByTestId("profile-tile")).toHaveLength(2);
 });

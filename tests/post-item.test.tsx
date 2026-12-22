@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, expect, test, vi } from "vitest";
 import PostItem from "@/components/feed/PostItem";
@@ -27,8 +27,10 @@ test("a post with products shows its keranjang", () => {
   expect(screen.getByText("@regarsport_official")).toBeInTheDocument();
 });
 
-test("like toggles and bumps the count", async () => {
-  render(<PostItem item={feed[0]} isActive={false} muted onToggleMute={noop} />);
+test("like toggles and bumps the count for signed-in users", async () => {
+  const signedIn = Promise.resolve(true);
+  render(<PostItem item={feed[0]} isActive={false} muted onToggleMute={noop} signedIn={signedIn} />);
+  await act(() => signedIn);
   expect(screen.getByText("12,4rb")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: /^Suka/ }));
   expect(screen.getByRole("button", { name: /Batal suka/ })).toBeInTheDocument();
