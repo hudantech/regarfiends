@@ -1,10 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowRight, Check, ScanBarcode, Search } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Check, ScanBarcode, Search, ShoppingBasket, X } from "lucide-react";
 import BottomSheet from "@/components/ui/BottomSheet";
 import ProductThumb from "@/components/ui/ProductThumb";
-import { formatRupiah } from "@/lib/format";
+import { estimateCommission, formatRupiah } from "@/lib/format";
 import type { Product } from "@/lib/types";
 import type { Catalog } from "@/lib/unggah/rules";
 
@@ -32,6 +33,7 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode, o
   const [scanOpen, setScanOpen] = useState(false);
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState(false);
+  const [bannerOpen, setBannerOpen] = useState(true);
 
   const products = useMemo(() => pickableProducts(catalog), [catalog]);
   const categoryLabel = (id?: string) => catalog.categories.find((c) => c.id === id)?.label ?? "";
@@ -65,10 +67,12 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode, o
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
+      <h2 className="text-center text-lg font-bold text-ink">Keranjang belanja</h2>
+
       <div className="flex gap-2">
-        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-xl border border-hairline bg-surface-chip px-3 focus-within:border-regar-orange">
-          <Search size={18} className="shrink-0 text-ink-muted" aria-hidden />
+        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg bg-surface-chip px-3 focus-within:ring-2 focus-within:ring-regar-orange">
+          <Search size={20} className="shrink-0 text-ink" aria-hidden />
           <input
             type="search"
             value={query}
@@ -76,20 +80,41 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode, o
               setQuery(e.target.value);
               setShown(PAGE);
             }}
-            placeholder="Cari produk atau kode"
+            placeholder="Cari produk"
             aria-label="Cari produk"
-            className="min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-muted"
+            className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted"
           />
         </label>
         <button
           type="button"
           aria-label="Pindai barcode packing"
           onClick={() => setScanOpen(true)}
-          className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-hairline text-regar-orange active:bg-surface-chip"
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-surface-chip text-regar-orange active:bg-hairline"
         >
           <ScanBarcode size={22} aria-hidden />
         </button>
       </div>
+
+      {bannerOpen && (
+        <div role="note" className="relative flex gap-3 rounded-lg border border-regar-orange/30 bg-regar-orange/10 p-3 pr-10">
+          <ShoppingBasket size={32} className="shrink-0 text-regar-orange" aria-hidden />
+          <p className="text-sm text-ink-muted">
+            <span className="block text-base font-semibold text-ink">Pakai produk Regar yang menarik?</span>
+            Sematkan ke kontenmu dan dapatkan komisi dari setiap pesanan.{" "}
+            <Link href="/perjalanan-kreator" className="font-semibold text-ink">
+              Pelajari lebih lanjut
+            </Link>
+          </p>
+          <button
+            type="button"
+            aria-label="Tutup info"
+            onClick={() => setBannerOpen(false)}
+            className="absolute top-0 right-0 flex size-11 items-center justify-center text-ink-muted"
+          >
+            <X size={20} aria-hidden />
+          </button>
+        </div>
+      )}
 
       <ul aria-label="Kategori produk" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
         {["", ...chips].map((id) => (
@@ -98,7 +123,7 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode, o
               type="button"
               aria-pressed={categoryId === id}
               onClick={() => filterBy(id)}
-              className={`min-h-9 rounded-full border px-3.5 text-sm font-medium ${categoryId === id ? "border-regar-orange bg-regar-orange text-on-media" : "border-hairline text-ink"}`}
+              className={`min-h-8 rounded-full px-3 text-sm font-medium ${categoryId === id ? "bg-ink text-on-media" : "bg-surface-chip text-ink"}`}
             >
               {id ? categoryLabel(id) : "Semua"}
             </button>
@@ -106,46 +131,50 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode, o
         ))}
       </ul>
 
-      <p className="text-sm text-ink-muted">
-        Menampilkan <span className="font-semibold text-ink">{results.length}</span> produk
-        {query.trim() && (
-          <>
-            {" "}untuk <span className="font-semibold text-ink">“{query.trim()}”</span>
-          </>
-        )}
-      </p>
-
       {results.length === 0 ? (
-        <p className="rounded-2xl bg-surface-chip p-4 text-center text-sm text-ink-muted">
+        <p className="rounded-lg bg-surface-chip p-4 text-center text-sm text-ink-muted">
           Produk tidak ditemukan. Coba kata kunci lain atau pilih kategori Semua.
         </p>
       ) : (
-        <ul aria-label="Hasil produk" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <ul aria-label="Hasil produk" className="flex flex-col">
           {visible.map((p) => {
             const active = p.code === productCode;
             return (
-              <li key={p.code}>
-                <button
-                  type="button"
-                  aria-pressed={active}
-                  aria-label={`${p.name}, ${formatRupiah(p.price)}`}
-                  onClick={() => onPick(p.code)}
-                  className={`relative flex w-full flex-col gap-1.5 rounded-2xl p-1.5 text-left ${active ? "ring-2 ring-regar-orange" : "ring-1 ring-hairline"}`}
-                >
-                  <span className="block aspect-square overflow-hidden rounded-xl">
-                    <ProductThumb product={p} rounded="rounded-xl" />
-                  </span>
-                  {active && (
-                    <span className="absolute top-3 right-3 flex size-6 items-center justify-center rounded-full bg-regar-orange text-on-media">
-                      <Check size={14} strokeWidth={3} aria-hidden />
-                    </span>
-                  )}
-                  <span className="px-1 text-base leading-tight font-bold text-ink">{formatRupiah(p.price)}</span>
-                  <span className="line-clamp-2 px-1 text-sm text-ink">{p.name}</span>
-                  <span className="truncate px-1 pb-1 text-xs text-ink-muted">
-                    {[groupOf(p), p.code].filter(Boolean).join(" · ")}
-                  </span>
-                </button>
+              <li key={p.code} data-testid="product-row" className="flex gap-3 py-3">
+                <span className="size-28 shrink-0 overflow-hidden rounded-md border border-hairline">
+                  <ProductThumb product={p} rounded="rounded-none" />
+                </span>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <p className="line-clamp-2 text-sm text-ink">{p.name}</p>
+                  {p.kind === "custom" && <p className="mt-0.5 text-sm font-semibold text-ink">Custom</p>}
+                  <p className="mt-1 flex min-w-0 items-center gap-1.5 text-xs text-ink-muted">
+                    {groupOf(p) && (
+                      <>
+                        <span className="truncate">{groupOf(p)}</span>
+                        <span aria-hidden className="h-2.5 w-px shrink-0 bg-hairline" />
+                      </>
+                    )}
+                    <span className="shrink-0">{p.code}</span>
+                  </p>
+                  <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+                    <div className="flex min-w-0 flex-col">
+                      <span className="text-lg leading-tight font-bold text-ink">{formatRupiah(p.price)}</span>
+                      <span className="text-xs text-ink-muted">Peroleh {formatRupiah(estimateCommission(p.price))}</span>
+                    </div>
+                    <button
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={`${p.name}, ${formatRupiah(p.price)}`}
+                      onClick={() => onPick(p.code)}
+                      className={`flex min-h-9 shrink-0 items-center gap-1 rounded-md px-5 text-sm font-semibold ${
+                        active ? "border border-regar-orange text-regar-orange" : "bg-regar-orange text-on-media active:bg-regar-orange-pressed"
+                      }`}
+                    >
+                      {active && <Check size={16} strokeWidth={3} aria-hidden />}
+                      {active ? "Dipilih" : "Tambah"}
+                    </button>
+                  </div>
+                </div>
               </li>
             );
           })}

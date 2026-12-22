@@ -189,3 +189,21 @@ test("nothing on the page reads like a mock-up", async () => {
   await chooseLariHoodie(u);
   expect(container.textContent).not.toMatch(/demo|contoh|simulasi|prototype|dummy/i);
 });
+
+test("product step is a shopping-cart list: commission estimate, Tambah → Dipilih, dismissible info", async () => {
+  const u = user();
+  render(ui());
+  expect(screen.getByRole("heading", { name: "Keranjang belanja" })).toBeInTheDocument();
+  await u.type(screen.getByLabelText("Cari produk"), "Hoodie Running Edition 3");
+  const row = screen.getAllByTestId("product-row").find((r) => within(r).queryByText("Hoodie Running Edition 3"))!;
+  expect(within(row).getByText("Peroleh Rp13.700")).toBeInTheDocument();
+  const pick = within(row).getByRole("button", { name: /Hoodie Running Edition 3/ });
+  expect(pick).toHaveTextContent("Tambah");
+  await u.click(pick);
+  expect(pick).toHaveAttribute("aria-pressed", "true");
+  expect(pick).toHaveTextContent("Dipilih");
+
+  expect(screen.getByRole("note")).toHaveTextContent("Pelajari lebih lanjut");
+  await u.click(screen.getByRole("button", { name: "Tutup info" }));
+  expect(screen.queryByRole("note")).toBeNull();
+});
