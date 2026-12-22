@@ -1,7 +1,8 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { ChevronRight, Hash, ImagePlus, Package, ShoppingCart } from "lucide-react";
+import CarouselMedia, { CarouselDots } from "@/components/feed/CarouselMedia";
 import ProductThumb from "@/components/ui/ProductThumb";
 import { segmentHashtag } from "@/lib/my-posts/feed-item";
 import type { Catalog } from "@/lib/unggah/rules";
@@ -69,42 +70,52 @@ export default function StepCerita({
 }: Props) {
   const segment = catalog.segments.find((x) => x.id === s.segmentId);
   const product = catalog.products.find((p) => p.code === s.productCode);
+  const [slide, setSlide] = useState(0);
+  const fileInput = (
+    <input
+      type="file"
+      accept="image/*,video/*"
+      multiple
+      aria-label="Pilih foto atau video"
+      className="sr-only"
+      onChange={(e) => {
+        setSlide(0);
+        onPickFiles(Array.from(e.target.files ?? []));
+        e.target.value = "";
+      }}
+    />
+  );
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col">
-      <label className="relative mx-auto flex aspect-[3/4] w-full max-w-[280px] cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl bg-surface-chip text-ink-muted">
-        <input
-          type="file"
-          accept="image/*,video/*"
-          multiple
-          aria-label="Pilih foto atau video"
-          className="sr-only"
-          onChange={(e) => {
-            onPickFiles(Array.from(e.target.files ?? []));
-            e.target.value = "";
-          }}
-        />
-        {media ? (
-          <span data-testid="preview" className="absolute inset-0 bg-media-black">
+      {media ? (
+        <div className="flex flex-col items-center gap-2">
+          <div data-testid="preview" className="relative aspect-[3/4] w-full max-w-[280px] overflow-hidden rounded-2xl bg-media-black">
             {media.kind === "video" ? (
               <video src={media.urls[0]} className="size-full object-contain" muted playsInline controls />
             ) : (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={media.urls[0]} alt="Pratinjau foto pertama" className="size-full object-contain" />
+              <CarouselMedia key={media.urls[0]} images={media.urls} alt="Pratinjau foto" onIndexChange={setSlide} counterClassName="top-2 right-2" />
             )}
-            {media.kind === "carousel" && media.urls.length > 1 && (
-              <span className="absolute top-2 left-2 rounded-full bg-black/50 px-2.5 py-1 text-xs text-on-media">{media.urls.length} foto</span>
-            )}
-            <span className="absolute top-2 right-2 rounded-full bg-black/50 px-3 py-1 text-xs font-semibold text-on-media">Ganti</span>
-          </span>
-        ) : (
-          <>
-            <ImagePlus size={32} aria-hidden />
-            <span className="text-sm font-semibold text-ink">Pilih media</span>
-            <span className="text-xs">1 video atau hingga 10 foto · maks. 100 MB</span>
-          </>
-        )}
-      </label>
+            <label className="absolute bottom-2 left-2 cursor-pointer rounded-full bg-black/50 px-3 py-1 text-xs font-semibold text-on-media">
+              {fileInput}
+              Ganti
+            </label>
+          </div>
+          {media.kind === "carousel" && media.urls.length > 1 && (
+            <>
+              <CarouselDots count={media.urls.length} index={slide} />
+              <span className="text-xs text-ink-muted">Geser untuk melihat semua foto</span>
+            </>
+          )}
+        </div>
+      ) : (
+        <label className="relative mx-auto flex aspect-[3/4] w-full max-w-[280px] cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl bg-surface-chip text-ink-muted">
+          {fileInput}
+          <ImagePlus size={32} aria-hidden />
+          <span className="text-sm font-semibold text-ink">Pilih media</span>
+          <span className="text-xs">1 video atau hingga 10 foto · maks. 100 MB</span>
+        </label>
+      )}
 
       <input
         aria-label="Judul cerita"

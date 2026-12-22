@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-type Props = { images: string[]; alt: string; onIndexChange?: (index: number) => void };
+type Props = { images: string[]; alt: string; onIndexChange?: (index: number) => void; counterClassName?: string };
 
 export function CarouselDots({ count, index }: { count: number; index: number }) {
   return (
@@ -18,7 +18,7 @@ export function CarouselDots({ count, index }: { count: number; index: number })
   );
 }
 
-export default function CarouselMedia({ images, alt, onIndexChange }: Props) {
+export default function CarouselMedia({ images, alt, onIndexChange, counterClassName = "top-14 right-3" }: Props) {
   const [index, setIndex] = useState(0);
 
   return (
@@ -50,7 +50,7 @@ export default function CarouselMedia({ images, alt, onIndexChange }: Props) {
           </div>
         ))}
       </div>
-      <span className="absolute top-14 right-3 rounded-full bg-black/50 px-2.5 py-1 text-xs text-on-media">
+      <span className={`absolute ${counterClassName} rounded-full bg-black/50 px-2.5 py-1 text-xs text-on-media`}>
         {index + 1}/{images.length}
       </span>
     </div>

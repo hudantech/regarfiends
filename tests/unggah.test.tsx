@@ -55,6 +55,19 @@ test("upload starts by choosing media, like a regular post", async () => {
   expect(screen.getByLabelText("Deskripsi")).toBeInTheDocument();
 });
 
+test("several photos preview as a swipeable carousel on the Posting screen", async () => {
+  const u = user();
+  render(ui());
+  const photo = (n: string) => new File(["x"], `${n}.jpg`, { type: "image/jpeg" });
+  await u.upload(screen.getByLabelText("Pilih foto atau video"), [photo("a"), photo("b"), photo("c")]);
+  const preview = within(screen.getByTestId("preview"));
+  expect(preview.getAllByRole("img", { name: /Pratinjau foto/ })).toHaveLength(3);
+  expect(preview.getByText("1/3")).toBeInTheDocument();
+  expect(screen.getAllByTestId("carousel-dot")).toHaveLength(3);
+  expect(screen.getByText("Geser untuk melihat semua foto")).toBeInTheDocument();
+  expect(screen.getByLabelText("Pilih foto atau video")).toBeInTheDocument();
+});
+
 test("the Posting screen marks Tambahkan tautan and Segmen as required", async () => {
   const u = user();
   render(ui());
