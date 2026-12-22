@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Check, ScanBarcode, Search, ShoppingBasket, X } from "lucide-react";
+import { Check, ScanBarcode, Search, ShoppingBasket, X } from "lucide-react";
 import BottomSheet from "@/components/ui/BottomSheet";
 import ProductThumb from "@/components/ui/ProductThumb";
 import { estimateCommission, formatRupiah } from "@/lib/format";
@@ -22,11 +22,10 @@ type Props = {
   onPick: (code: string) => void;
   /** Membaca kode barcode packing; mengembalikan false bila tidak dikenali. */
   onReadCode: (code: string) => boolean;
-  onNext: () => void;
-  error: string | null;
 };
 
-export default function StepProduk({ catalog, productCode, onPick, onReadCode, onNext, error }: Props) {
+/** Isi panel "Keranjang belanja": cari, filter kategori, lalu Tambah untuk menautkan produk. */
+export default function StepProduk({ catalog, productCode, onPick, onReadCode }: Props) {
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [shown, setShown] = useState(PAGE);
@@ -57,7 +56,6 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode, o
     });
   }, [products, query, categoryId, catalog]);
 
-  const selected = catalog.products.find((p) => p.code === productCode);
   const visible = results.slice(0, shown);
   const remaining = results.length - visible.length;
 
@@ -68,8 +66,6 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode, o
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
-      <h2 className="text-center text-lg font-bold text-ink">Keranjang belanja</h2>
-
       <div className="flex gap-2">
         <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg bg-surface-chip px-3 focus-within:ring-2 focus-within:ring-regar-orange">
           <Search size={20} className="shrink-0 text-ink" aria-hidden />
@@ -190,34 +186,6 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode, o
           Tampilkan lebih banyak (sisa {remaining})
         </button>
       )}
-
-      {error && (
-        <p role="alert" className="text-sm text-like-red">
-          {error}
-        </p>
-      )}
-
-      <div className="sticky bottom-0 -mx-4 mt-1 flex items-center gap-3 border-t border-hairline bg-canvas px-4 py-3">
-        {selected ? (
-          <>
-            <ProductThumb product={selected} size={44} />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-sm font-semibold text-ink">{selected.name}</span>
-              <span className="text-xs text-ink-muted">{formatRupiah(selected.price)}</span>
-            </span>
-          </>
-        ) : (
-          <span className="flex-1 text-sm text-ink-muted">Pilih satu produk untuk disematkan</span>
-        )}
-        <button
-          type="button"
-          onClick={onNext}
-          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-regar-orange px-4 text-sm font-semibold text-on-media active:bg-regar-orange-pressed"
-        >
-          Lanjut pilih segmen
-          <ArrowRight size={16} aria-hidden />
-        </button>
-      </div>
 
       <BottomSheet open={scanOpen} onClose={() => setScanOpen(false)} title="Pindai barcode packing">
         <form

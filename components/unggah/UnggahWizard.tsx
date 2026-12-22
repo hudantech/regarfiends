@@ -1,11 +1,12 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState } from "react";
-import { Check } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ImagePlus } from "lucide-react";
 import { getMedia } from "@/lib/my-posts/media";
 import { saveMyPost, useMyPosts, type StoredPost } from "@/lib/my-posts/store";
 import { categoryCoverage, readBarcode, validateBinding, type Barcode, type Catalog, type CoveragePost } from "@/lib/unggah/rules";
 import type { KeranjangKind } from "@/lib/types";
+import FullPanel from "./FullPanel";
 import StepCerita from "./StepCerita";
 import StepProduk from "./StepProduk";
 import StepSegmen from "./StepSegmen";
@@ -13,7 +14,8 @@ import StepSegmen from "./StepSegmen";
 export type PickedMedia = { kind: "video" | "carousel"; files: Blob[]; urls: string[] };
 
 export type WizardState = {
-  step: 1 | 2 | 3;
+  /** media: pilih foto/video dulu; post: layar Posting. */
+  screen: "media" | "post";
   route: "content" | "testimonial";
   segmentId: string;
   categoryId: string;
@@ -24,10 +26,9 @@ export type WizardState = {
   barcode: string | null;
   barcodeStatus: "idle" | "ok" | "fail";
   title: string;
+  /** Deskripsi (opsional). */
   caption: string;
 };
-
-const STEPS = ["Pilih produk", "Pilih segmen", "Upload konten"] as const;
 
 const MAX_BYTES = 100 * 1024 * 1024;
 const MAX_PHOTOS = 10;
@@ -48,7 +49,7 @@ function fromBarcode(b: Barcode): Partial<WizardState> {
 
 function initialState(catalog: Catalog, draft?: StoredPost, barcode?: string | null): WizardState {
   const base: WizardState = {
-    step: 1,
+    screen: "media",
     route: "content",
     segmentId: "",
     categoryId: "",
@@ -64,7 +65,7 @@ function initialState(catalog: Catalog, draft?: StoredPost, barcode?: string | n
   if (draft) {
     return {
       ...base,
-      step: draft.productCode ? 3 : 1,
+      screen: "post",
       route: draft.route,
       segmentId: draft.segmentId,
       categoryId: draft.categoryId ?? "",
@@ -79,7 +80,7 @@ function initialState(catalog: Catalog, draft?: StoredPost, barcode?: string | n
     };
   }
   const read = barcode ? readBarcode(catalog, barcode) : null;
-  if (read) return { ...base, ...fromBarcode(read), step: 2 };
+  if (read) return { ...base, ...fromBarcode(read), screen: "post" };
   return base;
 }
 
@@ -106,6 +107,8 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
   const [s, setState] = useState(() => initialState(catalog, draft, barcode));
   const [media, setMedia] = useState<PickedMedia | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [panel, setPanel] = useState<null | "produk" | "segmen">(null);
+  const [showMissing, setShowMissing] = useState(false);
   const myPosts = useMyPosts();
   const set = (patch: Partial<WizardState>) => {
     setError(null);
@@ -144,13 +147,15 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
     if ("error" in r) return setError(r.error);
     setError(null);
     replaceMedia({ kind: r.kind, files, urls: files.map((f) => URL.createObjectURL(f)) });
+    set({ screen: "post" });
   }
 
-  /** Barcode packing: produk, segmen, dan PO terisi; langsung ke pilih segmen. */
+  /** Barcode packing: produk, segmen, dan PO terisi sekaligus. */
   function readCode(code: string): boolean {
     const b = readBarcode(catalog, code);
     if (!b) return false;
-    set({ ...fromBarcode(b), step: 2 });
+    set({ ...fromBarcode(b), screen: "post" });
+    setPanel(null);
     return true;
   }
 
@@ -170,26 +175,22 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
       barcode: null,
       barcodeStatus: "idle",
     });
-  }
-
-  function toSegment() {
-    if (!s.productCode) return setError("Pilih satu produk terlebih dahulu.");
-    set({ step: 2 });
-  }
-
-  function toStory() {
-    if (!s.segmentId) return setError("Pilih segmen untuk kontenmu.");
-    const r = validateBinding(catalog, s, s.productCode);
-    if (!r.ok) return setError(r.reason);
-    set({ step: 3 });
+    setPanel(null);
   }
 
   async function submit(status: StoredPost["status"]) {
-    if (!s.productCode) return setError("Pilih satu produk terlebih dahulu.");
+    if (status === "published") {
+      setShowMissing(true);
+      if (!media) return setError("Pilih foto atau video terlebih dahulu.");
+      if (!s.productCode) return setError("Tambahkan tautan produk terlebih dahulu.");
+      if (!s.segmentId) return setError("Pilih segmen untuk kontenmu.");
+    }
+    // Draf boleh belum lengkap; yang sudah diisi tetap harus cocok.
+    if (s.productCode && s.segmentId) {
+      const r = validateBinding(catalog, s, s.productCode);
+      if (!r.ok) return setError(r.reason);
+    }
     if (!s.title.trim()) return setError("Isi judul konten terlebih dahulu.");
-    if (status === "published" && !media) return setError("Pilih foto atau video terlebih dahulu.");
-    const r = validateBinding(catalog, s, s.productCode);
-    if (!r.ok) return setError(r.reason);
     const now = Date.now();
     const post: StoredPost = {
       id: draft?.id ?? `rf-${now}`,
@@ -200,8 +201,8 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
       categoryId: s.categoryId || null,
       kind: s.kind,
       sku: s.kind === "ready" ? s.sku : null,
-      productCode: s.productCode,
-      withBasket: true,
+      productCode: s.productCode || null,
+      withBasket: Boolean(s.productCode),
       po: s.po,
       barcode: s.barcode,
       title: s.title.trim(),
@@ -214,72 +215,79 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
       return setError("Foto/video belum berhasil disimpan. Coba berkas yang lebih kecil.");
     }
     if (status === "draft") return onDone("Draft tersimpan; belum dihitung sebagai kategori tercakup.", "/profil");
-    onDone("Konten terbit dengan Keranjang RegarMarket.", `/#${post.id}`);
+    onDone("Konten terbit.", `/#${post.id}`);
   }
 
   return (
-    <div className="flex flex-col gap-4 px-4 pb-8">
-      <header className="flex flex-col gap-1">
-        <p className="text-[11px] font-semibold tracking-wide text-regar-orange">LENGKAPI CERITA, BUKA PELUANG</p>
-        <p className="text-sm text-ink-muted">Satu cerita. Satu produk. Banyak inspirasi.</p>
-        <ol className="mt-3 flex items-start" aria-label="Langkah unggah">
-          {STEPS.map((label, i) => {
-            const n = i + 1;
-            const current = s.step === n;
-            const done = s.step > n;
-            return (
-              <Fragment key={label}>
-                {i > 0 && (
-                  <li aria-hidden className={`mt-3.5 h-0.5 flex-1 rounded-full ${s.step >= n ? "bg-regar-orange" : "bg-hairline"}`} />
-                )}
-                <li aria-current={current ? "step" : undefined} className="flex w-20 shrink-0 flex-col items-center gap-1 text-center">
-                  <span
-                    className={`flex size-7 items-center justify-center rounded-full text-xs font-semibold ${
-                      current
-                        ? "bg-regar-orange text-on-media"
-                        : done
-                          ? "border-2 border-regar-orange text-regar-orange"
-                          : "border-2 border-hairline text-ink-muted"
-                    }`}
-                  >
-                    {done ? <Check size={14} strokeWidth={3} aria-hidden /> : n}
-                  </span>
-                  <span className={`text-xs ${current ? "font-semibold text-ink" : done ? "font-medium text-ink" : "text-ink-muted"}`}>{label}</span>
-                </li>
-              </Fragment>
-            );
-          })}
-        </ol>
-      </header>
-
-      {s.step === 1 && (
-        <StepProduk catalog={catalog} productCode={s.productCode} onPick={pickProduct} onReadCode={readCode} onNext={toSegment} error={error} />
-      )}
-      {s.step === 2 && (
-        <StepSegmen
-          catalog={catalog}
-          coverage={coverage}
-          productCode={s.productCode}
-          segmentId={s.segmentId}
-          po={s.po}
-          onChoose={(segmentId) => set({ segmentId })}
-          onBack={() => set({ step: 1 })}
-          onNext={toStory}
-          error={error}
-        />
-      )}
-      {s.step === 3 && (
+    <div className="flex flex-col px-4 pb-4">
+      {s.screen === "media" ? (
+        <MediaScreen onPickFiles={pickFiles} error={error} />
+      ) : (
         <StepCerita
           catalog={catalog}
           state={s}
           set={set}
           media={media}
           onPickFiles={pickFiles}
-          onBack={() => set({ step: 2 })}
+          onOpenProduk={() => setPanel("produk")}
+          onOpenSegmen={() => setPanel("segmen")}
+          showMissing={showMissing}
           onSubmit={submit}
           busy={busy}
           error={error}
         />
+      )}
+
+      {panel === "produk" && (
+        <FullPanel title="Keranjang belanja" onClose={() => setPanel(null)}>
+          <StepProduk catalog={catalog} productCode={s.productCode} onPick={pickProduct} onReadCode={readCode} />
+        </FullPanel>
+      )}
+      {panel === "segmen" && (
+        <FullPanel title="Pilih segmen" onClose={() => setPanel(null)}>
+          <StepSegmen
+            catalog={catalog}
+            coverage={coverage}
+            productCode={s.productCode}
+            segmentId={s.segmentId}
+            onChoose={(segmentId) => {
+              set({ segmentId });
+              setPanel(null);
+            }}
+          />
+        </FullPanel>
+      )}
+    </div>
+  );
+}
+
+/** Layar awal: pilih foto/video dulu, seperti memulai posting biasa. */
+function MediaScreen({ onPickFiles, error }: { onPickFiles: (files: File[]) => void; error: string | null }) {
+  return (
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-3 pt-4">
+      <label className="flex aspect-[3/4] cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-hairline text-ink-muted active:bg-surface-chip">
+        <input
+          type="file"
+          accept="image/*,video/*"
+          multiple
+          aria-label="Pilih foto atau video"
+          className="sr-only"
+          onChange={(e) => {
+            onPickFiles(Array.from(e.target.files ?? []));
+            e.target.value = "";
+          }}
+        />
+        <span className="flex size-16 items-center justify-center rounded-full bg-regar-orange text-on-media">
+          <ImagePlus size={28} aria-hidden />
+        </span>
+        <span className="text-base font-semibold text-ink">Unggah konten</span>
+        <span className="text-sm">Pilih foto atau video</span>
+        <span className="text-xs">1 video atau hingga 10 foto · maks. 100 MB per berkas</span>
+      </label>
+      {error && (
+        <p role="alert" className="text-sm text-like-red">
+          {error}
+        </p>
       )}
     </div>
   );

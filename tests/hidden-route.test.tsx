@@ -46,12 +46,12 @@ const flow = (mode: "visible" | "hidden") => (
 );
 
 async function toUpload(u: ReturnType<typeof userEvent.setup>) {
+  await u.upload(screen.getByLabelText("Pilih foto atau video"), new File(["x"], "a.mp4", { type: "video/mp4" }));
+  await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
   await u.type(screen.getByLabelText("Cari produk"), "Hoodie Running");
   await u.click(screen.getByRole("button", { name: /Hoodie Running Edition 3/ }));
-  await u.click(screen.getByRole("button", { name: /Lanjut pilih segmen/ }));
+  await u.click(screen.getByRole("button", { name: /Segmen/ }));
   await u.click(screen.getByRole("button", { name: /Lari/ }));
-  await u.click(screen.getByRole("button", { name: /Lanjut upload konten/ }));
-  await u.upload(screen.getByLabelText("Pilih foto atau video"), new File(["x"], "a.mp4", { type: "video/mp4" }));
 }
 
 test("hiding Unggah keeps the chosen preview alive", async () => {
@@ -63,20 +63,20 @@ test("hiding Unggah keeps the chosen preview alive", async () => {
   expect(screen.getByTestId("preview")).toBeInTheDocument();
 });
 
-test("after publishing, coming back to Unggah shows a fresh step 1", async () => {
+test("after publishing, coming back to Unggah starts again at choosing media", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const u = userEvent.setup({ applyAccept: false, advanceTimers: vi.advanceTimersByTime });
   const { rerender } = render(flow("visible"));
   await toUpload(u);
-  await u.type(screen.getByLabelText(/Judul cerita/), "Strike");
-  await u.click(screen.getByRole("button", { name: "Terbitkan konten" }));
+  await u.type(screen.getByLabelText("Judul cerita"), "Strike");
+  await u.click(screen.getByRole("button", { name: "Terbitkan" }));
   await screen.findByRole("status");
   act(() => vi.advanceTimersByTime(1500));
   expect(push).toHaveBeenCalled();
   rerender(flow("hidden"));
   rerender(flow("visible"));
   expect(screen.queryByRole("status")).toBeNull();
-  expect(screen.getByText("Pilih produk").closest("li")).toHaveAttribute("aria-current", "step");
-  expect(screen.getByLabelText("Cari produk")).toHaveValue("");
+  expect(screen.getByText("Unggah konten")).toBeInTheDocument();
+  expect(screen.queryByTestId("preview")).toBeNull();
   vi.useRealTimers();
 });
