@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { LogOut, Settings, Share2, User } from "lucide-react";
+import { LogOut01, Settings01, Share07, User01 } from "@untitledui-pro/icons/line";
 import PageTopBar from "@/components/nav/PageTopBar";
 import EarningsCard from "@/components/profil/EarningsCard";
 import ProfilTabs from "@/components/profil/ProfilTabs";
@@ -26,7 +26,7 @@ async function ProfilContent() {
       <>
         <PageTopBar title="Profil" />
         <BelumMasuk
-          Icon={User}
+          Icon={User01}
           title="Masuk untuk melihat profilmu"
           description="Lihat konten yang sudah kamu unggah, konten yang kamu sukai, dan komisi dari setiap pesanan."
         />
@@ -48,11 +48,11 @@ async function ProfilContent() {
         right={
           <div className="-mr-2 flex items-center">
             <button type="button" aria-label="Pengaturan" className="flex size-11 items-center justify-center text-ink">
-              <Settings size={22} aria-hidden />
+              <Settings01 size={22} aria-hidden />
             </button>
             <form action={keluar}>
               <button type="submit" aria-label="Keluar" title="Keluar" className="flex size-11 items-center justify-center text-ink">
-                <LogOut size={22} aria-hidden />
+                <LogOut01 size={22} aria-hidden />
               </button>
             </form>
           </div>
@@ -77,7 +77,7 @@ async function ProfilContent() {
             type="button"
             className="flex min-h-10 items-center gap-1.5 rounded-full border border-hairline px-4 text-sm font-semibold text-ink"
           >
-            <Share2 size={16} aria-hidden />
+            <Share07 size={16} aria-hidden />
             Bagikan profil
           </button>
         </div>

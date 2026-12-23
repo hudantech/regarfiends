@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Film, Share } from "lucide-react";
+import { Check, Copy01, Film01, Share01 } from "@untitledui-pro/icons/line";
 import BottomSheet from "@/components/ui/BottomSheet";
 import { postPath, shareTargets, shareText } from "@/lib/share";
 import type { FeedItem } from "@/lib/types";
@@ -135,7 +135,7 @@ function ShareBody({ item, onClose, onShared }: Omit<Props, "open">) {
             className={row}
           >
             <span className={`${icon} bg-regar-orange/15 text-regar-orange`}>
-              <Film size={20} aria-hidden />
+              <Film01 size={20} aria-hidden />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-sm font-semibold text-ink">
@@ -156,7 +156,7 @@ function ShareBody({ item, onClose, onShared }: Omit<Props, "open">) {
             className={row}
           >
             <span className={`${icon} bg-surface-chip text-ink`}>
-              <Share size={20} aria-hidden />
+              <Share01 size={20} aria-hidden />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-sm font-semibold text-ink">
@@ -173,7 +173,7 @@ function ShareBody({ item, onClose, onShared }: Omit<Props, "open">) {
             {copied ? (
               <Check size={20} aria-hidden />
             ) : (
-              <Copy size={20} aria-hidden />
+              <Copy01 size={20} aria-hidden />
             )}
           </span>
           <span className="flex min-w-0 flex-1 flex-col">

@@ -3,8 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus, Route } from "lucide-react";
+import { Plus, Route } from "@untitledui-pro/icons/line";
 import { isActivePath, NAV_ITEMS } from "./nav-items";
+import UnggahLink from "./UnggahLink";
 import logo from "@/public/brand/RF_Logo_Primary_RGB.png";
 
 /** Navigasi tablet (ikon) dan desktop (ikon + label). Di ponsel diganti BottomNav. */
@@ -31,15 +32,13 @@ export default function SideNav() {
             </Link>
           );
         })}
-        <Link
-          href="/unggah"
-          aria-label="Unggah konten"
-          aria-current={isActivePath(pathname, "/unggah") ? "page" : undefined}
+        <UnggahLink
+          active={isActivePath(pathname, "/unggah")}
           className="my-1 flex min-h-11 items-center justify-center gap-2 rounded-full bg-regar-orange font-semibold text-on-media hover:bg-regar-orange-pressed"
         >
           <Plus size={22} strokeWidth={2.5} aria-hidden />
           <span className="hidden xl:inline">Unggah</span>
-        </Link>
+        </UnggahLink>
         {NAV_ITEMS.slice(2).map(({ href, label, Icon }) => {
           const active = isActivePath(pathname, href);
           return (

@@ -6,9 +6,18 @@ import { useMyPosts } from "@/lib/my-posts/store";
 import type { Catalog, CoveragePost } from "@/lib/unggah/rules";
 import UnggahWizard from "./UnggahWizard";
 
-type Props = { catalog: Catalog; ownPosts: CoveragePost[]; draftId?: string | null; barcode?: string | null };
+type Props = {
+  catalog: Catalog;
+  ownPosts: CoveragePost[];
+  /** Produk favorit pengguna di RegarMarket. */
+  favoriteCodes?: string[];
+  draftId?: string | null;
+  barcode?: string | null;
+  /** Kode produk yang dipilih di RegarMarket (?produk=). */
+  produk?: string | null;
+};
 
-export default function UnggahFlow({ catalog, ownPosts, draftId, barcode }: Props) {
+export default function UnggahFlow({ catalog, ownPosts, favoriteCodes = [], draftId, barcode, produk }: Props) {
   const router = useRouter();
   const myPosts = useMyPosts();
   const [round, setRound] = useState(0);
@@ -30,11 +39,13 @@ export default function UnggahFlow({ catalog, ownPosts, draftId, barcode }: Prop
   return (
     <>
       <UnggahWizard
-        key={`${round}-${draft?.id ?? barcode ?? "baru"}`}
+        key={`${round}-${draft?.id ?? barcode ?? produk ?? "baru"}`}
         catalog={catalog}
         ownPosts={ownPosts}
+        favoriteCodes={favoriteCodes}
         draft={draft}
         barcode={draft ? null : barcode}
+        produk={draft ? null : produk}
         busy={done !== null}
         onDone={(message, href) => setDone({ message, href })}
       />

@@ -17,7 +17,7 @@ beforeAll(async () => {
 test("shows all content and products by default", () => {
   render(<JelajahiView posts={feed} products={products} creators={creators} />);
   expect(screen.getAllByTestId("post-tile")).toHaveLength(3);
-  expect(screen.getAllByTestId("product-tile")).toHaveLength(5);
+  expect(screen.getAllByTestId("product-tile")).toHaveLength(8);
 });
 
 test("search matches captions and product names, ignoring case", async () => {

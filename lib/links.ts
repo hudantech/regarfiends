@@ -18,6 +18,29 @@ export function titenProductUrl(code: string): string {
   return `${TITEN_URL}/regarmarket/produk/${encodeURIComponent(code)}`;
 }
 
+/** Pendaftaran akun RegarMarket; akun yang sama dipakai untuk masuk ke Regarfriends. */
+export function regarmarketRegisterUrl(): string {
+  return `${REGARMARKET_URL}/auth/register`;
+}
+
+/**
+ * Halaman ulasan pesanan di RegarMarket (tujuan "Tulis testimoni" setelah barcode packing dibaca).
+ * Jalurnya perkiraan: ganti bila URL ulasan RegarMarket yang sebenarnya sudah tersedia.
+ */
+export function regarmarketReviewUrl(po: string, productCode: string): string {
+  return `${REGARMARKET_URL}/pesanan/${encodeURIComponent(po)}/ulasan?produk=${encodeURIComponent(productCode)}`;
+}
+
+/** Produk favorit pengguna di situs RegarMarket. */
+export function regarmarketFavoritesUrl(): string {
+  return `${REGARMARKET_URL}/menu/favorit`;
+}
+
+/** Pencarian seluruh produk di situs RegarMarket. */
+export function regarmarketSearchUrl(): string {
+  return `${REGARMARKET_URL}/search`;
+}
+
 /** Detail template desain di RegarMarket, membawa ref kreator untuk komisi. */
 export function designTemplateUrl(code: string, ref: string): string {
   return `${REGARMARKET_URL}/desain/${encodeURIComponent(code)}?ref=${encodeURIComponent(ref)}`;

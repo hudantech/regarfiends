@@ -1,4 +1,4 @@
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag02 } from "@untitledui-pro/icons/line";
 import type { Product } from "@/lib/types";
 
 type Props = { product: Product; size?: number; rounded?: string; feed?: boolean };
@@ -17,7 +17,7 @@ export default function ProductThumb({ product, size, rounded = "rounded-lg", fe
   }
   return (
     <span style={style} className={`${rounded} ${box} flex shrink-0 items-center justify-center bg-surface-chip text-ink-muted`}>
-      <ShoppingBag size={size ? Math.round(size / 2.5) : 40} aria-hidden />
+      <ShoppingBag02 size={size ? Math.round(size / 2.5) : 40} aria-hidden />
     </span>
   );
 }

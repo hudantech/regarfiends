@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { BadgeCheck } from "lucide-react";
+import { CheckVerified01 } from "@untitledui-pro/icons/line";
 import KeranjangCard from "@/components/keranjang/KeranjangCard";
 import KeranjangSheet from "@/components/keranjang/KeranjangSheet";
 import type { FeedItem } from "@/lib/types";
@@ -39,7 +39,7 @@ export default function PostItem({ item, isActive, muted, onToggleMute }: Props)
         )}
         <p className="text-shadow-media flex items-center gap-1 text-base font-semibold text-on-media">
           @{item.creator.username}
-          {item.creator.verified && <BadgeCheck size={16} className="icon-shadow-media fill-regar-orange text-on-media" aria-label="Terverifikasi" />}
+          {item.creator.verified && <CheckVerified01 size={16} className="icon-shadow-media fill-regar-orange text-on-media" role="img" aria-hidden={false} aria-label="Terverifikasi" />}
           {item.route === "testimonial" && (
             <span className="ml-1 rounded-full bg-regar-orange px-2 py-0.5 text-[11px] font-semibold text-on-media [text-shadow:none]">
               Testimoni

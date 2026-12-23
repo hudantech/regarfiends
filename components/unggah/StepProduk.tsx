@@ -2,19 +2,16 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, ScanBarcode, Search, ShoppingBasket, X } from "lucide-react";
-import BottomSheet from "@/components/ui/BottomSheet";
+import { Check, Scan, SearchLg, ShoppingBag01, XClose } from "@untitledui-pro/icons/line";
 import ProductThumb from "@/components/ui/ProductThumb";
 import { estimateCommission, formatRupiah } from "@/lib/format";
 import type { Product } from "@/lib/types";
-import type { Catalog } from "@/lib/unggah/rules";
+import { pickableProducts, type Catalog } from "@/lib/unggah/rules";
+import BarcodeSheet from "./BarcodeSheet";
 
 const PAGE = 12;
 
-/** Produk yang bisa disematkan: custom pakaian yang punya segmen. Ready stok tidak lagi ditawarkan. */
-export function pickableProducts(catalog: Catalog): Product[] {
-  return catalog.products.filter((p) => p.kind !== "ready" && (p.segmentIds?.length ?? 0) > 0);
-}
+export { pickableProducts };
 
 type Props = {
   catalog: Catalog;
@@ -22,19 +19,24 @@ type Props = {
   onPick: (code: string) => void;
   /** Membaca kode barcode packing; mengembalikan false bila tidak dikenali. */
   onReadCode: (code: string) => boolean;
+  /** Batasi daftar ke kode ini (mis. produk favorit RegarMarket). */
+  only?: string[];
+  /** Daftar terbatas kosong: buka seluruh produk. */
+  onShowAll?: () => void;
 };
 
 /** Isi panel "Keranjang belanja": cari, filter kategori, lalu Tambah untuk menautkan produk. */
-export default function StepProduk({ catalog, productCode, onPick, onReadCode }: Props) {
+export default function StepProduk({ catalog, productCode, onPick, onReadCode, only, onShowAll }: Props) {
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [shown, setShown] = useState(PAGE);
   const [scanOpen, setScanOpen] = useState(false);
-  const [code, setCode] = useState("");
-  const [codeError, setCodeError] = useState(false);
   const [bannerOpen, setBannerOpen] = useState(true);
 
-  const products = useMemo(() => pickableProducts(catalog), [catalog]);
+  const products = useMemo(() => {
+    const all = pickableProducts(catalog);
+    return only ? all.filter((p) => only.includes(p.code)) : all;
+  }, [catalog, only]);
   const categoryLabel = (id?: string) => catalog.categories.find((c) => c.id === id)?.label ?? "";
   const groupOf = (p: Product) => catalog.segments.find((s) => s.id === p.segmentIds?.[0])?.group ?? "";
 
@@ -68,7 +70,7 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode }:
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
       <div className="flex gap-2">
         <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg bg-surface-chip px-3 focus-within:ring-2 focus-within:ring-regar-orange">
-          <Search size={20} className="shrink-0 text-ink" aria-hidden />
+          <SearchLg size={20} className="shrink-0 text-ink" aria-hidden />
           <input
             type="search"
             value={query}
@@ -87,13 +89,13 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode }:
           onClick={() => setScanOpen(true)}
           className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-surface-chip text-regar-orange active:bg-hairline"
         >
-          <ScanBarcode size={22} aria-hidden />
+          <Scan size={22} aria-hidden />
         </button>
       </div>
 
       {bannerOpen && (
         <div role="note" className="relative flex gap-3 rounded-lg border border-regar-orange/30 bg-regar-orange/10 p-3 pr-10">
-          <ShoppingBasket size={32} className="shrink-0 text-regar-orange" aria-hidden />
+          <ShoppingBag01 size={32} className="shrink-0 text-regar-orange" aria-hidden />
           <p className="text-sm text-ink-muted">
             <span className="block text-base font-semibold text-ink">Pakai produk Regar yang menarik?</span>
             Sematkan ke kontenmu dan dapatkan komisi dari setiap pesanan.{" "}
@@ -107,7 +109,7 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode }:
             onClick={() => setBannerOpen(false)}
             className="absolute top-0 right-0 flex size-11 items-center justify-center text-ink-muted"
           >
-            <X size={20} aria-hidden />
+            <XClose size={20} aria-hidden />
           </button>
         </div>
       )}
@@ -127,7 +129,16 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode }:
         ))}
       </ul>
 
-      {results.length === 0 ? (
+      {products.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-lg bg-surface-chip p-6 text-center">
+          <p className="text-sm text-ink-muted">Belum ada produk favorit. Simpan produk di RegarMarket, atau pilih dari semua produk.</p>
+          {onShowAll && (
+            <button type="button" onClick={onShowAll} className="min-h-10 rounded-full bg-ink px-4 text-sm font-semibold text-on-media">
+              Lihat semua produk
+            </button>
+          )}
+        </div>
+      ) : results.length === 0 ? (
         <p className="rounded-lg bg-surface-chip p-4 text-center text-sm text-ink-muted">
           Produk tidak ditemukan. Coba kata kunci lain atau pilih kategori Semua.
         </p>
@@ -187,38 +198,13 @@ export default function StepProduk({ catalog, productCode, onPick, onReadCode }:
         </button>
       )}
 
-      <BottomSheet open={scanOpen} onClose={() => setScanOpen(false)} title="Pindai barcode packing">
-        <form
-          className="flex flex-col gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (onReadCode(code)) {
-              setScanOpen(false);
-              setCodeError(false);
-            } else setCodeError(true);
-          }}
-        >
-          <p className="text-sm text-ink-muted">Kode tertera pada label produk atau packing pesananmu. Produk dan PO terisi otomatis.</p>
-          <input
-            value={code}
-            onChange={(e) => {
-              setCode(e.target.value);
-              setCodeError(false);
-            }}
-            placeholder="Kode barcode produk/packing"
-            aria-label="Kode barcode produk/packing"
-            className="h-11 w-full rounded-xl border border-hairline bg-canvas px-3 text-sm text-ink uppercase outline-none placeholder:normal-case focus:border-regar-orange"
-          />
-          {codeError && (
-            <p role="alert" className="text-xs text-like-red">
-              Kode tidak dikenali. Periksa lagi kode pada packing.
-            </p>
-          )}
-          <button type="submit" className="min-h-11 rounded-full bg-ink text-sm font-semibold text-on-media">
-            Baca kode
-          </button>
-        </form>
-      </BottomSheet>
+      <BarcodeSheet
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        title="Pindai barcode packing"
+        description="Kode tertera pada label produk atau packing pesananmu. Produk dan PO terisi otomatis."
+        onRead={onReadCode}
+      />
     </div>
   );
 }

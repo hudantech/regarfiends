@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, BarChart3, MessageCircleHeart, ShoppingCart, Upload } from "lucide-react";
+import { ArrowRight, BarChartSquare02, MessageHeartCircle, ShoppingCart01, Upload01 } from "@untitledui-pro/icons/line";
 import Logo from "@/components/nav/Logo";
 import { titenChatUrl } from "@/lib/links";
 
@@ -7,22 +7,22 @@ const STEPS = [
   {
     title: "Daftar lewat TITEN AI",
     desc: "Ngobrol singkat dengan TITEN untuk membuat akun kreator dan menautkan akun RegarMarket-mu.",
-    Icon: MessageCircleHeart,
+    Icon: MessageHeartCircle,
   },
   {
     title: "Unggah konten & sematkan keranjang",
     desc: "Pilih produk Regar, pilih segmennya, lalu ceritakan momenmu bersama produk itu.",
-    Icon: Upload,
+    Icon: Upload01,
   },
   {
     title: "Penonton pesan di RegarMarket",
     desc: "Penonton mengetuk keranjang kuning dan memesan dari template desain yang kamu sematkan.",
-    Icon: ShoppingCart,
+    Icon: ShoppingCart01,
   },
   {
     title: "Komisi masuk, pantau di TITEN AI",
     desc: "Lihat tayangan, klik keranjang, pesanan, dan komisimu di dashboard TITEN AI, lengkap dengan saran konten berikutnya.",
-    Icon: BarChart3,
+    Icon: BarChartSquare02,
   },
 ];
 
@@ -90,7 +90,7 @@ export default function PerjalananKreatorPage() {
               <img src="/media/nataru-1.jpeg" alt="" className="size-full object-cover" />
               <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-xl bg-canvas p-2 shadow-lg">
                 <span className="flex size-9 items-center justify-center rounded-lg bg-regar-orange/15 text-regar-orange">
-                  <ShoppingCart size={18} />
+                  <ShoppingCart01 size={18} />
                 </span>
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-xs text-ink">Kemeja Nataru Maroon</span>

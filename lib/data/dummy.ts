@@ -6,6 +6,9 @@ import type { Barcode } from "@/lib/unggah/rules";
 const NATARU_SEGMENTS = ["komunitas--keluarga", "komunitas--keagamaan"];
 
 export const products: Product[] = [
+  { code: "DSSBLM281588", name: "Verywell Dvn", price: 138995, category: "Sublime", image: "/media/verywell-dvn.png", motif: "/media/verywell-dvn.png", kind: "custom", categoryId: "jersey", segmentIds: ["olahraga--sepak-bola", "olahraga--futsal"] },
+  { code: "DSSBLM280378", name: "Toser Dvn", price: 138663, category: "Sublime", image: "/media/toser-dvn.png", motif: "/media/toser-dvn.png", kind: "custom", categoryId: "jersey", segmentIds: ["olahraga--basket"] },
+  { code: "DSSBLMOB276213", name: "Runwear Lekbong", price: 77237, category: "Sublime", image: "/media/runwear-lekbong.png", motif: "/media/runwear-lekbong.png", kind: "custom", categoryId: "jersey", segmentIds: ["olahraga--lari"] },
   { code: "DSSBLM166325", name: "Jersey Mancing Phoenix", price: 126999, category: "Sublime", kind: "custom", categoryId: "jersey", segmentIds: ["hobi--memancing"] },
   { code: "DSSBLM184866", name: "Hoodie Running Edition 3", price: 136999, category: "Sublime", kind: "custom", categoryId: "jaket-olahraga", segmentIds: ["olahraga--lari"] },
   { code: "DSBRDR324924", name: "Kemeja Nataru Maroon", price: 149999, category: "Bordir", image: "/media/nataru-3.jpeg", kind: "custom", categoryId: "kemeja", segmentIds: NATARU_SEGMENTS },
@@ -48,7 +51,7 @@ export const posts: Post[] = [
     media: { kind: "video", src: "/media/video-1.mp4" },
     caption:
       "Ternyata begini cara Regarmarket memastikan pesanan siap dikirim 📦 Jersey mancing pesananku juga lewat proses ini sebelum sampai rumah! #regarsport #mancing",
-    productCodes: ["DSSBLM166325"],
+    productCodes: ["DSSBLM281588"],
     likes: 12400,
     comments: 318,
     saves: 1020,
@@ -63,7 +66,7 @@ export const posts: Post[] = [
     },
     caption:
       "3 ide apparel untuk meriahkan momen Nataru! Pilih model dan desain yang paling sesuai gayamu 🎄 #nataru #regarmarket",
-    productCodes: ["DSBRDR324924", "DSSBLM324915", "DSSBLM324921"],
+    productCodes: ["DSSBLM280378"],
     likes: 48200,
     comments: 1250,
     saves: 5300,
@@ -75,9 +78,9 @@ export const posts: Post[] = [
     media: { kind: "video", src: "/media/video-2.mp4" },
     caption:
       "Intip update bahan dari Regarsport buat pesanan hoodie Running Edition 3 komunitas lari kami! Bahannya ringan dan nggak gerah walau dipakai lari sampai 10K. Desainnya kami pilih bareng-bareng, warnanya ngejreng biar gampang saling cari di keramaian. Kami lari tiap Minggu jam 5.30, yang mau gabung kabari di komentar ya! #regarfriends #larikomunitas #runningedition",
-    productCodes: ["DSSBLM184866", "TIDAKADA999"],
+    productCodes: ["DSSBLMOB276213", "TIDAKADA999"],
     segmentId: "olahraga--lari",
-    categoryId: "jaket-olahraga",
+    categoryId: "jersey",
     likes: 3120,
     comments: 87,
     saves: 240,
@@ -87,17 +90,26 @@ export const posts: Post[] = [
 
 export const currentUsername = "sari.lari";
 
+/** Akun yang diikuti pengguna saat ini (tab Following). */
+export const followingUsernames = ["dimas.mancing", "regarsport_official"];
+
+/** Akun yang mengikuti pengguna saat ini; yang juga diikuti balik menjadi Friends. */
+export const followerUsernames = ["dimas.mancing"];
+
+/** Produk yang disimpan pengguna sebagai favorit di akun RegarMarket-nya. */
+export const regarmarketFavoriteCodes = ["DSSBLM281588", "DSSBLMOB276213", "DSSBLM184866", "DSBRDR324924"];
+
 export const likedPostIds = ["post-1", "post-2"];
 
 export const earnings: Earnings = { monthTotal: 245000, pending: 82000, clicks: 1340, orders: 17 };
 
 export const notifications: Notification[] = [
-  { id: "n1", type: "sale", actor: "regarmarket", text: "Hoodie Running Edition 3 terjual lewat kontenmu · komisi Rp13.700", time: "5 mnt" },
-  { id: "n2", type: "like", actor: "dimas.mancing", text: "menyukai videomu", time: "12 mnt" },
-  { id: "n3", type: "comment", actor: "rina.run", text: "berkomentar: \"Minggu depan ikut ya kak!\"", time: "1 jam" },
-  { id: "n4", type: "follow", actor: "budi.sepeda", text: "mulai mengikutimu", time: "3 jam" },
-  { id: "n5", type: "sale", actor: "regarmarket", text: "Hoodie Running Edition 3 terjual lewat kontenmu · komisi Rp13.700", time: "1 hari" },
-  { id: "n6", type: "like", actor: "regarsport_official", text: "menyukai videomu", time: "2 hari" },
+  { id: "n1", type: "sale", actor: "regarmarket", text: "Runwear Lekbong terjual lewat kontenmu · komisi Rp7.700", time: "5 mnt", read: false },
+  { id: "n2", type: "like", actor: "dimas.mancing", text: "menyukai videomu", time: "12 mnt", read: false },
+  { id: "n3", type: "comment", actor: "rina.run", text: "berkomentar: \"Minggu depan ikut ya kak!\"", time: "1 jam", read: false },
+  { id: "n4", type: "follow", actor: "budi.sepeda", text: "mulai mengikutimu", time: "3 jam", read: true },
+  { id: "n5", type: "sale", actor: "regarmarket", text: "Runwear Lekbong terjual lewat kontenmu · komisi Rp7.700", time: "1 hari", read: true },
+  { id: "n6", type: "like", actor: "regarsport_official", text: "menyukai videomu", time: "2 hari", read: true },
 ];
 
 export const barcodes: Barcode[] = [

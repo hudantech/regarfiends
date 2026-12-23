@@ -32,6 +32,17 @@ export async function getFeed(): Promise<FeedItem[]> {
   return dummy.posts.map(toFeedItem);
 }
 
+/** Tab Following: konten dari akun yang diikuti pengguna saat ini. */
+export async function getFollowingFeed(): Promise<FeedItem[]> {
+  return dummy.posts.filter((p) => dummy.followingUsernames.includes(p.creator)).map(toFeedItem);
+}
+
+/** Tab Friends: konten dari akun yang saling mengikuti dengan pengguna saat ini. */
+export async function getFriendsFeed(): Promise<FeedItem[]> {
+  const friends = dummy.followingUsernames.filter((u) => dummy.followerUsernames.includes(u));
+  return dummy.posts.filter((p) => friends.includes(p.creator)).map(toFeedItem);
+}
+
 /** Satu konten dari feed server; undefined bila tidak ada. */
 export async function getPost(id: string): Promise<FeedItem | undefined> {
   const post = dummy.posts.find((p) => p.id === id);
@@ -65,6 +76,15 @@ export async function getCreators(): Promise<Creator[]> {
 
 export async function getNotifications(): Promise<Notification[]> {
   return dummy.notifications;
+}
+
+export async function getUnreadNotificationCount(): Promise<number> {
+  return dummy.notifications.filter((n) => !n.read).length;
+}
+
+/** Kode produk favorit pengguna di RegarMarket (daftar simpanan akun RegarMarket). */
+export async function getFavoriteProductCodes(): Promise<string[]> {
+  return dummy.regarmarketFavoriteCodes;
 }
 
 /** Taksonomi Almari Saya, seluruh produk yang bisa disematkan, dan barcode packing yang dikenali. */
