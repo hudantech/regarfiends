@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Regarfriends (web)
 
-## Getting Started
+Prototype aplikasi video pendek untuk ekosistem Regar: tonton konten kreator, lihat produknya di keranjang kuning, lalu pesan di regarmarket.id.
 
-First, run the development server:
+Dibuat dengan Next.js 16, React 19, Tailwind CSS 4, dan TypeScript.
+
+## Menjalankan
+
+Butuh Node.js 22.12+ atau 24.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Sebelum commit:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm test
+npm run lint
+npx tsc --noEmit
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment variable
 
-## Learn More
+Keduanya opsional saat development. Isi di `.env.local`.
 
-To learn more about Next.js, take a look at the following resources:
+| Nama | Default | Kegunaan |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Alamat publik, untuk tautan bagikan dan pratinjaunya |
+| `NEXT_PUBLIC_TITEN_URL` | `http://localhost:3001` | Alamat TITEN AI, untuk dashboard dan chat |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Isi keduanya sebelum `npm run build` untuk deploy. Kalau tidak, tautannya mengarah ke localhost.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Halaman
 
-## Deploy on Vercel
+| Rute | Isi |
+|---|---|
+| `/` | Feed |
+| `/p/[id]` | Satu konten, tujuan tautan bagikan |
+| `/jelajahi` | Jelajahi konten, produk, dan kreator |
+| `/unggah` | Unggah konten (perlu masuk) |
+| `/notif` | Notifikasi |
+| `/profil` | Profil dan konten sendiri (perlu masuk) |
+| `/perjalanan-kreator` | Landing page untuk calon kreator |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Struktur
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/`: rute. `(app)` untuk aplikasi, `(landing)` untuk landing page.
+- `components/`: komponen, dikelompokkan per fitur.
+- `lib/data/`: data. Halaman mengambilnya lewat `lib/data/index.ts`.
+- `lib/unggah/rules.ts`: aturan kecocokan produk, segmen, dan kategori saat unggah.
+- `lib/links.ts`: tautan ke TITEN dan RegarMarket.
+- `tests/`: test Vitest.
+
+## Yang masih tiruan
+
+- **Data:** feed, kreator, notifikasi, dan penghasilan adalah data dummy. Untuk memakai API, ganti isi fungsi di `lib/data/index.ts`.
+- **Login:** hanya cookie `rf_sesi`, tanpa autentikasi. Lihat `lib/session.ts`.
+- **Konten yang diunggah:** hanya tersimpan di browser pengguna (localStorage dan IndexedDB). Orang lain tidak bisa melihatnya, dan tautan bagikannya mengarah ke feed.
