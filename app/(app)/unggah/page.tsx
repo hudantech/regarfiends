@@ -3,7 +3,7 @@ import PageTopBar from "@/components/nav/PageTopBar";
 import BelumMasuk from "@/components/unggah/BelumMasuk";
 import UnggahEntry from "@/components/unggah/UnggahEntry";
 import { getCatalog, getCurrentUser } from "@/lib/data";
-import { isSignedIn } from "@/lib/session";
+import { isRegarmarketConnected, isSignedIn } from "@/lib/session";
 import type { CoveragePost } from "@/lib/unggah/rules";
 
 export default function UnggahPage() {
@@ -20,7 +20,7 @@ export default function UnggahPage() {
 async function UnggahContent() {
   if (!(await isSignedIn())) return <BelumMasuk />;
 
-  const [catalog, { posts }] = await Promise.all([getCatalog(), getCurrentUser()]);
+  const [catalog, { posts }, connected] = await Promise.all([getCatalog(), getCurrentUser(), isRegarmarketConnected()]);
   // Konten milik pengguna yang sudah terbit di server ikut dihitung cakupannya.
   const ownPosts: CoveragePost[] = posts
     .filter((p) => p.segmentId && p.products.length > 0)
@@ -32,5 +32,5 @@ async function UnggahContent() {
       productCode: p.products[0].code,
       withBasket: true,
     }));
-  return <UnggahEntry catalog={catalog} ownPosts={ownPosts} />;
+  return <UnggahEntry catalog={catalog} ownPosts={ownPosts} regarmarketConnected={connected} />;
 }

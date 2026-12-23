@@ -18,6 +18,16 @@ export function titenAskUrl(): string {
   return `${TITEN_URL}/chat?topik=peluang-kreator`;
 }
 
+/** Tanya TITEN dari Beranda: chat umum, tanpa topik. */
+export function titenTanyaUrl(): string {
+  return `${TITEN_URL}/chat`;
+}
+
+/** Tarik penghasilan lewat chat TITEN AI. */
+export function titenPenarikanUrl(): string {
+  return `${TITEN_URL}/chat?topik=tarik-penghasilan`;
+}
+
 /** Frontpage produk RegarMarket di TITEN AI: spesifikasi dan panduan ukuran. */
 export function titenProductUrl(code: string): string {
   return `${TITEN_URL}/regarmarket/produk/${encodeURIComponent(code)}`;
@@ -26,9 +36,4 @@ export function titenProductUrl(code: string): string {
 /** Detail template desain di RegarMarket, membawa ref kreator untuk komisi. */
 export function designTemplateUrl(code: string, ref: string): string {
   return `${REGARMARKET_URL}/desain/${encodeURIComponent(code)}?ref=${encodeURIComponent(ref)}`;
-}
-
-/** Pendaftaran kreator lewat RegarMarket. Ganti dengan path halaman daftar saat sudah pasti. */
-export function regarmarketSignupUrl(): string {
-  return REGARMARKET_URL;
 }

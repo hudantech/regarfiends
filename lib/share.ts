@@ -11,6 +11,11 @@ export function postPath(id: string): string {
   return id.startsWith("rf-") ? `/#${id}` : `/p/${encodeURIComponent(id)}`;
 }
 
+/** Link referral kreator: pendaftar dari link ini tercatat di bawah kreator tersebut. */
+export function referralPath(username: string): string {
+  return `/gabung?ref=${encodeURIComponent(username)}`;
+}
+
 /** `native`: tidak punya tautan bagikan web, dikirim lewat menu bagikan HP (Web Share API). */
 export type ShareTarget = { id: string; label: string; href: string; native?: boolean };
 

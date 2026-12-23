@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ChevronRight, Hash, ImagePlus, Package, ShoppingCart } from "lucide-react";
+import { ChevronRight, Hash, ImagePlus, Package, ShoppingCart, Wallet } from "lucide-react";
 import CarouselMedia, { CarouselDots } from "@/components/feed/CarouselMedia";
 import ProductThumb from "@/components/ui/ProductThumb";
 import { segmentHashtag } from "@/lib/my-posts/feed-item";
+import { formatRupiah } from "@/lib/format";
+import { clampKomisi, KOMISI_MAX, KOMISI_MIN, KOMISI_STEP } from "@/lib/komisi";
 import type { Catalog } from "@/lib/unggah/rules";
 import type { PickedMedia, WizardState } from "./UnggahWizard";
 
@@ -53,7 +55,35 @@ function Row({ icon, label, value, onClick, disabled, missing }: RowProps) {
   );
 }
 
-/** Layar Posting: konten (media) di depan, deskripsi opsional, lalu baris Tambahkan tautan & Segmen (wajib). */
+/** Kreator memilih sendiri penghasilannya per pesanan. */
+function KomisiRow({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  return (
+    <li className="flex flex-col gap-1 py-3">
+      <div className="flex items-center gap-3">
+        <Wallet size={22} className="shrink-0 text-ink" aria-hidden />
+        <span className="flex-1 text-base font-medium text-ink">Penghasilan per pesanan</span>
+        <span className="text-base font-bold text-ink">{formatRupiah(value)}</span>
+      </div>
+      <input
+        type="range"
+        aria-label="Penghasilan per pesanan"
+        aria-valuetext={formatRupiah(value)}
+        min={KOMISI_MIN}
+        max={KOMISI_MAX}
+        step={KOMISI_STEP}
+        value={value}
+        onChange={(e) => onChange(clampKomisi(Number(e.target.value)))}
+        className="h-11 w-full accent-regar-orange"
+      />
+      <span aria-hidden className="flex justify-between text-xs text-ink-muted">
+        <span>{formatRupiah(KOMISI_MIN)}</span>
+        <span>{formatRupiah(KOMISI_MAX)}</span>
+      </span>
+    </li>
+  );
+}
+
+/** Layar Posting: konten (media) di depan, caption, lalu keranjang kuning (opsional) dengan segmen dan penghasilannya. */
 export default function StepCerita({
   catalog,
   state: s,
@@ -137,7 +167,6 @@ export default function StepCerita({
           icon={<ShoppingCart size={22} aria-hidden />}
           label="Tambahkan tautan"
           onClick={onOpenProduk}
-          missing={showMissing && !product}
           value={
             product ? (
               <>
@@ -145,7 +174,7 @@ export default function StepCerita({
                 <span className="truncate text-ink">{product.name}</span>
               </>
             ) : (
-              <Wajib missing={showMissing} />
+              <span>Opsional</span>
             )
           }
         />
@@ -165,6 +194,7 @@ export default function StepCerita({
             )
           }
         />
+        {product && <KomisiRow value={s.komisi} onChange={(komisi) => set({ komisi })} />}
         {s.po && (
           <li className="flex min-h-14 items-center gap-3 py-2">
             <Package size={22} className="shrink-0 text-ink" aria-hidden />

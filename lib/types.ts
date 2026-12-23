@@ -61,6 +61,8 @@ export type Notification = {
 export type Earnings = {
   monthTotal: number;
   pending: number;
+  /** Saldo dari pesanan valid yang sudah bisa dicairkan. */
+  available: number;
   clicks: number;
   orders: number;
 };

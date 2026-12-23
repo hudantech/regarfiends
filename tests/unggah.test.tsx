@@ -1,10 +1,13 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import UnggahFlow from "@/components/unggah/UnggahFlow";
 import { getCatalog } from "@/lib/data";
 import { deleteMyPost, getMyPosts, saveMyPost, type StoredPost } from "@/lib/my-posts/store";
 import type { Catalog } from "@/lib/unggah/rules";
+
+const { hubungkanRegarmarket } = vi.hoisted(() => ({ hubungkanRegarmarket: vi.fn(async () => {}) }));
+vi.mock("@/lib/session-actions", () => ({ hubungkanRegarmarket }));
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -15,6 +18,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   push.mockReset();
+  hubungkanRegarmarket.mockClear();
   URL.createObjectURL = vi.fn(() => "blob:preview");
   URL.revokeObjectURL = vi.fn();
   localStorage.clear();
@@ -24,7 +28,7 @@ afterEach(() => vi.useRealTimers());
 
 const user = () => userEvent.setup({ applyAccept: false });
 const video = () => new File(["x"], "a.mp4", { type: "video/mp4" });
-const ui = (props: Partial<Parameters<typeof UnggahFlow>[0]> = {}) => <UnggahFlow catalog={catalog} ownPosts={[]} {...props} />;
+const ui = (props: Partial<Parameters<typeof UnggahFlow>[0]> = {}) => <UnggahFlow catalog={catalog} ownPosts={[]} regarmarketConnected {...props} />;
 
 const panel = (name: string) => within(screen.getByRole("dialog", { name }));
 
@@ -69,16 +73,126 @@ test("several photos preview as a swipeable carousel on the Posting screen", asy
   expect(screen.getByLabelText("Pilih foto atau video")).toBeInTheDocument();
 });
 
-test("the Posting screen marks Tambahkan tautan and Segmen as required", async () => {
+test("keranjang kuning is optional: a post can be published without a product", async () => {
   const u = user();
   render(ui());
   await pickMedia(u);
   const link = screen.getByRole("button", { name: /Tambahkan tautan/ });
-  expect(link).toHaveTextContent("Wajib");
+  expect(link).toHaveTextContent("Opsional");
   expect(screen.getByRole("button", { name: /Segmen/ })).toBeDisabled();
   expect(screen.getByRole("button", { name: /Segmen/ })).toHaveTextContent("Pilih produk dulu");
+  await u.type(screen.getByLabelText("Deskripsi"), "Cerita saja");
   await u.click(screen.getByRole("button", { name: "Terbitkan" }));
-  expect(screen.getByRole("alert")).toHaveTextContent("Tambahkan tautan produk terlebih dahulu.");
+  expect(await screen.findByRole("status")).toHaveTextContent("Konten terbit.");
+  expect(getMyPosts()[0]).toMatchObject({ title: "Cerita saja", withBasket: false, productCode: null, komisi: null });
+});
+
+test("pinning a product needs a Regarmarket account: SSO continues straight to the product sources", async () => {
+  const u = user();
+  render(ui({ regarmarketConnected: false }));
+  await pickMedia(u);
+  await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  expect(screen.queryByRole("dialog", { name: "Tambah dari" })).toBeNull();
+  await u.click(panel("Hubungkan akun Regarmarket").getByRole("button", { name: "Masuk dengan Regarmarket" }));
+  expect(await screen.findByRole("dialog", { name: "Tambah dari" })).toBeInTheDocument();
+  expect(hubungkanRegarmarket).toHaveBeenCalledOnce();
+});
+
+test("a new Regarmarket account only counts after the OTP is verified", async () => {
+  const u = user();
+  render(ui({ regarmarketConnected: false }));
+  await pickMedia(u);
+  await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  const sheet = panel("Hubungkan akun Regarmarket");
+  await u.click(sheet.getByRole("button", { name: "Daftar akun Regarmarket" }));
+  await u.type(sheet.getByLabelText("Nama lengkap"), "Sari Dewi");
+  await u.type(sheet.getByLabelText("Nomor HP"), "123");
+  await u.click(sheet.getByRole("button", { name: "Kirim kode OTP" }));
+  expect(sheet.getByRole("alert")).toHaveTextContent("Isi nomor HP yang aktif");
+  await u.clear(sheet.getByLabelText("Nomor HP"));
+  await u.type(sheet.getByLabelText("Nomor HP"), "+62 812-3456-7890");
+  await u.click(sheet.getByRole("button", { name: "Kirim kode OTP" }));
+  expect(sheet.getByText("081234567890")).toBeInTheDocument();
+  await u.type(sheet.getByLabelText("Kode OTP"), "000000");
+  await u.click(sheet.getByRole("button", { name: "Verifikasi dan hubungkan" }));
+  expect(sheet.getByRole("alert")).toHaveTextContent("Kode salah");
+  expect(hubungkanRegarmarket).not.toHaveBeenCalled();
+  // Ditutup sebelum selesai: belum terhubung.
+  await u.keyboard("{Escape}");
+  await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  expect(panel("Hubungkan akun Regarmarket").getByRole("button", { name: "Daftar akun Regarmarket" })).toBeInTheDocument();
+});
+
+test("closing the sheet while it is still connecting cancels publishing", async () => {
+  let finish = () => {};
+  hubungkanRegarmarket.mockImplementationOnce(() => new Promise<void>((r) => (finish = r)));
+  const u = user();
+  render(ui({ regarmarketConnected: false, barcode: "RGR-PO-261001" }));
+  await pickMedia(u);
+  await u.type(screen.getByLabelText("Deskripsi"), "Paketku datang");
+  await u.click(screen.getByRole("button", { name: "Terbitkan" }));
+  await u.click(panel("Hubungkan akun Regarmarket").getByRole("button", { name: "Masuk dengan Regarmarket" }));
+  await u.keyboard("{Escape}");
+  await act(async () => finish());
+  expect(getMyPosts()).toHaveLength(0);
+  expect(screen.queryByRole("status")).toBeNull();
+});
+
+test("a failed connection keeps the sheet open and doesn't pin anything", async () => {
+  hubungkanRegarmarket.mockRejectedValueOnce(new Error("Belum masuk."));
+  const u = user();
+  render(ui({ regarmarketConnected: false }));
+  await pickMedia(u);
+  await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  await u.click(panel("Hubungkan akun Regarmarket").getByRole("button", { name: "Masuk dengan Regarmarket" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("belum berhasil dihubungkan");
+  expect(screen.queryByRole("dialog", { name: "Tambah dari" })).toBeNull();
+});
+
+test("a product prefilled from a packing barcode still needs Regarmarket before publishing", async () => {
+  const u = user();
+  render(ui({ regarmarketConnected: false, barcode: "RGR-PO-261001" }));
+  await pickMedia(u);
+  await u.type(screen.getByLabelText("Deskripsi"), "Paketku datang");
+  await u.click(screen.getByRole("button", { name: "Terbitkan" }));
+  expect(getMyPosts()).toHaveLength(0);
+  await u.click(panel("Hubungkan akun Regarmarket").getByRole("button", { name: "Masuk dengan Regarmarket" }));
+  expect(await screen.findByRole("status")).toHaveTextContent("Konten terbit.");
+  expect(getMyPosts()[0]).toMatchObject({ withBasket: true, po: "PO-261001" });
+});
+
+test("creators choose their income per order; a linked product can be removed again", async () => {
+  const u = user();
+  render(ui());
+  await pickMedia(u);
+  expect(screen.queryByRole("slider")).toBeNull();
+  await linkHoodie(u);
+  const slider = screen.getByRole("slider", { name: "Penghasilan per pesanan" });
+  expect(slider).toHaveValue("5000");
+  expect(slider).toHaveAttribute("min", "1000");
+  expect(slider).toHaveAttribute("max", "10000");
+  fireEvent.change(slider, { target: { value: "7500" } });
+  await chooseLari(u);
+  await u.type(screen.getByLabelText("Deskripsi"), "Lari");
+  await u.click(screen.getByRole("button", { name: "Draf" }));
+  await screen.findByRole("status");
+  expect(getMyPosts()[0]).toMatchObject({ komisi: 7500 });
+});
+
+test("Hapus tautan clears the product, its segment and the income choice", async () => {
+  const u = user();
+  render(ui());
+  await pickMedia(u);
+  await linkHoodie(u);
+  await chooseLari(u);
+  fireEvent.change(screen.getByRole("slider"), { target: { value: "7500" } });
+  await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
+  await u.click(screen.getByRole("button", { name: "Hapus tautan" }));
+  expect(screen.getByRole("button", { name: /Tambahkan tautan/ })).toHaveTextContent("Opsional");
+  expect(screen.getByRole("button", { name: /Segmen/ })).toBeDisabled();
+  expect(screen.queryByRole("slider")).toBeNull();
+  await linkHoodie(u);
+  expect(screen.getByRole("slider")).toHaveValue("5000");
 });
 
 test("testimoni card, plain content and ready stock are gone", async () => {
@@ -271,7 +385,7 @@ test("product step is a shopping-cart list: commission estimate, Tambah → Dipi
   expect(screen.getByRole("heading", { name: "Keranjang belanja" })).toBeInTheDocument();
   await u.type(screen.getByLabelText("Cari produk"), "Hoodie Running Edition 3");
   const row = screen.getAllByTestId("product-row").find((r) => within(r).queryByText("Hoodie Running Edition 3"))!;
-  expect(within(row).getByText("Peroleh Rp13.700")).toBeInTheDocument();
+  expect(within(row).getByText("Peroleh Rp1.000–Rp10.000")).toBeInTheDocument();
   const pick = within(row).getByRole("button", { name: /Hoodie Running Edition 3/ });
   expect(pick).toHaveTextContent("Tambah");
   expect(screen.getByRole("note")).toHaveTextContent("Pelajari lebih lanjut");

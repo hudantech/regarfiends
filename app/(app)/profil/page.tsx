@@ -7,7 +7,7 @@ import Avatar from "@/components/ui/Avatar";
 import BelumMasuk from "@/components/unggah/BelumMasuk";
 import { getCurrentUser } from "@/lib/data";
 import { formatCount } from "@/lib/format";
-import { isSignedIn } from "@/lib/session";
+import { getUpline, isSignedIn } from "@/lib/session";
 import { keluar } from "@/lib/session-actions";
 
 export default function ProfilPage() {
@@ -34,7 +34,7 @@ async function ProfilContent() {
     );
   }
 
-  const { creator, posts, saved, earnings } = await getCurrentUser();
+  const [{ creator, posts, saved, earnings }, upline] = await Promise.all([getCurrentUser(), getUpline()]);
   const stats = [
     { label: "Mengikuti", value: creator.following },
     { label: "Pengikut", value: creator.followers },
@@ -82,6 +82,7 @@ async function ProfilContent() {
           </button>
         </div>
         <p className="max-w-[300px] text-center text-sm text-ink">{creator.bio}</p>
+        {upline && <p className="text-xs text-ink-muted">Kreator di bawah @{upline}</p>}
       </div>
 
       <div className="px-4 py-4">

@@ -41,7 +41,7 @@ test("the active video pauses when its route is hidden", () => {
 
 const flow = (mode: "visible" | "hidden") => (
   <Activity mode={mode}>
-    <UnggahFlow catalog={catalog} ownPosts={[]} />
+    <UnggahFlow catalog={catalog} ownPosts={[]} regarmarketConnected />
   </Activity>
 );
 

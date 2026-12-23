@@ -2,21 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, LogIn, ShoppingCart, Upload, Wallet } from "lucide-react";
 import Logo from "@/components/nav/Logo";
+import { formatRupiah } from "@/lib/format";
+import { KOMISI_MAX, KOMISI_MIN } from "@/lib/komisi";
 import { titenAskUrl } from "@/lib/links";
 
 export const metadata: Metadata = { title: "Peluang Kreator · Regarfriends" };
 
 const STEPS = [
-  { title: "Mulai dari akunmu", desc: "Masuk lewat Regarmarket.", Icon: LogIn },
-  { title: "Unggah ceritamu", desc: "Buat konten dan sematkan produk.", Icon: Upload },
+  { title: "Mulai dari akunmu", desc: "Daftar pakai nomor HP, email, atau akun sosialmu.", Icon: LogIn },
+  { title: "Unggah ceritamu", desc: "Hubungkan Regarmarket saat mau menyematkan keranjang kuning.", Icon: Upload },
   { title: "Dapatkan pesanan", desc: "Pesanan datang melalui kontenmu.", Icon: ShoppingCart },
-  { title: "Komisi cair", desc: "Pesanan valid, penghasilan bisa dicairkan.", Icon: Wallet },
+  { title: "Komisi cair", desc: "Cairkan ke e-wallet, atau lewat TITEN.", Icon: Wallet },
 ];
 
 const BENEFITS = [
-  { title: "Siapa pun bisa mulai", desc: "Nggak harus punya banyak followers." },
-  { title: "Cerita punya nilai", desc: "Pengalamanmu bisa menghasilkan." },
-  { title: "Semua terpantau", desc: "Pantau konten dan komisi di TITEN AI." },
+  { title: "Pilih sendiri penghasilanmu", desc: `Tentukan ${formatRupiah(KOMISI_MIN)} sampai ${formatRupiah(KOMISI_MAX)} untuk setiap pesanan.` },
+  { title: "Keranjang terbuka untuk semua", desc: "Penonton bisa membuka keranjang kuning tanpa login." },
+  { title: "Lebih dari satu keranjang", desc: "Dari satu tautan, penonton bisa menelusuri keranjang kuningmu yang lain." },
 ];
 
 const primary =

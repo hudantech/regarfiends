@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { History, ImagePlus, LayoutTemplate, ScanBarcode } from "lucide-react";
+import { History, ImagePlus, LayoutTemplate, ScanBarcode, Trash2 } from "lucide-react";
+import HubungkanRegarmarketSheet from "@/components/akun/HubungkanRegarmarketSheet";
 import BottomSheet from "@/components/ui/BottomSheet";
+import { KOMISI_DEFAULT } from "@/lib/komisi";
 import { getMedia } from "@/lib/my-posts/media";
 import { saveMyPost, useMyPosts, type StoredPost } from "@/lib/my-posts/store";
 import { categoryCoverage, readBarcode, validateBinding, type Barcode, type Catalog, type CoveragePost } from "@/lib/unggah/rules";
@@ -27,6 +29,8 @@ export type WizardState = {
   po: string | null;
   barcode: string | null;
   barcodeStatus: "idle" | "ok" | "fail";
+  /** Penghasilan per pesanan yang dipilih kreator. */
+  komisi: number;
   /** Satu kolom caption; baris pertama disimpan sebagai judul konten. */
   caption: string;
 };
@@ -60,6 +64,7 @@ function initialState(catalog: Catalog, draft?: StoredPost, barcode?: string | n
     po: null,
     barcode: null,
     barcodeStatus: "idle",
+    komisi: KOMISI_DEFAULT,
     caption: "",
   };
   if (draft) {
@@ -75,6 +80,7 @@ function initialState(catalog: Catalog, draft?: StoredPost, barcode?: string | n
       po: draft.po,
       barcode: draft.barcode,
       barcodeStatus: draft.barcode ? "ok" : "idle",
+      komisi: draft.komisi ?? KOMISI_DEFAULT,
       caption: [draft.title, draft.caption].filter(Boolean).join("\n"),
     };
   }
@@ -98,15 +104,20 @@ type Props = {
   ownPosts: CoveragePost[];
   draft?: StoredPost;
   barcode?: string | null;
+  /** Akun Regarmarket sudah terhubung; tanpa ini keranjang kuning belum bisa disematkan. */
+  regarmarketConnected: boolean;
   busy: boolean;
   onDone: (message: string, href: string) => void;
 };
 
-export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, onDone }: Props) {
+export default function UnggahWizard({ catalog, ownPosts, draft, barcode, regarmarketConnected, busy, onDone }: Props) {
   const [s, setState] = useState(() => initialState(catalog, draft, barcode));
   const [media, setMedia] = useState<PickedMedia | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [panel, setPanel] = useState<null | "sumber" | "produk" | "pernah" | "scan" | "segmen">(null);
+  /** Yang dilanjutkan setelah akun Regarmarket terhubung; null = sheet tertutup. */
+  const [connectFor, setConnectFor] = useState<null | "sumber" | "terbit">(null);
+
   const [showMissing, setShowMissing] = useState(false);
   const myPosts = useMyPosts();
   const set = (patch: Partial<WizardState>) => {
@@ -183,12 +194,24 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
     setPanel(null);
   }
 
-  async function submit(status: StoredPost["status"]) {
+  /** Konten boleh terbit tanpa keranjang kuning. */
+  function removeProduct() {
+    set({ productCode: "", segmentId: "", categoryId: "", kind: "custom", sku: null, route: "content", po: null, barcode: null, barcodeStatus: "idle", komisi: KOMISI_DEFAULT });
+    setPanel(null);
+  }
+
+  function afterConnect() {
+    const next = connectFor;
+    setConnectFor(null);
+    if (next === "sumber") setPanel("sumber");
+    if (next === "terbit") void submit("published", true);
+  }
+
+  async function submit(status: StoredPost["status"], isConnected = regarmarketConnected) {
     if (status === "published") {
       setShowMissing(true);
       if (!media) return setError("Pilih foto atau video terlebih dahulu.");
-      if (!s.productCode) return setError("Tambahkan tautan produk terlebih dahulu.");
-      if (!s.segmentId) return setError("Pilih segmen untuk kontenmu.");
+      if (s.productCode && !s.segmentId) return setError("Pilih segmen untuk kontenmu.");
     }
     // Draf boleh belum lengkap; yang sudah diisi tetap harus cocok.
     if (s.productCode && s.segmentId) {
@@ -196,6 +219,8 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
       if (!r.ok) return setError(r.reason);
     }
     if (!s.caption.trim()) return setError("Tulis caption terlebih dahulu.");
+    // Produk bisa sudah terisi dari barcode packing atau draft, jadi dicek lagi saat terbit.
+    if (status === "published" && s.productCode && !isConnected) return setConnectFor("terbit");
     const [first = "", ...rest] = s.caption.trim().split("\n");
     const now = Date.now();
     const post: StoredPost = {
@@ -209,6 +234,7 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
       sku: s.kind === "ready" ? s.sku : null,
       productCode: s.productCode || null,
       withBasket: Boolean(s.productCode),
+      komisi: s.productCode ? s.komisi : null,
       po: s.po,
       barcode: s.barcode,
       title: first.trim().slice(0, 80),
@@ -235,7 +261,7 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
           set={set}
           media={media}
           onPickFiles={pickFiles}
-          onOpenProduk={() => setPanel("sumber")}
+          onOpenProduk={() => (regarmarketConnected ? setPanel("sumber") : setConnectFor("sumber"))}
           onOpenSegmen={() => setPanel("segmen")}
           showMissing={showMissing}
           onSubmit={submit}
@@ -263,8 +289,21 @@ export default function UnggahWizard({ catalog, ownPosts, draft, barcode, busy, 
               </button>
             </li>
           ))}
+          {s.productCode && (
+            <li className="border-t border-hairline">
+              <button
+                type="button"
+                onClick={removeProduct}
+                className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-base font-semibold text-like-red active:bg-surface-chip"
+              >
+                <Trash2 size={22} aria-hidden />
+                Hapus tautan
+              </button>
+            </li>
+          )}
         </ul>
       </BottomSheet>
+      <HubungkanRegarmarketSheet open={connectFor !== null} onClose={() => setConnectFor(null)} onConnected={afterConnect} />
       <BottomSheet open={panel === "scan"} onClose={() => setPanel(null)} title="Pindai barcode packing">
         <ScanBarcodeForm onReadCode={readCode} />
       </BottomSheet>

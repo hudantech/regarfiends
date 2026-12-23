@@ -1,6 +1,8 @@
 import type { Creator, Earnings, FeedItem, Notification, Post, Product } from "@/lib/types";
+import { FRONT_PAGE_MAX } from "@/lib/front-page";
 import type { Catalog } from "@/lib/unggah/rules";
 import { catalogProducts } from "./catalog-products";
+import { creatorPosts } from "./creator-posts";
 import * as dummy from "./dummy";
 import { productMotifs } from "./product-motifs";
 import taxonomy from "./taxonomy.json";
@@ -32,10 +34,29 @@ export async function getFeed(): Promise<FeedItem[]> {
   return dummy.posts.map(toFeedItem);
 }
 
-/** Satu konten dari feed server; undefined bila tidak ada. */
+/** Semua konten di server, termasuk konten lama kreator yang tidak tampil di Beranda. */
+const allPosts: Post[] = [...dummy.posts, ...creatorPosts];
+
+/** Satu konten dari server; undefined bila tidak ada. */
 export async function getPost(id: string): Promise<FeedItem | undefined> {
-  const post = dummy.posts.find((p) => p.id === id);
+  const post = allPosts.find((p) => p.id === id);
   return post ? toFeedItem(post) : undefined;
+}
+
+/** Front page: konten yang dibuka, lalu konten keranjang kuning lain dari kreator yang sama. */
+export async function getFrontPage(id: string): Promise<FeedItem[]> {
+  const opened = await getPost(id);
+  if (!opened) return [];
+  const others = allPosts
+    .filter((p) => p.creator === opened.creator.username && p.id !== id)
+    .map(toFeedItem)
+    .filter((p) => p.products.length > 0);
+  return [opened, ...others].slice(0, FRONT_PAGE_MAX);
+}
+
+/** Kreator pemilik link referral; undefined bila username tidak dikenal. */
+export async function getReferrer(username: string): Promise<Creator | undefined> {
+  return dummy.creators.find((c) => c.username === username);
 }
 
 export async function getProducts(): Promise<Product[]> {

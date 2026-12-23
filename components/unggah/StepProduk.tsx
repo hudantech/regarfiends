@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, Search, ShoppingBasket, X } from "lucide-react";
 import ProductThumb from "@/components/ui/ProductThumb";
-import { estimateCommission, formatRupiah } from "@/lib/format";
+import { formatRupiah } from "@/lib/format";
+import { KOMISI_MAX, KOMISI_MIN } from "@/lib/komisi";
 import type { Product } from "@/lib/types";
 import type { Catalog } from "@/lib/unggah/rules";
 
@@ -85,7 +86,7 @@ export default function StepProduk({ catalog, productCode, onPick, only }: Props
           <ShoppingBasket size={32} className="shrink-0 text-regar-orange" aria-hidden />
           <p className="text-sm text-ink-muted">
             <span className="block text-base font-semibold text-ink">Pakai produk Regar yang menarik?</span>
-            Sematkan ke kontenmu dan dapatkan penghasilan dari setiap pesanan.{" "}
+            Sematkan ke kontenmu dan pilih sendiri penghasilanmu untuk setiap pesanan.{" "}
             <Link href="/perjalanan-kreator" className="font-semibold text-ink">
               Pelajari lebih lanjut
             </Link>
@@ -148,7 +149,7 @@ export default function StepProduk({ catalog, productCode, onPick, only }: Props
                   <div className="mt-auto flex items-end justify-between gap-2 pt-2">
                     <div className="flex min-w-0 flex-col">
                       <span className="text-lg leading-tight font-bold text-ink">{formatRupiah(p.price)}</span>
-                      <span className="text-xs text-ink-muted">Peroleh {formatRupiah(estimateCommission(p.price))}</span>
+                      <span className="text-xs text-ink-muted">Peroleh {formatRupiah(KOMISI_MIN)}–{formatRupiah(KOMISI_MAX)}</span>
                     </div>
                     <button
                       type="button"

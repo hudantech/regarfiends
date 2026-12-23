@@ -1,4 +1,5 @@
 import { ChevronRight, Wallet } from "lucide-react";
+import TarikPenghasilan from "@/components/penarikan/TarikPenghasilan";
 import { formatCount, formatRupiah } from "@/lib/format";
 import { titenDashboardUrl } from "@/lib/links";
 import type { Earnings } from "@/lib/types";
@@ -23,6 +24,7 @@ export default function EarningsCard({ earnings }: { earnings: Earnings }) {
         <span className="text-xs text-ink-muted">Penghasilan bulan ini</span>
         <span className="text-2xl leading-[1.3] font-bold text-ink">{formatRupiah(earnings.monthTotal)}</span>
       </div>
+      <TarikPenghasilan available={earnings.available} />
       <div className="flex gap-3 border-t border-hairline pt-3">
         <Stat label="Tertunda" value={formatRupiah(earnings.pending)} />
         <Stat label="Klik ke regarmarket" value={formatCount(earnings.clicks)} />

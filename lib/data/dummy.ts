@@ -89,14 +89,14 @@ export const currentUsername = "sari.lari";
 
 export const savedPostIds = ["post-1", "post-2"];
 
-export const earnings: Earnings = { monthTotal: 245000, pending: 82000, clicks: 1340, orders: 17 };
+export const earnings: Earnings = { monthTotal: 127000, pending: 35000, available: 92000, clicks: 1340, orders: 17 };
 
 export const notifications: Notification[] = [
-  { id: "n1", type: "sale", actor: "regarmarket", text: "Hoodie Running Edition 3 terjual lewat kontenmu · penghasilan Rp13.700", time: "5 mnt" },
+  { id: "n1", type: "sale", actor: "regarmarket", text: "Hoodie Running Edition 3 terjual lewat kontenmu · penghasilan Rp5.000", time: "5 mnt" },
   { id: "n2", type: "like", actor: "dimas.mancing", text: "menyukai videomu", time: "12 mnt" },
   { id: "n3", type: "comment", actor: "rina.run", text: "berkomentar: \"Minggu depan ikut ya kak!\"", time: "1 jam" },
   { id: "n4", type: "follow", actor: "budi.sepeda", text: "mulai mengikutimu", time: "3 jam" },
-  { id: "n5", type: "sale", actor: "regarmarket", text: "Hoodie Running Edition 3 terjual lewat kontenmu · penghasilan Rp13.700", time: "1 hari" },
+  { id: "n5", type: "sale", actor: "regarmarket", text: "Hoodie Running Edition 3 terjual lewat kontenmu · penghasilan Rp5.000", time: "1 hari" },
   { id: "n6", type: "like", actor: "regarsport_official", text: "menyukai videomu", time: "2 hari" },
 ];
 

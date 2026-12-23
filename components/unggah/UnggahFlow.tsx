@@ -6,9 +6,9 @@ import { useMyPosts } from "@/lib/my-posts/store";
 import type { Catalog, CoveragePost } from "@/lib/unggah/rules";
 import UnggahWizard from "./UnggahWizard";
 
-type Props = { catalog: Catalog; ownPosts: CoveragePost[]; draftId?: string | null; barcode?: string | null };
+type Props = { catalog: Catalog; ownPosts: CoveragePost[]; regarmarketConnected: boolean; draftId?: string | null; barcode?: string | null };
 
-export default function UnggahFlow({ catalog, ownPosts, draftId, barcode }: Props) {
+export default function UnggahFlow({ catalog, ownPosts, regarmarketConnected, draftId, barcode }: Props) {
   const router = useRouter();
   const myPosts = useMyPosts();
   const [round, setRound] = useState(0);
@@ -33,6 +33,7 @@ export default function UnggahFlow({ catalog, ownPosts, draftId, barcode }: Prop
         key={`${round}-${draft?.id ?? barcode ?? "baru"}`}
         catalog={catalog}
         ownPosts={ownPosts}
+        regarmarketConnected={regarmarketConnected}
         draft={draft}
         barcode={draft ? null : barcode}
         busy={done !== null}

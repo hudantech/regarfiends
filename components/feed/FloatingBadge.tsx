@@ -2,7 +2,7 @@
 
 import { useRef, useState, type PointerEvent } from "react";
 import Link from "next/link";
-import { Route, X } from "lucide-react";
+import { X, type LucideIcon } from "lucide-react";
 
 const SIZE = 72;
 const MARGIN = 8;
@@ -11,11 +11,19 @@ const TAP_PX = 6;
 
 type Pos = { x: number; y: number };
 
+type Props = {
+  href: string;
+  label: string;
+  Icon: LucideIcon;
+  /** Tujuan di luar Regarfriends: dibuka di tab baru. */
+  external?: boolean;
+};
+
 /**
- * Promo melayang "Peluang Kreator" di Beranda: bisa digeser ke mana saja di dalam feed,
- * lalu menempel ke tepi kiri/kanan terdekat saat dilepas. Ketuk untuk membuka halamannya.
+ * Badge melayang di feed (Tanya TITEN di Beranda, Peluang Kreator di front page): bisa digeser ke mana saja,
+ * lalu menempel ke tepi kiri/kanan terdekat saat dilepas. Ketuk untuk membuka tujuannya.
  */
-export default function PerjalananBubble() {
+export default function FloatingBadge({ href, label, Icon, external = false }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const drag = useRef<{ startX: number; startY: number; origin: Pos; moved: boolean } | null>(null);
   const movedRef = useRef(false);
@@ -72,12 +80,13 @@ export default function PerjalananBubble() {
     });
   }
 
-  const style = pos ? { left: pos.x, top: pos.y } : { right: MARGIN, top: "40%" };
+  // Mulai di kiri: tepi kanan dipakai tombol Suka, Komentar, dan lainnya.
+  const style = pos ? { left: pos.x, top: pos.y } : { left: MARGIN, top: "40%" };
 
   return (
     <div
       ref={ref}
-      data-testid="perjalanan-bubble"
+      data-testid="floating-badge"
       style={{ ...style, width: SIZE, height: SIZE }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
@@ -86,7 +95,8 @@ export default function PerjalananBubble() {
       className={`absolute z-30 touch-none select-none ${dragging ? "" : "transition-[left,top] duration-200 ease-out"}`}
     >
       <Link
-        href="/perjalanan-kreator"
+        href={href}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         draggable={false}
         onClick={(e) => {
           // Habis digeser: jangan ikut membuka halaman.
@@ -95,13 +105,13 @@ export default function PerjalananBubble() {
         }}
         className="flex size-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-regar-orange text-center text-on-media shadow-[0_6px_20px_rgba(0,0,0,0.3)] active:bg-regar-orange-pressed"
       >
-        <Route size={24} aria-hidden />
-        <span className="px-1 text-[10px] leading-tight font-semibold">Peluang Kreator</span>
+        <Icon size={24} aria-hidden />
+        <span className="px-1 text-[10px] leading-tight font-semibold">{label}</span>
       </Link>
       <button
         type="button"
         data-bubble-close
-        aria-label="Tutup promo Peluang Kreator"
+        aria-label={`Tutup ${label}`}
         onClick={() => setHidden(true)}
         className="absolute -top-3 -right-3 flex size-8 items-center justify-center"
       >

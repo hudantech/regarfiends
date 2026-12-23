@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { LogIn, Upload, type LucideIcon } from "lucide-react";
-import { masuk } from "@/lib/session-actions";
+import { Upload, type LucideIcon } from "lucide-react";
+import MasukOptions from "@/components/akun/MasukOptions";
 import { titenChatUrl } from "@/lib/links";
 
 type Props = {
@@ -12,7 +12,7 @@ type Props = {
 /** Ajakan masuk untuk halaman yang butuh sesi (default: /unggah). */
 export default function BelumMasuk({
   title = "Masuk untuk mengunggah",
-  description = "Unggah cerita pakai produk Regar, sematkan keranjang, dan dapatkan penghasilan dari setiap pesanan. Masuk dulu supaya kontenmu tercatat atas namamu.",
+  description = "Sekali masuk, kamu langsung bisa mengunggah. Keranjang kuning bisa kamu sematkan setelah terhubung dengan Regarmarket.",
   Icon = Upload,
 }: Props) {
   return (
@@ -25,22 +25,14 @@ export default function BelumMasuk({
         <p className="text-sm text-ink-muted">{description}</p>
       </div>
       <div className="flex w-full max-w-[320px] flex-col gap-2">
-        <form action={masuk}>
-          <button
-            type="submit"
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-regar-orange text-base font-semibold text-on-media active:bg-regar-orange-pressed"
-          >
-            <LogIn size={18} aria-hidden />
-            Masuk
-          </button>
-        </form>
+        <MasukOptions />
         <a
           href={titenChatUrl()}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-h-11 items-center justify-center rounded-full border border-hairline text-sm font-semibold text-ink"
+          className="flex min-h-11 items-center justify-center text-sm font-semibold text-ink"
         >
-          Belum punya akun? Daftar lewat TITEN AI
+          Atau daftar lewat TITEN AI
         </a>
       </div>
       <Link href="/perjalanan-kreator" className="text-sm font-semibold text-regar-orange">

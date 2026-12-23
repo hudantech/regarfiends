@@ -37,7 +37,8 @@ Isi keduanya sebelum `npm run build` untuk deploy. Kalau tidak, tautannya mengar
 | Rute | Isi |
 |---|---|
 | `/` | Feed |
-| `/p/[id]` | Satu konten, tujuan tautan bagikan |
+| `/p/[id]` | Front page: tujuan tautan bagikan. Berisi konten yang dibuka dan konten berkeranjang lain dari kreator yang sama (maksimal 15). Geser ke samping untuk link referral |
+| `/gabung?ref=<kreator>` | Daftar di bawah kreator pengajak |
 | `/jelajahi` | Jelajahi konten, produk, dan kreator |
 | `/unggah` | Unggah konten (perlu masuk) |
 | `/notif` | Notifikasi |
@@ -50,11 +51,13 @@ Isi keduanya sebelum `npm run build` untuk deploy. Kalau tidak, tautannya mengar
 - `components/`: komponen, dikelompokkan per fitur.
 - `lib/data/`: data. Halaman mengambilnya lewat `lib/data/index.ts`.
 - `lib/unggah/rules.ts`: aturan kecocokan produk, segmen, dan kategori saat unggah.
+- `lib/komisi.ts`: rentang penghasilan per pesanan yang bisa dipilih kreator.
 - `lib/links.ts`: tautan ke TITEN dan RegarMarket.
 - `tests/`: test Vitest.
 
 ## Yang masih tiruan
 
 - **Data:** feed, kreator, notifikasi, dan penghasilan adalah data dummy. Untuk memakai API, ganti isi fungsi di `lib/data/index.ts`.
-- **Login:** hanya cookie `rf_sesi`, tanpa autentikasi. Lihat `lib/session.ts`.
+- **Akun:** login, SSO Regarmarket, dan pengajak hanya ditandai dengan cookie, dan semua orang masuk sebagai `sari.lari`. OTP menerima 6 angka apa pun kecuali `000000`. Lihat `lib/session.ts` dan `components/akun/OtpForm.tsx`.
+- **Penarikan:** hanya dicatat di localStorage, tidak ada dana yang dikirim. Lihat `lib/penarikan.ts`.
 - **Konten yang diunggah:** hanya tersimpan di browser pengguna (localStorage dan IndexedDB). Orang lain tidak bisa melihatnya, dan tautan bagikannya mengarah ke feed.

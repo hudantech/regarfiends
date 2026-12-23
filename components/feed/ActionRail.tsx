@@ -5,7 +5,6 @@ import { Bookmark, Check, Heart, MessageCircle, Plus, Share2, Sparkles } from "l
 import Avatar from "@/components/ui/Avatar";
 import { formatCount } from "@/lib/format";
 import type { FeedItem } from "@/lib/types";
-import { regarmarketSignupUrl } from "@/lib/links";
 import MasukSheet from "./MasukSheet";
 import { GuestOnly, useSignedIn } from "./SignedInGate";
 import ShareSheet from "./ShareSheet";
@@ -21,13 +20,36 @@ function RailButton({ label, count, onClick, children }: { label: string; count:
   );
 }
 
-export default function ActionRail({ item, signedIn }: { item: FeedItem; signedIn?: Promise<boolean> }) {
+function GabungButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} aria-label="Gabung jadi kreator" className="flex flex-col items-center">
+      <span className="flex size-11 items-center justify-center">
+        <span className="flex size-10 items-center justify-center rounded-full bg-regar-orange text-on-media active:bg-regar-orange-pressed">
+          <Sparkles size={22} aria-hidden />
+        </span>
+      </span>
+      <span aria-hidden className="text-shadow-media text-xs font-semibold text-on-media md:mt-1 md:text-ink md:[text-shadow:none]">
+        Gabung
+      </span>
+    </button>
+  );
+}
+
+type Props = {
+  item: FeedItem;
+  signedIn?: Promise<boolean>;
+  /** Front page: Gabung membuka link referral kreator, untuk semua orang. Tanpa ini, Gabung = daftar (tamu saja). */
+  onGabung?: () => void;
+};
+
+export default function ActionRail({ item, signedIn, onGabung }: Props) {
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [following, setFollowing] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [shared, setShared] = useState(false);
   const [masukOpen, setMasukOpen] = useState(false);
+  const [gabungOpen, setGabungOpen] = useState(false);
   const isSignedIn = useSignedIn(signedIn);
   /** Interaksi butuh akun: tamu (atau status belum diketahui) diminta masuk dulu. */
   const needsAccount = (action: () => void) => () => (isSignedIn ? action() : setMasukOpen(true));
@@ -64,25 +86,20 @@ export default function ActionRail({ item, signedIn }: { item: FeedItem; signedI
       <RailButton label="Bagikan" count={item.shares + (shared ? 1 : 0)} onClick={() => setShareOpen(true)}>
         <Share2 size={28} aria-hidden className="icon-shadow-media" />
       </RailButton>
-      <GuestOnly signedIn={signedIn}>
-        <a
-          href={regarmarketSignupUrl()}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label="Gabung jadi kreator"
-          className="flex flex-col items-center"
-        >
-          <span className="flex size-11 items-center justify-center">
-            <span className="flex size-10 items-center justify-center rounded-full bg-regar-orange text-on-media active:bg-regar-orange-pressed">
-              <Sparkles size={22} aria-hidden />
-            </span>
-          </span>
-          <span aria-hidden className="text-shadow-media text-xs font-semibold text-on-media md:mt-1 md:text-ink md:[text-shadow:none]">
-            Gabung
-          </span>
-        </a>
-      </GuestOnly>
+      {onGabung ? (
+        <GabungButton onClick={onGabung} />
+      ) : (
+        <GuestOnly signedIn={signedIn}>
+          <GabungButton onClick={() => setGabungOpen(true)} />
+        </GuestOnly>
+      )}
       <MasukSheet open={masukOpen} onClose={() => setMasukOpen(false)} />
+      <MasukSheet
+        open={gabungOpen}
+        onClose={() => setGabungOpen(false)}
+        title="Gabung Regarfriends"
+        description="Sekali daftar, kamu langsung bisa berinteraksi dan mengunggah konten."
+      />
       <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} item={item} onShared={() => setShared(true)} />
     </div>
   );

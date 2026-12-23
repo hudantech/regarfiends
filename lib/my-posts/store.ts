@@ -18,6 +18,8 @@ export type StoredPost = {
   sku: string | null;
   productCode: string | null;
   withBasket: boolean;
+  /** Penghasilan per pesanan yang dipilih kreator; kosong di konten lama atau tanpa keranjang. */
+  komisi?: number | null;
   po: string | null;
   barcode: string | null;
   title: string;
