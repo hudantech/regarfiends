@@ -5,9 +5,9 @@ import { Bookmark, Check, Heart, MessageCircle01, Plus, Share07, UsersPlus } fro
 import MasukSheet, { type LoginReason } from "@/components/session/MasukSheet";
 import Avatar from "@/components/ui/Avatar";
 import { formatCount } from "@/lib/format";
-import { useSignedIn } from "@/lib/session-client";
+import { regarmarketRegisterUrl } from "@/lib/links";
+import { useSignedIn, useSignedOut } from "@/lib/session-client";
 import type { FeedItem } from "@/lib/types";
-import GabungSheet from "./GabungSheet";
 import ShareSheet from "./ShareSheet";
 
 function RailButton({ label, count, onClick, children }: { label: string; count: number; onClick?: () => void; children: React.ReactNode }) {
@@ -23,15 +23,16 @@ function RailButton({ label, count, onClick, children }: { label: string; count:
 
 export default function ActionRail({ item }: { item: FeedItem }) {
   const signedIn = useSignedIn();
+  // Gabung (ke pendaftaran RegarMarket) hanya untuk yang belum masuk.
+  const signedOut = useSignedOut();
   const [loginFor, setLoginFor] = useState<LoginReason | null>(null);
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [following, setFollowing] = useState(false);
-  const [gabungOpen, setGabungOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [shared, setShared] = useState(false);
 
-  // Ikuti, suka, komentar, simpan butuh akun; Bagikan dan Gabung terbuka untuk semua.
+  // Ikuti, suka, komentar, simpan butuh akun; Bagikan terbuka untuk semua.
   const needsLogin = (reason: LoginReason, action?: () => void) => () => (signedIn ? action?.() : setLoginFor(reason));
 
   return (
@@ -66,20 +67,22 @@ export default function ActionRail({ item }: { item: FeedItem }) {
       <RailButton label="Bagikan" count={item.shares + (shared ? 1 : 0)} onClick={() => setShareOpen(true)}>
         <Share07 size={28} aria-hidden className="icon-shadow-media" />
       </RailButton>
-      <div className="flex flex-col items-center">
-        <button
-          type="button"
-          aria-label="Gabung"
-          onClick={() => setGabungOpen(true)}
-          className="flex size-11 items-center justify-center"
-        >
-          <span className="flex size-10 items-center justify-center rounded-full bg-regar-orange text-on-media active:bg-regar-orange-pressed">
-            <UsersPlus size={22} aria-hidden />
-          </span>
-        </button>
-        <span className="text-shadow-media text-xs font-semibold text-on-media md:mt-1 md:text-ink md:[text-shadow:none]">Gabung</span>
-      </div>
-      <GabungSheet open={gabungOpen} onClose={() => setGabungOpen(false)} />
+      {signedOut && (
+        <div className="flex flex-col items-center">
+          <a
+            href={regarmarketRegisterUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Gabung"
+            className="flex size-11 items-center justify-center"
+          >
+            <span className="flex size-10 items-center justify-center rounded-full bg-regar-orange text-on-media active:bg-regar-orange-pressed">
+              <UsersPlus size={22} aria-hidden />
+            </span>
+          </a>
+          <span className="text-shadow-media text-xs font-semibold text-on-media md:mt-1 md:text-ink md:[text-shadow:none]">Gabung</span>
+        </div>
+      )}
       <MasukSheet reason={signedIn ? null : loginFor} username={item.creator.username} onClose={() => setLoginFor(null)} />
       <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} item={item} onShared={() => setShared(true)} />
     </div>

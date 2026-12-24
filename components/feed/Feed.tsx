@@ -8,6 +8,7 @@ import { useMediaUrls } from "@/lib/my-posts/media-urls";
 import { useMyPosts, type StoredPost } from "@/lib/my-posts/store";
 import type { Catalog } from "@/lib/unggah/rules";
 import type { Creator, FeedItem } from "@/lib/types";
+import PeluangKreator from "./PeluangKreator";
 import PostItem from "./PostItem";
 
 type ItemProps = { isActive: boolean; muted: boolean; onToggleMute: () => void };
@@ -20,8 +21,8 @@ function MyPostItem({ post, me, catalog, ...rest }: ItemProps & { post: StoredPo
 }
 
 const EMPTY: Record<FeedTab, { title: string; desc: string }> = {
-  Friends: { title: "Belum ada konten dari teman", desc: "Teman adalah akun yang saling mengikuti denganmu." },
-  Following: { title: "Belum ada konten dari akun yang kamu ikuti", desc: "Ikuti kreator yang kamu suka untuk melihat kontennya di sini." },
+  Teman: { title: "Belum ada konten dari teman", desc: "Teman adalah akun yang saling mengikuti denganmu." },
+  Mengikuti: { title: "Belum ada konten dari akun yang kamu ikuti", desc: "Ikuti kreator yang kamu suka untuk melihat kontennya di sini." },
   Untukmu: { title: "Belum ada konten", desc: "Coba lagi nanti." },
 };
 
@@ -116,7 +117,7 @@ export default function Feed({ items, following = [], friends = [], me, catalog 
   const [muted, setMuted] = useState(true);
   const scrollers = useRef(new Map<FeedTab, HTMLDivElement>());
   const mine = useMyPosts().filter((p) => p.status === "published" && p.media);
-  const feeds: Record<FeedTab, FeedItem[]> = { Friends: friends, Following: following, Untukmu: items };
+  const feeds: Record<FeedTab, FeedItem[]> = { Teman: friends, Mengikuti: following, Untukmu: items };
   const index = FEED_TABS.indexOf(tab);
 
   function changeTab(t: FeedTab) {
@@ -132,6 +133,7 @@ export default function Feed({ items, following = [], friends = [], me, catalog 
   return (
     <div className="relative flex h-full flex-col bg-media-black md:bg-canvas">
       <FeedTopBar tab={tab} onTabChange={changeTab} />
+      <PeluangKreator />
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div
           className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none"

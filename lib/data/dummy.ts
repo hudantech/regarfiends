@@ -90,10 +90,10 @@ export const posts: Post[] = [
 
 export const currentUsername = "sari.lari";
 
-/** Akun yang diikuti pengguna saat ini (tab Following). */
+/** Akun yang diikuti pengguna saat ini (tab Mengikuti). */
 export const followingUsernames = ["dimas.mancing", "regarsport_official"];
 
-/** Akun yang mengikuti pengguna saat ini; yang juga diikuti balik menjadi Friends. */
+/** Akun yang mengikuti pengguna saat ini; yang juga diikuti balik menjadi Teman. */
 export const followerUsernames = ["dimas.mancing"];
 
 /** Produk yang disimpan pengguna sebagai favorit di akun RegarMarket-nya. */

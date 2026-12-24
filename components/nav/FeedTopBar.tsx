@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { SearchLg } from "@untitledui-pro/icons/line";
 
-export const FEED_TABS = ["Friends", "Following", "Untukmu"] as const;
+export const FEED_TABS = ["Teman", "Mengikuti", "Untukmu"] as const;
 export type FeedTab = (typeof FEED_TABS)[number];
 
 export default function FeedTopBar({ tab, onTabChange }: { tab: FeedTab; onTabChange: (t: FeedTab) => void }) {

@@ -19,12 +19,12 @@ const noop = () => {};
 
 test("a post without products shows no keranjang", () => {
   render(<PostItem item={{ ...feed[0], products: [] }} isActive={false} muted onToggleMute={noop} />);
-  expect(screen.queryByRole("button", { name: /Lihat keranjang/ })).toBeNull();
+  expect(screen.queryByRole("link", { name: /di RegarMarket$/ })).toBeNull();
 });
 
 test("a post with products shows its keranjang", () => {
   render(<PostItem item={feed[1]} isActive={false} muted onToggleMute={noop} />);
-  expect(screen.getByRole("button", { name: /Lihat keranjang/ })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Lihat Toser Dvn di RegarMarket" })).toBeInTheDocument();
   expect(screen.getByText("@regarsport_official")).toBeInTheDocument();
 });
 
@@ -45,10 +45,13 @@ test("a long caption expands and collapses", async () => {
   expect(screen.getByRole("button", { name: "lihat selengkapnya" })).toBeInTheDocument();
 });
 
-test("tapping the keranjang opens the sheet", async () => {
+test("the keranjang on Beranda goes to the RegarMarket design detail instead of opening a sheet", () => {
   render(<PostItem item={feed[1]} isActive={false} muted onToggleMute={noop} />);
-  await userEvent.click(screen.getByRole("button", { name: /Lihat keranjang/ }));
-  expect(screen.getByRole("dialog", { name: "Toser Dvn" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Lihat Toser Dvn di RegarMarket" })).toHaveAttribute(
+    "href",
+    "https://regarmarket.id/input_desain/template_desain/detail?pola_id=100004946&kode_desain=DSSBLM266312",
+  );
+  expect(screen.queryByRole("dialog")).toBeNull();
 });
 
 test("a carousel post shows one dot per photo above the keranjang", () => {
