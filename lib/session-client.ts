@@ -20,6 +20,19 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+// Tampilkan username dan password? Hanya untuk akun dummy di lokal (LOGIN_PASSWORD=1).
+let loginPassword = false;
+
+export function setLoginPassword(value: boolean) {
+  if (loginPassword === value) return;
+  loginPassword = value;
+  listeners.forEach((l) => l());
+}
+
+export function useLoginPassword(): boolean {
+  return useSyncExternalStore(subscribe, () => loginPassword, () => false);
+}
+
 /** true bila sudah masuk; false atau null (belum diketahui) diperlakukan sebagai belum masuk. */
 export function useSignedIn(): boolean {
   return useSyncExternalStore(subscribe, () => signedIn, () => null) === true;

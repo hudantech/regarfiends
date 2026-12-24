@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import type { ComponentType, SVGProps } from "react";
-import { ArrowUpRight, LogIn01 } from "@untitledui-pro/icons/line";
+import { ArrowUpRight } from "@untitledui-pro/icons/line";
 import { Bookmark, Coins01, Heart, MessageCircle01, UserPlus01, VideoRecorder } from "@untitledui-pro/icons/solid";
 import BottomSheet from "@/components/ui/BottomSheet";
 import { regarmarketRegisterUrl } from "@/lib/links";
-import { masuk } from "@/lib/session-actions";
 import logo from "@/public/brand/RF_Logo_Primary_RGB.png";
+import MasukForm from "./MasukForm";
 
 export type LoginReason = "follow" | "like" | "comment" | "save" | "upload";
 
@@ -70,17 +70,7 @@ export default function MasukSheet({ reason, username = "", next, onClose }: Pro
       </ul>
 
       <div className="mt-5 flex flex-col gap-3 pb-1">
-        {/* Prototipe: Masuk langsung dianggap berhasil (sesi tiruan). */}
-        <form action={masuk}>
-          {next && <input type="hidden" name="next" value={next} />}
-          <button
-            type="submit"
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-regar-orange text-[15px] font-semibold text-on-media active:bg-regar-orange-pressed"
-          >
-            <LogIn01 size={18} aria-hidden />
-            Masuk
-          </button>
-        </form>
+        <MasukForm next={next} />
         <p className="text-center text-sm text-ink-muted">
           Belum punya akun?{" "}
           <a

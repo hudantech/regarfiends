@@ -8,17 +8,23 @@ import ProfilTabs from "@/components/profil/ProfilTabs";
 import UnggahFlow from "@/components/unggah/UnggahFlow";
 import { getCurrentUser, getFeed, getPost } from "@/lib/data";
 import { getFeedPage, getFeedProps, getUnggahCatalog } from "@/lib/data/halaman";
-import { setSignedIn } from "@/lib/session-client";
+import { isSignedIn } from "@/lib/session";
+import { keluar } from "@/lib/session-actions";
+import MasukForm from "@/components/session/MasukForm";
+import { setLoginPassword, setSignedIn } from "@/lib/session-client";
 import type { FeedItem, Product } from "@/lib/types";
 
 // Web yang tersambung ke backend (API_URL diisi). Backend-nya sendiri diuji di repo api.
 
 const actions = vi.hoisted(() => ({ aturSuka: vi.fn(), aturSimpan: vi.fn(), aturIkuti: vi.fn(), catatBagikan: vi.fn(), hapusKonten: vi.fn(), segarkanHalaman: vi.fn() }));
 vi.mock("@/lib/feed-actions", () => actions);
-const sesi = vi.hoisted(() => ({ masuk: true }));
-vi.mock("@/lib/session", () => ({ isSignedIn: async () => sesi.masuk }));
+const kue = vi.hoisted(() => new Map<string, string>());
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (k: string) => (kue.has(k) ? { value: kue.get(k) } : undefined), set: (k: string, v: string) => void kue.set(k, v), delete: (k: string) => void kue.delete(k) }),
+}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 const push = vi.hoisted(() => vi.fn());
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), redirect: vi.fn(), unstable_rethrow: vi.fn() }));
 
 const fetchMock = vi.fn<typeof fetch>();
 let dummy: FeedItem[];
@@ -27,8 +33,10 @@ let onIntersect: IntersectionObserverCallback;
 beforeEach(async () => {
   vi.unstubAllEnvs();
   dummy = await getFeed();
-  sesi.masuk = true;
+  kue.clear();
+  kue.set("rf_sesi", "token-sari");
   setSignedIn(true);
+  setLoginPassword(false);
   for (const fn of Object.values(actions)) fn.mockReset().mockResolvedValue({ ok: true });
   push.mockReset();
   fetchMock.mockReset();
@@ -62,10 +70,10 @@ test("requests carry the key and the signed-in user; guests are anonymous", asyn
   await getFeedPage("teman", "abc");
   const [url, init] = fetchMock.mock.calls[0];
   expect(String(url)).toBe("http://api.test/v1/feed?tab=teman&cursor=abc");
-  expect(init?.headers).toMatchObject({ "x-api-key": "rahasia", "x-user": "sari.lari" });
-  sesi.masuk = false;
+  expect(init?.headers).toMatchObject({ "x-api-key": "rahasia", authorization: "Bearer token-sari" });
+  kue.clear();
   await getFeedPage("untukmu");
-  expect(fetchMock.mock.calls[1][1]?.headers).not.toHaveProperty("x-user");
+  expect(fetchMock.mock.calls[1][1]?.headers).not.toHaveProperty("authorization");
 });
 
 test("a missing post is undefined; a broken backend is an error, not dummy data", async () => {
@@ -159,8 +167,44 @@ test("a resumed draft keeps its stored media instead of sending it again", async
 });
 
 test("the upload route refuses guests before reading the file", async () => {
-  sesi.masuk = false;
+  jawab({ "/v1/sesi": { username: null } });
   const res = await POST(new Request("http://web.test/api/konten", { method: "POST", body: "x" }));
   expect(res.status).toBe(401);
-  expect(fetchMock).not.toHaveBeenCalled();
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test("signing in: a wrong password is explained, a right one stores the token, and Keluar ends it", async () => {
+  kue.clear();
+  vi.stubEnv("LOGIN_PASSWORD", "1");
+  setLoginPassword(true);
+  const u = userEvent.setup();
+  render(<MasukForm />);
+  await u.type(screen.getByLabelText("Username atau email"), "sari.lari");
+  await u.type(screen.getByLabelText("Password"), "salah");
+  fetchMock.mockImplementation(async () => Response.json({ message: "Username atau password salah." }, { status: 401 }));
+  await u.click(screen.getByRole("button", { name: "Masuk" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Username atau password salah.");
+  expect(kue.size).toBe(0);
+  expect(screen.getByLabelText("Username atau email")).toHaveValue("sari.lari");
+  expect(screen.getByLabelText("Password")).toHaveValue("");
+
+  // user-event tidak tahu form-nya sudah direset React.
+  await u.clear(screen.getByLabelText("Password"));
+  await u.type(screen.getByLabelText("Password"), "benar");
+  fetchMock.mockImplementation(async () => Response.json({ username: "sari.lari", token: "t-baru", maxAge: 60 }, { status: 201 }));
+  await u.click(screen.getByRole("button", { name: "Masuk" }));
+  await waitFor(() => expect(kue.get("rf_sesi")).toBe("t-baru"));
+  expect(JSON.parse(fetchMock.mock.lastCall![1]!.body as string)).toEqual({ username: "sari.lari", password: "benar" });
+
+  fetchMock.mockReset().mockImplementation(async () => new Response(null, { status: 204 }));
+  await keluar();
+  expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: "DELETE", headers: { authorization: "Bearer t-baru" } });
+  expect(kue.size).toBe(0);
+});
+
+test("an expired token, or the old prototype cookie, counts as signed out", async () => {
+  jawab({ "/v1/sesi": { username: null } });
+  expect(await isSignedIn()).toBe(false);
+  jawab({ "/v1/sesi": { username: "sari.lari" } });
+  expect(await isSignedIn()).toBe(true);
 });
