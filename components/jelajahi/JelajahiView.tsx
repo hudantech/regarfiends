@@ -7,7 +7,12 @@ import PesanLink from "@/components/keranjang/PesanLink";
 import Chip from "@/components/ui/Chip";
 import Avatar from "@/components/ui/Avatar";
 import ProductThumb from "@/components/ui/ProductThumb";
+import MasukSheet from "@/components/session/MasukSheet";
+import { useSakelar } from "@/components/feed/useSakelar";
+import { aturIkuti } from "@/lib/feed-actions";
 import { formatCount, formatRupiah } from "@/lib/format";
+import { useSignedIn } from "@/lib/session-client";
+import { postPath } from "@/lib/share";
 import { trendingHashtags } from "@/lib/hashtags";
 import type { Creator, FeedItem, Product } from "@/lib/types";
 
@@ -21,7 +26,7 @@ function matches(query: string, ...fields: string[]) {
 function PostTile({ post }: { post: FeedItem }) {
   const isVideo = post.media.kind === "video";
   return (
-    <Link href={`/#${post.id}`} data-testid="post-tile" className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-surface-chip">
+    <Link href={post.viewer ? postPath(post.id) : `/#${post.id}`} data-testid="post-tile" className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-surface-chip">
       {post.media.kind === "video" ? (
         <video src={post.media.src} muted playsInline preload="metadata" className="size-full object-cover" aria-hidden />
       ) : (
@@ -57,7 +62,11 @@ function ProductTile({ product }: { product: Product }) {
 }
 
 function CreatorCard({ creator }: { creator: Creator }) {
-  const [following, setFollowing] = useState(false);
+  const live = creator.viewer !== undefined;
+  const signedIn = useSignedIn();
+  const [loginOpen, setLoginOpen] = useState(false);
+  const ikuti = useSakelar(`ikuti:${creator.username}`, creator.viewer?.following ?? false, signedIn || !live, live ? (a) => aturIkuti(creator.username, a) : null);
+  const following = ikuti.aktif;
   return (
     <div className="flex w-36 shrink-0 flex-col items-center gap-1 rounded-2xl border border-hairline p-3 text-center">
       <Avatar creator={creator} size={56} />
@@ -69,7 +78,7 @@ function CreatorCard({ creator }: { creator: Creator }) {
       <span className="text-xs text-ink-muted">{formatCount(creator.followers)} pengikut</span>
       <button
         type="button"
-        onClick={() => setFollowing((f) => !f)}
+        onClick={() => (live && !signedIn ? setLoginOpen(true) : ikuti.ganti())}
         aria-label={following ? `Berhenti mengikuti @${creator.username}` : `Ikuti @${creator.username}`}
         className={`mt-1 min-h-9 w-full rounded-full text-sm font-semibold ${
           following ? "border border-hairline text-ink" : "bg-regar-orange text-on-media active:bg-regar-orange-pressed"
@@ -77,6 +86,7 @@ function CreatorCard({ creator }: { creator: Creator }) {
       >
         {following ? "Mengikuti" : "Ikuti"}
       </button>
+      <MasukSheet reason={loginOpen && !signedIn ? "follow" : null} username={creator.username} onClose={() => setLoginOpen(false)} />
     </div>
   );
 }

@@ -1,13 +1,20 @@
+import { Suspense } from "react";
 import JelajahiView from "@/components/jelajahi/JelajahiView";
 import PageTopBar from "@/components/nav/PageTopBar";
 import { getCreators, getFeed, getProducts } from "@/lib/data";
 
-export default async function JelajahiPage() {
-  const [posts, products, creators] = await Promise.all([getFeed(), getProducts(), getCreators()]);
+export default function JelajahiPage() {
   return (
     <div className="page-scroll-wide">
       <PageTopBar title="Jelajahi" />
-      <JelajahiView posts={posts} products={products} creators={creators} />
+      <Suspense>
+        <JelajahiContent />
+      </Suspense>
     </div>
   );
+}
+
+async function JelajahiContent() {
+  const [posts, products, creators] = await Promise.all([getFeed(), getProducts(), getCreators()]);
+  return <JelajahiView posts={posts} products={products} creators={creators} />;
 }

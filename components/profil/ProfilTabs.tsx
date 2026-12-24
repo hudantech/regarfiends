@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { Edit05, Grid01, Heart, Image03, Play, Trash01 } from "@untitledui-pro/icons/line";
+import { hapusKonten } from "@/lib/feed-actions";
 import { formatCount } from "@/lib/format";
+import { postPath } from "@/lib/share";
 import CoverView from "@/components/ui/CoverView";
 import { coverFits, coverKey, coverSource, DEFAULT_COVER } from "@/lib/my-posts/cover";
 import { useMediaUrls } from "@/lib/my-posts/media-urls";
@@ -19,9 +21,9 @@ const TABS = [
 /** Sampul konten: sesuai Edit sampul (foto/frame/gambar sendiri + posisi potongan). */
 function Thumb({ post }: { post: StoredPost }) {
   const cover = post.cover ?? DEFAULT_COVER;
-  const urls = useMediaUrls(post.id, Boolean(post.media));
-  const custom = useMediaUrls(coverKey(post.id), cover.kind === "custom");
-  const source = coverSource(cover, post.media?.kind ?? null, urls ?? [], custom?.[0] ?? null);
+  const local = useMediaUrls(post.id, !post.urls && Boolean(post.media));
+  const custom = useMediaUrls(coverKey(post.id), !post.urls && cover.kind === "custom");
+  const source = coverSource(cover, post.media?.kind ?? null, post.urls ?? local ?? [], post.coverUrl ?? custom?.[0] ?? null);
   if (!source) return <div className="size-full bg-surface-chip" />;
   return <CoverView {...source} x={cover.x} y={cover.y} fit={coverFits(cover, source)} />;
 }
@@ -38,7 +40,8 @@ function MyTile({ post }: { post: StoredPost }) {
   );
 }
 
-function DraftRow({ post }: { post: StoredPost }) {
+function DraftRow({ post, online }: { post: StoredPost; online: boolean }) {
+  const [deleting, startDelete] = useTransition();
   const name = post.title || post.caption;
   return (
     <li className="flex items-center gap-3 px-4 py-2">
@@ -54,7 +57,8 @@ function DraftRow({ post }: { post: StoredPost }) {
       </Link>
       <button
         type="button"
-        onClick={() => deleteMyPost(post.id)}
+        disabled={deleting}
+        onClick={() => (online ? startDelete(async () => void (await hapusKonten(post.id))) : deleteMyPost(post.id))}
         aria-label={`Hapus draft ${name}`}
         className="flex size-11 items-center justify-center text-ink-muted"
       >
@@ -65,9 +69,13 @@ function DraftRow({ post }: { post: StoredPost }) {
 }
 
 function Tile({ post }: { post: FeedItem }) {
+  const urls = post.media.kind === "video" ? [post.media.src] : post.media.images;
+  const source = post.cover ? coverSource(post.cover, post.media.kind, urls, post.cover.src ?? null) : null;
   return (
-    <Link href={`/#${post.id}`} data-testid="profile-tile" className="relative aspect-[3/4] overflow-hidden bg-surface-chip">
-      {post.media.kind === "video" ? (
+    <Link href={post.viewer ? postPath(post.id) : `/#${post.id}`} data-testid="profile-tile" className="relative aspect-[3/4] overflow-hidden bg-surface-chip">
+      {post.cover && source ? (
+        <CoverView {...source} x={post.cover.x} y={post.cover.y} fit={coverFits(post.cover, source)} />
+      ) : post.media.kind === "video" ? (
         <video src={post.media.src} muted playsInline preload="metadata" className="size-full object-cover" aria-hidden />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
@@ -81,11 +89,19 @@ function Tile({ post }: { post: FeedItem }) {
   );
 }
 
-export default function ProfilTabs({ posts, liked }: { posts: FeedItem[]; liked: FeedItem[] }) {
+type Props = {
+  posts: FeedItem[];
+  liked: FeedItem[];
+  /** Draf dari backend; undefined = konten sendiri disimpan di browser. */
+  drafts?: StoredPost[];
+};
+
+export default function ProfilTabs({ posts, liked, drafts: savedDrafts }: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("konten");
   const mine = useMyPosts();
-  const published = mine.filter((p) => p.status === "published");
-  const drafts = mine.filter((p) => p.status === "draft");
+  const online = savedDrafts !== undefined;
+  const published = online ? [] : mine.filter((p) => p.status === "published");
+  const drafts = savedDrafts ?? mine.filter((p) => p.status === "draft");
   const shown = tab === "konten" ? posts : liked;
 
   return (
@@ -114,7 +130,7 @@ export default function ProfilTabs({ posts, liked }: { posts: FeedItem[]; liked:
           ) : (
             <ul className="divide-y divide-hairline">
               {drafts.map((p) => (
-                <DraftRow key={p.id} post={p} />
+                <DraftRow key={p.id} post={p} online={online} />
               ))}
             </ul>
           )}

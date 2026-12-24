@@ -4,11 +4,13 @@ import { useState } from "react";
 import { Bookmark, Check, Heart, MessageCircle01, Plus, Share07, UsersPlus } from "@untitledui-pro/icons/line";
 import MasukSheet, { type LoginReason } from "@/components/session/MasukSheet";
 import Avatar from "@/components/ui/Avatar";
+import { aturIkuti, aturSimpan, aturSuka, catatBagikan } from "@/lib/feed-actions";
 import { formatCount } from "@/lib/format";
 import { useSignedIn } from "@/lib/session-client";
 import type { FeedItem } from "@/lib/types";
 import GabungSheet from "./GabungSheet";
 import ShareSheet from "./ShareSheet";
+import { useSakelar } from "./useSakelar";
 
 function RailButton({ label, count, onClick, children }: { label: string; count: number; onClick?: () => void; children: React.ReactNode }) {
   return (
@@ -24,12 +26,23 @@ function RailButton({ label, count, onClick, children }: { label: string; count:
 export default function ActionRail({ item }: { item: FeedItem }) {
   const signedIn = useSignedIn();
   const [loginFor, setLoginFor] = useState<LoginReason | null>(null);
-  const [liked, setLiked] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [following, setFollowing] = useState(false);
+  /** Konten dari backend disimpan; konten dummy dan yang tersimpan di browser hanya berubah di layar. */
+  const live = item.viewer !== undefined;
+  const { username } = item.creator;
+  const suka = useSakelar(`suka:${item.id}`, item.viewer?.liked ?? false, signedIn, live ? (a) => aturSuka(item.id, a) : null);
+  const simpan = useSakelar(`simpan:${item.id}`, item.viewer?.saved ?? false, signedIn, live ? (a) => aturSimpan(item.id, a) : null);
+  const ikuti = useSakelar(`ikuti:${username}`, item.viewer?.following ?? false, signedIn, live ? (a) => aturIkuti(username, a) : null);
+  const [liked, saved, following] = [suka.aktif, simpan.aktif, ikuti.aktif];
   const [gabungOpen, setGabungOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [shared, setShared] = useState(false);
+
+  /** Dihitung sekali per konten walaupun dibagikan ke beberapa aplikasi. */
+  function onShared() {
+    if (shared) return;
+    setShared(true);
+    if (live) void catatBagikan(item.id).catch(() => {});
+  }
 
   // Ikuti, suka, komentar, simpan butuh akun; Bagikan dan Gabung terbuka untuk semua.
   const needsLogin = (reason: LoginReason, action?: () => void) => () => (signedIn ? action?.() : setLoginFor(reason));
@@ -40,7 +53,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
         <Avatar creator={item.creator} size={40} className="border-2 border-on-media" />
         <button
           type="button"
-          onClick={needsLogin("follow", () => setFollowing((f) => !f))}
+          onClick={needsLogin("follow", ikuti.ganti)}
           aria-label={following ? `Berhenti mengikuti ${item.creator.username}` : `Ikuti ${item.creator.username}`}
           className="absolute -bottom-[22px] left-1/2 flex size-11 -translate-x-1/2 items-center justify-center"
         >
@@ -49,7 +62,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
           </span>
         </button>
       </div>
-      <RailButton label={liked ? "Batal suka" : "Suka"} count={item.likes + (liked ? 1 : 0)} onClick={needsLogin("like", () => setLiked((l) => !l))}>
+      <RailButton label={liked ? "Batal suka" : "Suka"} count={item.likes + suka.selisih} onClick={needsLogin("like", suka.ganti)}>
         <Heart
           key={String(liked)}
           size={28}
@@ -60,7 +73,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
       <RailButton label="Komentar" count={item.comments} onClick={needsLogin("comment")}>
         <MessageCircle01 size={28} aria-hidden className="icon-shadow-media" />
       </RailButton>
-      <RailButton label={saved ? "Batal simpan" : "Simpan"} count={item.saves + (saved ? 1 : 0)} onClick={needsLogin("save", () => setSaved((s) => !s))}>
+      <RailButton label={saved ? "Batal simpan" : "Simpan"} count={item.saves + simpan.selisih} onClick={needsLogin("save", simpan.ganti)}>
         <Bookmark size={28} aria-hidden className={`icon-shadow-media ${saved ? "fill-regar-orange text-regar-orange" : ""}`} />
       </RailButton>
       <RailButton label="Bagikan" count={item.shares + (shared ? 1 : 0)} onClick={() => setShareOpen(true)}>
@@ -81,7 +94,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
       </div>
       <GabungSheet open={gabungOpen} onClose={() => setGabungOpen(false)} />
       <MasukSheet reason={signedIn ? null : loginFor} username={item.creator.username} onClose={() => setLoginFor(null)} />
-      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} item={item} onShared={() => setShared(true)} />
+      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} item={item} onShared={onShared} />
     </div>
   );
 }

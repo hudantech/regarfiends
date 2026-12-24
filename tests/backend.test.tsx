@@ -1,0 +1,166 @@
+import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { beforeEach, expect, test, vi } from "vitest";
+import { POST } from "@/app/api/konten/route";
+import ActionRail from "@/components/feed/ActionRail";
+import Feed from "@/components/feed/Feed";
+import ProfilTabs from "@/components/profil/ProfilTabs";
+import UnggahFlow from "@/components/unggah/UnggahFlow";
+import { getCurrentUser, getFeed, getPost } from "@/lib/data";
+import { getFeedPage, getFeedProps, getUnggahCatalog } from "@/lib/data/halaman";
+import { setSignedIn } from "@/lib/session-client";
+import type { FeedItem, Product } from "@/lib/types";
+
+// Web yang tersambung ke backend (API_URL diisi). Backend-nya sendiri diuji di repo api.
+
+const actions = vi.hoisted(() => ({ aturSuka: vi.fn(), aturSimpan: vi.fn(), aturIkuti: vi.fn(), catatBagikan: vi.fn(), hapusKonten: vi.fn(), segarkanHalaman: vi.fn() }));
+vi.mock("@/lib/feed-actions", () => actions);
+const sesi = vi.hoisted(() => ({ masuk: true }));
+vi.mock("@/lib/session", () => ({ isSignedIn: async () => sesi.masuk }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+
+const fetchMock = vi.fn<typeof fetch>();
+let dummy: FeedItem[];
+let onIntersect: IntersectionObserverCallback;
+
+beforeEach(async () => {
+  vi.unstubAllEnvs();
+  dummy = await getFeed();
+  sesi.masuk = true;
+  setSignedIn(true);
+  for (const fn of Object.values(actions)) fn.mockReset().mockResolvedValue({ ok: true });
+  push.mockReset();
+  fetchMock.mockReset();
+  vi.stubGlobal("fetch", fetchMock);
+  vi.stubEnv("API_URL", "http://api.test");
+  vi.stubEnv("API_KEY", "rahasia");
+  URL.createObjectURL = vi.fn(() => `blob:${Math.random()}`);
+  URL.revokeObjectURL = vi.fn();
+  vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  globalThis.IntersectionObserver = class {
+    constructor(cb: IntersectionObserverCallback) {
+      onIntersect = cb;
+    }
+    observe() {}
+    disconnect() {}
+  } as unknown as typeof IntersectionObserver;
+});
+
+const live = (id: string, more: Partial<FeedItem> = {}): FeedItem => ({ ...dummy[0], id, likes: 10, viewer: { liked: false, saved: false, following: false, own: false }, ...more });
+const produk: Product = { code: "DS1", name: "Desain 1", price: 90000, category: "Jersey", categoryId: "jenis-1", kind: "custom" };
+/** Jawaban backend per alamat; alamat lain 404. */
+const jawab = (peta: Record<string, unknown>) =>
+  fetchMock.mockImplementation(async (url) => {
+    const { pathname } = new URL(String(url), "http://web.test");
+    return pathname in peta ? Response.json(peta[pathname]) : Response.json({ message: "tidak ada" }, { status: 404 });
+  });
+
+test("requests carry the key and the signed-in user; guests are anonymous", async () => {
+  jawab({ "/v1/feed": { items: [], nextCursor: null } });
+  await getFeedPage("teman", "abc");
+  const [url, init] = fetchMock.mock.calls[0];
+  expect(String(url)).toBe("http://api.test/v1/feed?tab=teman&cursor=abc");
+  expect(init?.headers).toMatchObject({ "x-api-key": "rahasia", "x-user": "sari.lari" });
+  sesi.masuk = false;
+  await getFeedPage("untukmu");
+  expect(fetchMock.mock.calls[1][1]?.headers).not.toHaveProperty("x-user");
+});
+
+test("a missing post is undefined; a broken backend is an error, not dummy data", async () => {
+  jawab({});
+  expect(await getPost("x")).toBeUndefined();
+  fetchMock.mockImplementation(async () => Response.json({}, { status: 500 }));
+  await expect(getPost("post-1")).rejects.toThrow();
+});
+
+test("likes are saved, and undone on screen when saving fails", async () => {
+  const u = userEvent.setup();
+  actions.aturSuka.mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: false, message: "gagal" });
+  render(<ActionRail item={live("a", { viewer: { liked: true, saved: false, following: false, own: false } })} />);
+  await u.click(screen.getByRole("button", { name: "Batal suka" }));
+  expect(actions.aturSuka).toHaveBeenLastCalledWith("a", false);
+  expect(screen.getByText("9")).toBeInTheDocument();
+  await u.click(screen.getByRole("button", { name: "Suka" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Suka" })).toBeInTheDocument());
+  expect(screen.getByText("9")).toBeInTheDocument();
+});
+
+test("the feed loads its next page near the end, and Following is refetched when opened", async () => {
+  jawab({ "/v1/feed": { items: ["a", "b", "c", "d", "e"].map((id) => live(id)), nextCursor: "c1" } });
+  render(<Feed {...await getFeedProps()} />);
+  fetchMock.mockReset().mockImplementation(async (url) => Response.json({ items: [live(String(url).includes("mengikuti") ? "z" : "f"), live("a")], nextCursor: null }));
+  expect(fetchMock).not.toHaveBeenCalled();
+
+  const target = document.querySelector('[data-index="3"]')!;
+  await act(async () => onIntersect([{ isIntersecting: true, target } as unknown as IntersectionObserverEntry], {} as IntersectionObserver));
+  expect(String(fetchMock.mock.calls[0][0])).toBe("/api/feed?tab=untukmu&cursor=c1");
+  await waitFor(() => expect(document.getElementById("f")).not.toBeNull());
+  expect(document.querySelectorAll('[data-feed-tab="Untukmu"] section')).toHaveLength(6);
+
+  await userEvent.click(screen.getByRole("button", { name: "Following" }));
+  expect(String(fetchMock.mock.calls[1][0])).toBe("/api/feed?tab=mengikuti");
+  await waitFor(() => expect(document.querySelectorAll('[data-feed-tab="Following"] section')).toHaveLength(2));
+});
+
+test("Profil lists drafts from the backend and deletes them there", async () => {
+  const draft = live("k-d", { caption: "Masih draf", media: { kind: "carousel", images: ["/unggahan/a.jpg"] }, products: [{ ...produk, commission: 3000 }] });
+  jawab({ "/v1/me": { creator: dummy[0].creator, posts: [live("mine")], liked: [], drafts: [draft] } });
+  const me = await getCurrentUser();
+  expect(me.drafts?.[0]).toMatchObject({ id: "k-d", productCode: "DS1", commission: 3000, urls: ["/unggahan/a.jpg"], media: { kind: "carousel", count: 1 } });
+  const u = userEvent.setup();
+  render(<ProfilTabs {...me} />);
+  expect(screen.getByTestId("profile-tile")).toHaveAttribute("href", "/p/mine");
+  await u.click(screen.getByRole("tab", { name: /Draft/ }));
+  await u.click(screen.getByRole("button", { name: "Hapus draft Masih draf" }));
+  expect(actions.hapusKonten).toHaveBeenCalledWith("k-d");
+});
+
+const kirimanTerakhir = async () => {
+  const [url, init] = fetchMock.mock.lastCall!;
+  const form = init!.body as FormData;
+  return { url, method: init!.method, media: form.getAll("media").length, data: JSON.parse(form.get("data") as string) };
+};
+
+test("publishing sends the product chosen in RegarMarket, commission, media and caption", async () => {
+  jawab({ "/v1/template-desain/ds1": produk, "/v1/template-desain": { items: [] } });
+  const catalog = await getUnggahCatalog(["ds1"]);
+  const u = userEvent.setup({ applyAccept: false });
+  render(<UnggahFlow catalog={catalog} ownPosts={[]} drafts={[]} produk="ds1" />);
+  await u.selectOptions(screen.getByLabelText(/Komisi per pesanan/), "4000");
+  await u.click(screen.getByRole("button", { name: "Lanjut" }));
+  await u.upload(screen.getByLabelText("Pilih foto atau video"), new File(["x"], "a.jpg", { type: "image/jpeg" }));
+  await u.click(screen.getByRole("button", { name: "Lanjut" }));
+  await u.type(screen.getByLabelText("Caption"), "Nyaman");
+
+  fetchMock.mockImplementation(async () => Response.json({ message: "Produk ini tidak bisa ditautkan." }, { status: 400 }));
+  await u.click(screen.getByRole("button", { name: "Unggah" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("tidak bisa ditautkan");
+
+  fetchMock.mockImplementation(async () => Response.json({ id: "k-1" }, { status: 201 }));
+  await u.click(screen.getByRole("button", { name: "Unggah" }));
+  expect(await screen.findByText("Konten terbit.")).toBeInTheDocument();
+  expect(await kirimanTerakhir()).toMatchObject({ url: "/api/konten", method: "POST", media: 1, data: { status: "published", productCode: "DS1", commission: 4000, caption: "Nyaman" } });
+  await waitFor(() => expect(push).toHaveBeenCalledWith("/p/k-1"), { timeout: 3000 });
+  expect(actions.segarkanHalaman).toHaveBeenCalled();
+});
+
+test("a resumed draft keeps its stored media instead of sending it again", async () => {
+  const draft = live("k-d", { caption: "Lanjut", media: { kind: "carousel", images: ["/unggahan/a.jpg"] }, products: [{ ...produk, commission: 3000 }] });
+  jawab({ "/v1/me": { creator: dummy[0].creator, posts: [], liked: [], drafts: [draft] } });
+  const { drafts } = await getCurrentUser();
+  fetchMock.mockImplementation(async (url) => (url === "/unggahan/a.jpg" ? new Response("x", { headers: { "content-type": "image/jpeg" } }) : Response.json({ id: "k-d" })));
+  render(<UnggahFlow catalog={{ segments: [], categories: [], products: [produk], barcodes: [] }} ownPosts={[]} drafts={drafts} draftId="k-d" />);
+  expect(await screen.findByTestId("preview")).toBeInTheDocument();
+  await userEvent.click(screen.getByRole("button", { name: "Unggah" }));
+  expect(await screen.findByText("Konten terbit.")).toBeInTheDocument();
+  expect(await kirimanTerakhir()).toMatchObject({ url: "/api/konten/k-d", method: "PUT", media: 0, data: { status: "published", commission: 3000 } });
+});
+
+test("the upload route refuses guests before reading the file", async () => {
+  sesi.masuk = false;
+  const res = await POST(new Request("http://web.test/api/konten", { method: "POST", body: "x" }));
+  expect(res.status).toBe(401);
+  expect(fetchMock).not.toHaveBeenCalled();
+});

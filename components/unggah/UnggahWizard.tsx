@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Plus, RefreshCw01, XClose } from "@untitledui-pro/icons/line";
 import { regarmarketReviewUrl } from "@/lib/links";
 import { coverKey, DEFAULT_COVER } from "@/lib/my-posts/cover";
 import { getMedia } from "@/lib/my-posts/media";
 import { saveMyPost, useMyPosts, type StoredPost } from "@/lib/my-posts/store";
+import { kirimKonten, unduh } from "@/lib/unggah/kirim";
+import { postPath } from "@/lib/share";
 import { MAX_BYTES, MAX_PHOTOS, MEDIA_HINT } from "@/lib/unggah/media";
 import {
   categoryCoverage,
@@ -147,11 +149,13 @@ type Props = {
   barcode?: string | null;
   /** Kode produk yang dipilih di RegarMarket (?produk=). */
   produk?: string | null;
+  /** Simpan ke backend, bukan di browser. */
+  online?: boolean;
   busy: boolean;
   onDone: (message: string, href: string) => void;
 };
 
-export default function UnggahWizard({ catalog, ownPosts, favoriteCodes = [], draft, barcode, produk, busy, onDone }: Props) {
+export default function UnggahWizard({ catalog, ownPosts, favoriteCodes = [], draft, barcode, produk, online = false, busy, onDone }: Props) {
   const myPosts = useMyPosts();
   // Segmen produk dari ?produk= mengikuti cakupan kategori, termasuk konten yang sudah diunggah di browser ini.
   const [s, setState] = useState(() =>
@@ -166,7 +170,14 @@ export default function UnggahWizard({ catalog, ownPosts, favoriteCodes = [], dr
   );
   // sumber: popup ke situs RegarMarket (favorit/semua); sampul: Edit sampul.
   const [panel, setPanel] = useState<null | "sumber" | "sampul">(null);
-  const favoriteCount = useMemo(() => pickableProducts(catalog).filter((p) => favoriteCodes.includes(p.code)).length, [catalog, favoriteCodes]);
+  // Dari backend, kode favorit sudah pasti bisa ditautkan dan katalognya tidak memuat semuanya.
+  const favoriteCount = useMemo(
+    () => (online ? favoriteCodes.length : pickableProducts(catalog).filter((p) => favoriteCodes.includes(p.code)).length),
+    [online, catalog, favoriteCodes],
+  );
+  const [sending, setSending] = useState(false);
+  /** Berkas draf yang dimuat ulang dari backend; selama belum diubah, tidak perlu dikirim lagi. */
+  const savedFiles = useRef<Blob[] | null>(null);
   const [cover, setCover] = useState<CoverState>(() => ({ cover: draft?.cover ?? DEFAULT_COVER, custom: null }));
   const [showMissing, setShowMissing] = useState(false);
   const router = useRouter();
@@ -175,34 +186,36 @@ export default function UnggahWizard({ catalog, ownPosts, favoriteCodes = [], dr
     setState((prev) => ({ ...prev, ...patch }));
   };
 
-  // Draft yang dilanjutkan: muat ulang foto/videonya dari browser.
+  // Draft yang dilanjutkan: muat ulang foto/videonya dari browser atau backend.
   useEffect(() => {
     if (!draft?.media) return;
     const kind = draft.media.kind;
     let alive = true;
-    getMedia(draft.id).then((files) => {
+    (draft.urls ? unduh(draft.urls) : getMedia(draft.id)).then((files) => {
       if (!alive || files.length === 0) return;
+      if (draft.urls) savedFiles.current = files;
       setMedia((m) => m ?? { kind, files, urls: files.map((f) => URL.createObjectURL(f)) });
     });
     return () => {
       alive = false;
     };
-  }, [draft?.id, draft?.media]);
+  }, [draft?.id, draft?.media, draft?.urls]);
 
   // Draft dengan sampul sendiri: muat ulang gambarnya.
   const draftId = draft?.id;
+  const draftCoverUrl = draft?.coverUrl;
   const draftCustomCover = draft?.cover?.kind === "custom";
   useEffect(() => {
     if (!draftId || !draftCustomCover) return;
     let alive = true;
-    getMedia(coverKey(draftId)).then(([file]) => {
+    (draftCoverUrl ? unduh([draftCoverUrl]) : getMedia(coverKey(draftId))).then(([file]) => {
       if (!alive) return;
       setCover((c) => (c.custom ? c : file ? { ...c, custom: { file, url: URL.createObjectURL(file) } } : { ...c, cover: DEFAULT_COVER }));
     });
     return () => {
       alive = false;
     };
-  }, [draftId, draftCustomCover]);
+  }, [draftId, draftCustomCover, draftCoverUrl]);
 
   function replaceMedia(next: PickedMedia | null) {
     setMedia((prev) => {
@@ -264,7 +277,7 @@ export default function UnggahWizard({ catalog, ownPosts, favoriteCodes = [], dr
       setShowMissing(true);
       if (!media) return setError("Pilih foto atau video terlebih dahulu.");
       if (!s.productCode) return setError("Tambahkan tautan produk terlebih dahulu.");
-      if (!s.segmentId) return setError("Produk ini belum bisa ditautkan. Pilih produk lain.");
+      if (catalog.segments.length > 0 && !s.segmentId) return setError("Produk ini belum bisa ditautkan. Pilih produk lain.");
       if (!s.commission) return setError("Pilih komisi terlebih dahulu.");
     }
     // Draf boleh belum lengkap; yang sudah diisi tetap harus cocok.
@@ -294,8 +307,21 @@ export default function UnggahWizard({ catalog, ownPosts, favoriteCodes = [], dr
       media: media ? { kind: media.kind, count: media.files.length } : (draft?.media ?? null),
       cover: cover.cover,
     };
+    const coverFile = cover.cover.kind === "custom" ? cover.custom?.file : null;
+    if (online) {
+      setError(null);
+      setSending(true);
+      try {
+        const id = await kirimKonten(post, draft?.id, media?.files === savedFiles.current ? undefined : media?.files, coverFile);
+        return onDone(status === "draft" ? "Draft tersimpan." : "Konten terbit.", status === "draft" ? "/profil" : postPath(id));
+      } catch (e) {
+        return setError((e as Error).message);
+      } finally {
+        setSending(false);
+      }
+    }
     try {
-      await saveMyPost(post, media?.files, cover.cover.kind === "custom" ? cover.custom?.file : null);
+      await saveMyPost(post, media?.files, coverFile);
     } catch {
       return setError("Foto/video belum berhasil disimpan. Coba berkas yang lebih kecil.");
     }
@@ -362,7 +388,7 @@ export default function UnggahWizard({ catalog, ownPosts, favoriteCodes = [], dr
           onOpenProduk={() => set({ screen: "produk" })}
           showMissing={showMissing}
           onSubmit={submit}
-          busy={busy}
+          busy={busy || sending}
           error={error}
         />
       )}

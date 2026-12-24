@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { resetPilihan } from "@/lib/interaksi-store";
 
 // Status login di klien. Diisi SessionSync (dari cookie sesi di server) agar
 // halaman statis seperti Beranda tetap ter-prerender. null = belum diketahui.
@@ -10,6 +11,7 @@ const listeners = new Set<() => void>();
 export function setSignedIn(value: boolean) {
   if (signedIn === value) return;
   signedIn = value;
+  if (!value) resetPilihan();
   listeners.forEach((l) => l());
 }
 

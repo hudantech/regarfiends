@@ -34,7 +34,7 @@ async function ProfilContent() {
     );
   }
 
-  const { creator, posts, liked, earnings } = await getCurrentUser();
+  const { creator, posts, liked, drafts, earnings } = await getCurrentUser();
   const stats = [
     { label: "Mengikuti", value: creator.following },
     { label: "Pengikut", value: creator.followers },
@@ -88,7 +88,7 @@ async function ProfilContent() {
         <EarningsCard earnings={earnings} />
       </div>
 
-      <ProfilTabs posts={posts} liked={liked} />
+      <ProfilTabs posts={posts} liked={liked} drafts={drafts} />
     </>
   );
 }

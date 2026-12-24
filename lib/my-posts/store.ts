@@ -28,6 +28,9 @@ export type StoredPost = {
   commission?: number | null;
   /** Sampul (grid Profil & draf). Tanpa ini: foto pertama / awal video, potongan di tengah. */
   cover?: Cover;
+  /** Draf dari backend: alamat media dan gambar sampulnya. Tanpa ini, berkasnya ada di browser. */
+  urls?: string[];
+  coverUrl?: string;
 };
 
 const KEY = "regarfriends:posts";

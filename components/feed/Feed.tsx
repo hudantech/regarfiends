@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import Link from "next/link";
 import FeedTopBar, { FEED_TABS, type FeedTab } from "@/components/nav/FeedTopBar";
 import { toFeedItem } from "@/lib/my-posts/feed-item";
@@ -9,6 +9,7 @@ import { useMyPosts, type StoredPost } from "@/lib/my-posts/store";
 import type { Catalog } from "@/lib/unggah/rules";
 import type { Creator, FeedItem } from "@/lib/types";
 import PostItem from "./PostItem";
+import { useFeedPages } from "./useFeedPages";
 
 type ItemProps = { isActive: boolean; muted: boolean; onToggleMute: () => void };
 
@@ -25,6 +26,9 @@ const EMPTY: Record<FeedTab, { title: string; desc: string }> = {
   Untukmu: { title: "Belum ada konten", desc: "Coba lagi nanti." },
 };
 
+/** Muat halaman berikutnya saat tersisa sekian konten. */
+const LOAD_BEFORE = 3;
+
 type PanelProps = {
   tab: FeedTab;
   items: FeedItem[];
@@ -34,11 +38,13 @@ type PanelProps = {
   visible: boolean;
   muted: boolean;
   onToggleMute: () => void;
+  /** Konten terakhir hampir tercapai: muat halaman berikutnya. */
+  onNearEnd?: () => void;
   scrollerRef: (el: HTMLDivElement | null) => void;
 };
 
 /** Satu feed vertikal per tab, dengan posisi scroll dan konten aktifnya sendiri. */
-function FeedPanel({ tab, items, mine, me, catalog, visible, muted, onToggleMute, scrollerRef }: PanelProps) {
+function FeedPanel({ tab, items, mine, me, catalog, visible, muted, onToggleMute, onNearEnd, scrollerRef }: PanelProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const total = mine.length + items.length;
@@ -57,6 +63,13 @@ function FeedPanel({ tab, items, mine, me, catalog, visible, muted, onToggleMute
     container.querySelectorAll("[data-index]").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
   }, [total]);
+
+  const nearEnd = visible && activeIndex >= total - LOAD_BEFORE;
+  const loadMore = useEffectEvent(() => onNearEnd?.());
+  // activeIndex ikut dipantau: bila gagal, dicoba lagi saat pengguna menggulir.
+  useEffect(() => {
+    if (nearEnd) loadMore();
+  }, [nearEnd, activeIndex, total]);
 
   // Hanya tab yang terlihat yang memutar video. Anchor /#id selalu menuju tab Untukmu.
   const itemProps = (i: number): ItemProps => ({ isActive: visible && i === activeIndex, muted, onToggleMute });
@@ -105,18 +118,24 @@ type Props = {
   items: FeedItem[];
   following?: FeedItem[];
   friends?: FeedItem[];
+  /** Hanya ada bila feed dari backend: penanda halaman berikutnya tiap tab (null = habis). */
+  cursors?: Record<FeedTab, string | null>;
   me: Creator;
   catalog: Catalog;
 };
 
-export default function Feed({ items, following = [], friends = [], me, catalog }: Props) {
+const NONE: FeedItem[] = [];
+
+export default function Feed({ items, following = NONE, friends = NONE, cursors, me, catalog }: Props) {
   const [tab, setTab] = useState<FeedTab>("Untukmu");
   // Tab dimuat saat pertama dibuka, lalu tetap terpasang agar posisi scroll-nya terjaga.
   const [opened, setOpened] = useState<ReadonlySet<FeedTab>>(() => new Set<FeedTab>(["Untukmu"]));
   const [muted, setMuted] = useState(true);
   const scrollers = useRef(new Map<FeedTab, HTMLDivElement>());
-  const mine = useMyPosts().filter((p) => p.status === "published" && p.media);
-  const feeds: Record<FeedTab, FeedItem[]> = { Friends: friends, Following: following, Untukmu: items };
+  const myPosts = useMyPosts();
+  // Dengan backend, konten sendiri sudah ada di feed.
+  const mine = cursors ? [] : myPosts.filter((p) => p.status === "published" && p.media);
+  const { feeds, reload, loadNext } = useFeedPages({ Friends: friends, Following: following, Untukmu: items }, cursors);
   const index = FEED_TABS.indexOf(tab);
 
   function changeTab(t: FeedTab) {
@@ -127,6 +146,8 @@ export default function Feed({ items, following = [], friends = [], me, catalog 
     }
     setOpened((prev) => (prev.has(t) ? prev : new Set(prev).add(t)));
     setTab(t);
+    // Isi Friends dan Following berubah begitu pengguna mengikuti seseorang.
+    if (t !== "Untukmu") reload(t);
   }
 
   return (
@@ -151,6 +172,7 @@ export default function Feed({ items, following = [], friends = [], me, catalog 
                     visible={visible}
                     muted={muted}
                     onToggleMute={() => setMuted((m) => !m)}
+                    onNearEnd={() => loadNext(t)}
                     scrollerRef={(el) => {
                       if (el) scrollers.current.set(t, el);
                       else scrollers.current.delete(t);

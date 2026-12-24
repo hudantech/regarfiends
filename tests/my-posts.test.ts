@@ -75,6 +75,8 @@ test("a stored post becomes a feed item with one product and a segment hashtag",
   });
   expect(item.products.map((p) => p.code)).toEqual(["DSSBLM184866"]);
   expect(item.caption).toBe("Hoodie baru kami #larikomunitas #Lari");
+  const price = (commission?: number) => toFeedItem({ ...base, commission }, creator, catalog, ["blob:1"]).products[0].price;
+  expect(price(4000)).toBe(price() + 4000);
   expect(toFeedItem({ ...base, withBasket: false }, creator, catalog, ["blob:1"]).products).toEqual([]);
   expect(toFeedItem({ ...base, caption: "pagi #lari" }, creator, catalog, ["blob:1"]).caption).toBe("pagi #lari");
 });

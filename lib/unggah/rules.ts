@@ -90,9 +90,9 @@ export function pickSegment(coverage: SegmentCoverage[], product: Product): stri
   return (options.find((s) => s.missing.includes(categoryId)) ?? options[0])?.id ?? "";
 }
 
-/** Produk yang bisa disematkan: custom pakaian yang punya segmen. Ready stok tidak lagi ditawarkan. */
+/** Produk yang bisa disematkan: custom pakaian yang punya segmen (katalog backend tidak memakai segmen). Ready stok tidak lagi ditawarkan. */
 export function pickableProducts(catalog: Catalog): Product[] {
-  return catalog.products.filter((p) => p.kind !== "ready" && (p.segmentIds?.length ?? 0) > 0);
+  return catalog.products.filter((p) => p.kind !== "ready" && (catalog.segments.length === 0 || (p.segmentIds?.length ?? 0) > 0));
 }
 
 export function readBarcode(catalog: Catalog, input: string): Barcode | null {

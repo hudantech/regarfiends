@@ -8,21 +8,26 @@ import SessionState from "@/components/session/SessionState";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="mx-auto flex h-dvh max-w-[430px] flex-col overflow-hidden bg-canvas md:max-w-none md:flex-row">
-      <SideNav
-        notifBadge={
-          <Suspense fallback={null}>
-            <NotifBadge />
-          </Suspense>
-        }
-      />
+      {/* Navigasi membaca alamat halaman, yang baru diketahui saat /p/<id> dibuka. */}
+      <Suspense>
+        <SideNav
+          notifBadge={
+            <Suspense fallback={null}>
+              <NotifBadge />
+            </Suspense>
+          }
+        />
+      </Suspense>
       <main className="relative min-h-0 min-w-0 flex-1">{children}</main>
-      <BottomNav
-        notifBadge={
-          <Suspense fallback={null}>
-            <NotifBadge />
-          </Suspense>
-        }
-      />
+      <Suspense>
+        <BottomNav
+          notifBadge={
+            <Suspense fallback={null}>
+              <NotifBadge />
+            </Suspense>
+          }
+        />
+      </Suspense>
       <Suspense fallback={null}>
         <SessionState />
       </Suspense>

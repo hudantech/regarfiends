@@ -2,14 +2,15 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Feed from "@/components/feed/Feed";
-import { getCatalog, getCurrentUser, getFeed, getFollowingFeed, getFriendsFeed, getPost } from "@/lib/data";
+import { getPost } from "@/lib/data";
+import { getFeedProps, getStaticPostIds } from "@/lib/data/halaman";
 import { formatRupiah } from "@/lib/format";
 import { postPath, shareText } from "@/lib/share";
 
 // Halaman satu konten: tujuan tautan bagikan. Pratinjau (Open Graph) dibaca WhatsApp, Facebook, X, dll.
 
-export async function generateStaticParams() {
-  return (await getFeed()).map((p) => ({ id: p.id }));
+export function generateStaticParams() {
+  return getStaticPostIds().map((id) => ({ id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promise<Metadata> {
@@ -47,16 +48,8 @@ export default function PostPage({ params }: PageProps<"/p/[id]">) {
 
 async function PostFeed({ params }: Pick<PageProps<"/p/[id]">, "params">) {
   const { id } = await params;
-  const [post, feed, following, friends, { creator }, catalog] = await Promise.all([
-    getPost(id),
-    getFeed(),
-    getFollowingFeed(),
-    getFriendsFeed(),
-    getCurrentUser(),
-    getCatalog(),
-  ]);
+  const [post, feed] = await Promise.all([getPost(id), getFeedProps()]);
   if (!post) notFound();
   // Konten yang dibagikan tampil pertama, lalu feed berlanjut seperti biasa.
-  const items = [post, ...feed.filter((p) => p.id !== id)];
-  return <Feed items={items} following={following} friends={friends} me={creator} catalog={catalog} />;
+  return <Feed {...feed} items={[post, ...feed.items.filter((p) => p.id !== id)]} />;
 }
