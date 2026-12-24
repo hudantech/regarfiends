@@ -17,6 +17,13 @@
   --font-sans: var(--font-poppins), system-ui, sans-serif;
 }
 
+/* Latar pratinjau foto: kotak-kotak terang agar PNG transparan berisi hitam/putih tetap terlihat. */
+@utility bg-checker {
+  background-color: #f7f7f7;
+  background-image: conic-gradient(#e8e8e8 25%, transparent 0 50%, #e8e8e8 0 75%, transparent 0);
+  background-size: 16px 16px;
+}
+
 @utility text-shadow-media {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
 }
@@ -84,6 +91,21 @@ body {
     opacity: 1;
     transform: scale(1);
   }
+}
+
+/* Garis pindai yang naik-turun di bingkai pemindai barcode. */
+@keyframes scan-line {
+  0%,
+  100% {
+    top: 8%;
+  }
+  50% {
+    top: 92%;
+  }
+}
+
+@utility animate-scan-line {
+  animation: scan-line 2s ease-in-out infinite;
 }
 
 @utility animate-modal-in {

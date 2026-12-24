@@ -2,15 +2,15 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Feed from "@/components/feed/Feed";
-import { getCatalog, getCurrentUser, getFeed, getFrontPage, getPost } from "@/lib/data";
+import { getPost } from "@/lib/data";
+import { getFeedProps, getStaticPostIds } from "@/lib/data/halaman";
 import { formatRupiah } from "@/lib/format";
-import { isSignedIn } from "@/lib/session";
 import { postPath, shareText } from "@/lib/share";
 
-// Front page: tujuan tautan bagikan. Konten yang dibuka, lalu konten lain dari kreator yang sama. Pratinjau (Open Graph) dibaca WhatsApp, Facebook, X, dll.
+// Halaman satu konten: tujuan tautan bagikan. Pratinjau (Open Graph) dibaca WhatsApp, Facebook, X, dll.
 
-export async function generateStaticParams() {
-  return (await getFeed()).map((p) => ({ id: p.id }));
+export function generateStaticParams() {
+  return getStaticPostIds().map((id) => ({ id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/p/[id]">): Promise<Metadata> {
@@ -48,7 +48,8 @@ export default function PostPage({ params }: PageProps<"/p/[id]">) {
 
 async function PostFeed({ params }: Pick<PageProps<"/p/[id]">, "params">) {
   const { id } = await params;
-  const [items, { creator: me }, catalog] = await Promise.all([getFrontPage(id), getCurrentUser(), getCatalog()]);
-  if (items.length === 0) notFound();
-  return <Feed items={items} creator={items[0].creator} me={me} catalog={catalog} signedIn={isSignedIn()} />;
+  const [post, feed] = await Promise.all([getPost(id), getFeedProps()]);
+  if (!post) notFound();
+  // Konten yang dibagikan tampil pertama, lalu feed berlanjut seperti biasa.
+  return <Feed {...feed} items={[post, ...feed.items.filter((p) => p.id !== id)]} />;
 }

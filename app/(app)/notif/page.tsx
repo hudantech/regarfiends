@@ -1,4 +1,4 @@
-import { ShoppingBag } from "lucide-react";
+import { ShoppingBag02 } from "@untitledui-pro/icons/line";
 import PageTopBar from "@/components/nav/PageTopBar";
 import Avatar from "@/components/ui/Avatar";
 import { getNotifications } from "@/lib/data";
@@ -13,7 +13,7 @@ export default async function NotifPage() {
           <li key={n.id} className="flex items-center gap-3 px-4 py-3">
             {n.type === "sale" ? (
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-surface-chip text-regar-orange">
-                <ShoppingBag size={22} aria-hidden />
+                <ShoppingBag02 size={22} aria-hidden />
               </span>
             ) : (
               <Avatar creator={{ displayName: n.actor }} size={44} />

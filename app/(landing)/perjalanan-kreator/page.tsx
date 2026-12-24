@@ -1,28 +1,48 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, LogIn, ShoppingCart, Upload, Wallet } from "lucide-react";
+import { ArrowRight, BarChartSquare02, MessageHeartCircle, ShoppingCart01, Upload01 } from "@untitledui-pro/icons/line";
 import Logo from "@/components/nav/Logo";
-import { formatRupiah } from "@/lib/format";
-import { KOMISI_MAX, KOMISI_MIN } from "@/lib/komisi";
-import { titenAskUrl } from "@/lib/links";
-
-export const metadata: Metadata = { title: "Peluang Kreator · Regarfriends" };
+import { titenChatUrl } from "@/lib/links";
 
 const STEPS = [
-  { title: "Mulai dari akunmu", desc: "Daftar pakai nomor HP, email, atau akun sosialmu.", Icon: LogIn },
-  { title: "Unggah ceritamu", desc: "Hubungkan Regarmarket saat mau menyematkan keranjang kuning.", Icon: Upload },
-  { title: "Dapatkan pesanan", desc: "Pesanan datang melalui kontenmu.", Icon: ShoppingCart },
-  { title: "Komisi cair", desc: "Cairkan ke e-wallet, atau lewat TITEN.", Icon: Wallet },
+  {
+    title: "Daftar lewat TITEN AI",
+    desc: "Ngobrol singkat dengan TITEN untuk membuat akun kreator dan menautkan akun RegarMarket-mu.",
+    Icon: MessageHeartCircle,
+  },
+  {
+    title: "Unggah konten & sematkan keranjang",
+    desc: "Pilih produk Regar, pilih segmennya, lalu ceritakan momenmu bersama produk itu.",
+    Icon: Upload01,
+  },
+  {
+    title: "Penonton pesan di RegarMarket",
+    desc: "Penonton mengetuk keranjang kuning dan memesan dari template desain yang kamu sematkan.",
+    Icon: ShoppingCart01,
+  },
+  {
+    title: "Komisi masuk, pantau di TITEN AI",
+    desc: "Lihat tayangan, klik keranjang, pesanan, dan komisimu di dashboard TITEN AI, lengkap dengan saran konten berikutnya.",
+    Icon: BarChartSquare02,
+  },
 ];
 
 const BENEFITS = [
-  { title: "Pilih sendiri penghasilanmu", desc: `Tentukan ${formatRupiah(KOMISI_MIN)} sampai ${formatRupiah(KOMISI_MAX)} untuk setiap pesanan.` },
-  { title: "Keranjang terbuka untuk semua", desc: "Penonton bisa membuka keranjang kuning tanpa login." },
-  { title: "Lebih dari satu keranjang", desc: "Dari satu tautan, penonton bisa menelusuri keranjang kuningmu yang lain." },
+  { title: "Terbuka untuk semua", desc: "Pembeli, pemakai, komunitas, sampai tim olahraga bisa jadi kreator." },
+  { title: "Satu cerita, satu produk", desc: "Penonton langsung tahu produk mana yang kamu ceritakan." },
+  { title: "Laporan yang jelas", desc: "Semua angka kontenmu terkumpul di TITEN AI." },
 ];
 
 const primary =
   "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-regar-orange px-6 text-base font-semibold text-on-media active:bg-regar-orange-pressed hover:bg-regar-orange-pressed";
+const secondary = "inline-flex min-h-12 items-center justify-center rounded-full border border-hairline px-6 text-base font-semibold text-ink hover:bg-surface-chip";
+
+function DaftarLink({ className, label = "Mau daftar kreator" }: { className: string; label?: string }) {
+  return (
+    <a href={titenChatUrl()} target="_blank" rel="noopener noreferrer" className={className}>
+      {label}
+    </a>
+  );
+}
 
 export default function PerjalananKreatorPage() {
   return (
@@ -46,15 +66,16 @@ export default function PerjalananKreatorPage() {
             <h1 className="text-[40px] leading-[1.05] font-bold text-ink md:text-[64px]">
               Cerita kamu,
               <br />
-              <span className="text-regar-orange">apresiasi kamu.</span>
+              <span className="text-regar-orange">komisi kamu.</span>
             </h1>
             <p className="max-w-[34rem] text-base text-ink-muted md:text-lg">
-              Bagikan pengalaman memakai produk Regar, sematkan keranjang, dan dapatkan penghasilan dari setiap pesanan valid lewat kontenmu.
+              Bagikan pengalaman memakai produk Regar, sematkan keranjang, dan dapatkan komisi dari setiap pesanan lewat kontenmu.
             </p>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <a href={titenAskUrl()} target="_blank" rel="noopener noreferrer" className={primary}>
-                Tanya lebih lanjut dengan TITEN
-              </a>
+              <DaftarLink className={primary} />
+              <Link href="/unggah" className={secondary}>
+                Mulai unggah konten
+              </Link>
             </div>
           </div>
 
@@ -69,7 +90,7 @@ export default function PerjalananKreatorPage() {
               <img src="/media/nataru-1.jpeg" alt="" className="size-full object-cover" />
               <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-xl bg-canvas p-2 shadow-lg">
                 <span className="flex size-9 items-center justify-center rounded-lg bg-regar-orange/15 text-regar-orange">
-                  <ShoppingCart size={18} />
+                  <ShoppingCart01 size={18} />
                 </span>
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-xs text-ink">Kemeja Nataru Maroon</span>
@@ -83,8 +104,8 @@ export default function PerjalananKreatorPage() {
         {/* Tahapan */}
         <section className="bg-surface-chip/60">
           <div className="mx-auto max-w-6xl px-4 py-14 md:px-8 md:py-20">
-            <h2 className="text-[28px] leading-tight font-bold text-ink md:text-4xl">Dari cerita pertama sampai komisi cair</h2>
-            <p className="mt-2 max-w-xl text-sm text-ink-muted md:text-base">Empat langkah sederhana untuk mulai mendapatkan penghasilan dari kontenmu.</p>
+            <h2 className="text-[28px] leading-tight font-bold text-ink md:text-4xl">Empat langkah jadi kreator</h2>
+            <p className="mt-2 max-w-xl text-sm text-ink-muted md:text-base">Dari daftar sampai komisi masuk, semuanya tersambung ke TITEN AI dan RegarMarket.</p>
             <ol className="mt-10 grid gap-0 md:grid-cols-4 md:gap-6">
               {STEPS.map(({ title, desc, Icon }, i) => (
                 <li key={title} aria-label={`Tahap ${i + 1}: ${title}`} className="relative flex gap-4 pb-8 last:pb-0 md:flex-col md:pb-0">
@@ -107,7 +128,7 @@ export default function PerjalananKreatorPage() {
 
         {/* Manfaat */}
         <section className="mx-auto max-w-6xl px-4 py-14 md:px-8 md:py-20">
-          <h2 className="text-[28px] leading-tight font-bold text-ink md:text-4xl">Kenapa Regarfriends</h2>
+          <h2 className="text-[28px] leading-tight font-bold text-ink md:text-4xl">Kenapa jadi kreator Regarfriends</h2>
           <ul className="mt-8 grid gap-4 md:grid-cols-3">
             {BENEFITS.map((b, i) => (
               <li key={b.title} className="flex flex-col gap-2 rounded-2xl border border-hairline p-6">
@@ -124,15 +145,17 @@ export default function PerjalananKreatorPage() {
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-5 rounded-3xl bg-regar-orange p-8 md:flex-row md:items-center md:justify-between md:p-12">
             <div className="flex flex-col gap-2">
               <h2 className="text-[28px] leading-tight font-bold text-on-media md:text-4xl">Siap berbagi ceritamu?</h2>
-              <p className="text-base text-on-media/90">Mulai dari satu konten pertamamu.</p>
+              <p className="text-base text-on-media/90">Daftar lewat TITEN AI dalam beberapa menit.</p>
             </div>
-            <Link
-              href="/unggah"
+            <a
+              href={titenChatUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-canvas px-6 text-base font-semibold text-ink"
             >
-              Mulai unggah konten
+              Daftar kreator sekarang
               <ArrowRight size={18} aria-hidden />
-            </Link>
+            </a>
           </div>
         </section>
       </main>

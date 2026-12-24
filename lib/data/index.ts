@@ -1,13 +1,15 @@
+import { apiAktif } from "@/lib/api";
+import type { StoredPost } from "@/lib/my-posts/store";
 import type { Creator, Earnings, FeedItem, Notification, Post, Product } from "@/lib/types";
-import { FRONT_PAGE_MAX } from "@/lib/front-page";
 import type { Catalog } from "@/lib/unggah/rules";
+import * as backend from "./backend";
 import { catalogProducts } from "./catalog-products";
-import { creatorPosts } from "./creator-posts";
 import * as dummy from "./dummy";
 import { productMotifs } from "./product-motifs";
 import taxonomy from "./taxonomy.json";
 
-// Satu-satunya pintu ke data. Ganti isi fungsi-fungsi ini ke API/database nanti.
+// Satu-satunya pintu ke data. Dengan API_URL dan API_KEY datanya dari backend (backend.ts), tanpa itu dummy.
+// Yang masih selalu dummy: penghasilan, notifikasi, dan barcode packing.
 
 const withMotif = (p: Product): Product => (productMotifs[p.code] ? { ...p, motif: productMotifs[p.code] } : p);
 const feedProducts: Product[] = dummy.products.map(withMotif);
@@ -31,54 +33,53 @@ function toFeedItem(post: Post): FeedItem {
 }
 
 export async function getFeed(): Promise<FeedItem[]> {
+  if (apiAktif()) return backend.getFeed();
   return dummy.posts.map(toFeedItem);
 }
 
-/** Semua konten di server, termasuk konten lama kreator yang tidak tampil di Beranda. */
-const allPosts: Post[] = [...dummy.posts, ...creatorPosts];
+/** Data dummy untuk tab Following: konten dari akun yang diikuti pengguna saat ini. */
+export async function getFollowingFeed(): Promise<FeedItem[]> {
+  return dummy.posts.filter((p) => dummy.followingUsernames.includes(p.creator)).map(toFeedItem);
+}
 
-/** Satu konten dari server; undefined bila tidak ada. */
+/** Data dummy untuk tab Friends: konten dari akun yang saling mengikuti dengan pengguna saat ini. */
+export async function getFriendsFeed(): Promise<FeedItem[]> {
+  const friends = dummy.followingUsernames.filter((u) => dummy.followerUsernames.includes(u));
+  return dummy.posts.filter((p) => friends.includes(p.creator)).map(toFeedItem);
+}
+
+/** Satu konten dari feed server; undefined bila tidak ada. */
 export async function getPost(id: string): Promise<FeedItem | undefined> {
-  const post = allPosts.find((p) => p.id === id);
+  if (apiAktif()) return backend.getPost(id);
+  const post = dummy.posts.find((p) => p.id === id);
   return post ? toFeedItem(post) : undefined;
 }
 
-/** Front page: konten yang dibuka, lalu konten keranjang kuning lain dari kreator yang sama. */
-export async function getFrontPage(id: string): Promise<FeedItem[]> {
-  const opened = await getPost(id);
-  if (!opened) return [];
-  const others = allPosts
-    .filter((p) => p.creator === opened.creator.username && p.id !== id)
-    .map(toFeedItem)
-    .filter((p) => p.products.length > 0);
-  return [opened, ...others].slice(0, FRONT_PAGE_MAX);
-}
-
-/** Kreator pemilik link referral; undefined bila username tidak dikenal. */
-export async function getReferrer(username: string): Promise<Creator | undefined> {
-  return dummy.creators.find((c) => c.username === username);
-}
-
 export async function getProducts(): Promise<Product[]> {
+  if (apiAktif()) return backend.getTemplateTerbaru();
   return feedProducts;
 }
 
 export async function getCurrentUser(): Promise<{
   creator: Creator;
   posts: FeedItem[];
-  saved: FeedItem[];
+  liked: FeedItem[];
   earnings: Earnings;
+  /** Draf di backend; undefined = draf disimpan di browser (data dummy). */
+  drafts?: StoredPost[];
 }> {
+  if (apiAktif()) return { ...(await backend.getMe()), earnings: dummy.earnings };
   return {
     creator: findCreator(dummy.currentUsername),
     posts: dummy.posts.filter((p) => p.creator === dummy.currentUsername).map(toFeedItem),
-    saved: dummy.posts.filter((p) => dummy.savedPostIds.includes(p.id)).map(toFeedItem),
+    liked: dummy.posts.filter((p) => dummy.likedPostIds.includes(p.id)).map(toFeedItem),
     earnings: dummy.earnings,
   };
 }
 
 /** Kreator lain (bukan pengguna saat ini), paling banyak pengikut lebih dulu. */
 export async function getCreators(): Promise<Creator[]> {
+  if (apiAktif()) return backend.getCreators();
   return dummy.creators
     .filter((c) => c.username !== dummy.currentUsername)
     .sort((a, b) => b.followers - a.followers);
@@ -86,6 +87,16 @@ export async function getCreators(): Promise<Creator[]> {
 
 export async function getNotifications(): Promise<Notification[]> {
   return dummy.notifications;
+}
+
+export async function getUnreadNotificationCount(): Promise<number> {
+  return dummy.notifications.filter((n) => !n.read).length;
+}
+
+/** Kode produk favorit pengguna di RegarMarket (daftar simpanan akun RegarMarket). */
+export async function getFavoriteProductCodes(): Promise<string[]> {
+  if (apiAktif()) return backend.getFavoriteCodes();
+  return dummy.regarmarketFavoriteCodes;
 }
 
 /** Taksonomi Almari Saya, seluruh produk yang bisa disematkan, dan barcode packing yang dikenali. */

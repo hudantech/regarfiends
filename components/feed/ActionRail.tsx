@@ -1,13 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { Bookmark, Check, Heart, MessageCircle, Plus, Share2, Sparkles } from "lucide-react";
+import { Bookmark, Check, Heart, MessageCircle01, Plus, Share07, UsersPlus } from "@untitledui-pro/icons/line";
+import MasukSheet, { type LoginReason } from "@/components/session/MasukSheet";
 import Avatar from "@/components/ui/Avatar";
+import { aturIkuti, aturSimpan, aturSuka, catatBagikan } from "@/lib/feed-actions";
 import { formatCount } from "@/lib/format";
+import { useSignedIn } from "@/lib/session-client";
 import type { FeedItem } from "@/lib/types";
-import MasukSheet from "./MasukSheet";
-import { GuestOnly, useSignedIn } from "./SignedInGate";
+import GabungSheet from "./GabungSheet";
 import ShareSheet from "./ShareSheet";
+import { useSakelar } from "./useSakelar";
 
 function RailButton({ label, count, onClick, children }: { label: string; count: number; onClick?: () => void; children: React.ReactNode }) {
   return (
@@ -20,56 +23,46 @@ function RailButton({ label, count, onClick, children }: { label: string; count:
   );
 }
 
-function GabungButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} aria-label="Gabung jadi kreator" className="flex flex-col items-center">
-      <span className="flex size-11 items-center justify-center">
-        <span className="flex size-10 items-center justify-center rounded-full bg-regar-orange text-on-media active:bg-regar-orange-pressed">
-          <Sparkles size={22} aria-hidden />
-        </span>
-      </span>
-      <span aria-hidden className="text-shadow-media text-xs font-semibold text-on-media md:mt-1 md:text-ink md:[text-shadow:none]">
-        Gabung
-      </span>
-    </button>
-  );
-}
-
-type Props = {
-  item: FeedItem;
-  signedIn?: Promise<boolean>;
-  /** Front page: Gabung membuka link referral kreator, untuk semua orang. Tanpa ini, Gabung = daftar (tamu saja). */
-  onGabung?: () => void;
-};
-
-export default function ActionRail({ item, signedIn, onGabung }: Props) {
-  const [liked, setLiked] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [following, setFollowing] = useState(false);
+export default function ActionRail({ item }: { item: FeedItem }) {
+  const signedIn = useSignedIn();
+  const [loginFor, setLoginFor] = useState<LoginReason | null>(null);
+  /** Konten dari backend disimpan; konten dummy dan yang tersimpan di browser hanya berubah di layar. */
+  const live = item.viewer !== undefined;
+  const { username } = item.creator;
+  const suka = useSakelar(`suka:${item.id}`, item.viewer?.liked ?? false, signedIn, live ? (a) => aturSuka(item.id, a) : null);
+  const simpan = useSakelar(`simpan:${item.id}`, item.viewer?.saved ?? false, signedIn, live ? (a) => aturSimpan(item.id, a) : null);
+  const ikuti = useSakelar(`ikuti:${username}`, item.viewer?.following ?? false, signedIn, live ? (a) => aturIkuti(username, a) : null);
+  const [liked, saved, following] = [suka.aktif, simpan.aktif, ikuti.aktif];
+  const [gabungOpen, setGabungOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [shared, setShared] = useState(false);
-  const [masukOpen, setMasukOpen] = useState(false);
-  const [gabungOpen, setGabungOpen] = useState(false);
-  const isSignedIn = useSignedIn(signedIn);
-  /** Interaksi butuh akun: tamu (atau status belum diketahui) diminta masuk dulu. */
-  const needsAccount = (action: () => void) => () => (isSignedIn ? action() : setMasukOpen(true));
+
+  /** Dihitung sekali per konten walaupun dibagikan ke beberapa aplikasi. */
+  function onShared() {
+    if (shared) return;
+    setShared(true);
+    if (live) void catatBagikan(item.id).catch(() => {});
+  }
+
+  // Ikuti, suka, komentar, simpan butuh akun; Bagikan dan Gabung terbuka untuk semua.
+  const needsLogin = (reason: LoginReason, action?: () => void) => () => (signedIn ? action?.() : setLoginFor(reason));
 
   return (
     <div className="absolute right-1 bottom-24 z-10 flex w-14 flex-col items-center gap-3 md:right-auto md:bottom-0 md:left-full md:ml-4">
-      <div className="relative mb-2">
+      <div className="relative mb-3">
         <Avatar creator={item.creator} size={40} className="border-2 border-on-media" />
         <button
           type="button"
-          onClick={needsAccount(() => setFollowing((f) => !f))}
+          onClick={needsLogin("follow", ikuti.ganti)}
           aria-label={following ? `Berhenti mengikuti ${item.creator.username}` : `Ikuti ${item.creator.username}`}
-          className="absolute -bottom-3 left-1/2 flex size-11 -translate-x-1/2 items-center justify-center"
+          className="absolute -bottom-[22px] left-1/2 flex size-11 -translate-x-1/2 items-center justify-center"
         >
           <span className={`flex size-5 items-center justify-center rounded-full text-on-media ${following ? "bg-on-media text-regar-orange" : "bg-regar-orange"}`}>
             {following ? <Check size={12} strokeWidth={3} aria-hidden /> : <Plus size={12} strokeWidth={3} aria-hidden />}
           </span>
         </button>
       </div>
-      <RailButton label={liked ? "Batal suka" : "Suka"} count={item.likes + (liked ? 1 : 0)} onClick={needsAccount(() => setLiked((l) => !l))}>
+      <RailButton label={liked ? "Batal suka" : "Suka"} count={item.likes + suka.selisih} onClick={needsLogin("like", suka.ganti)}>
         <Heart
           key={String(liked)}
           size={28}
@@ -77,30 +70,31 @@ export default function ActionRail({ item, signedIn, onGabung }: Props) {
           className={`icon-shadow-media ${liked ? "animate-like-pop fill-like-red text-like-red" : ""}`}
         />
       </RailButton>
-      <RailButton label="Komentar" count={item.comments} onClick={needsAccount(() => {})}>
-        <MessageCircle size={28} aria-hidden className="icon-shadow-media" />
+      <RailButton label="Komentar" count={item.comments} onClick={needsLogin("comment")}>
+        <MessageCircle01 size={28} aria-hidden className="icon-shadow-media" />
       </RailButton>
-      <RailButton label={saved ? "Batal simpan" : "Simpan"} count={item.saves + (saved ? 1 : 0)} onClick={needsAccount(() => setSaved((s) => !s))}>
+      <RailButton label={saved ? "Batal simpan" : "Simpan"} count={item.saves + simpan.selisih} onClick={needsLogin("save", simpan.ganti)}>
         <Bookmark size={28} aria-hidden className={`icon-shadow-media ${saved ? "fill-regar-orange text-regar-orange" : ""}`} />
       </RailButton>
       <RailButton label="Bagikan" count={item.shares + (shared ? 1 : 0)} onClick={() => setShareOpen(true)}>
-        <Share2 size={28} aria-hidden className="icon-shadow-media" />
+        <Share07 size={28} aria-hidden className="icon-shadow-media" />
       </RailButton>
-      {onGabung ? (
-        <GabungButton onClick={onGabung} />
-      ) : (
-        <GuestOnly signedIn={signedIn}>
-          <GabungButton onClick={() => setGabungOpen(true)} />
-        </GuestOnly>
-      )}
-      <MasukSheet open={masukOpen} onClose={() => setMasukOpen(false)} />
-      <MasukSheet
-        open={gabungOpen}
-        onClose={() => setGabungOpen(false)}
-        title="Gabung Regarfriends"
-        description="Sekali daftar, kamu langsung bisa berinteraksi dan mengunggah konten."
-      />
-      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} item={item} onShared={() => setShared(true)} />
+      <div className="flex flex-col items-center">
+        <button
+          type="button"
+          aria-label="Gabung"
+          onClick={() => setGabungOpen(true)}
+          className="flex size-11 items-center justify-center"
+        >
+          <span className="flex size-10 items-center justify-center rounded-full bg-regar-orange text-on-media active:bg-regar-orange-pressed">
+            <UsersPlus size={22} aria-hidden />
+          </span>
+        </button>
+        <span className="text-shadow-media text-xs font-semibold text-on-media md:mt-1 md:text-ink md:[text-shadow:none]">Gabung</span>
+      </div>
+      <GabungSheet open={gabungOpen} onClose={() => setGabungOpen(false)} />
+      <MasukSheet reason={signedIn ? null : loginFor} username={item.creator.username} onClose={() => setLoginFor(null)} />
+      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} item={item} onShared={onShared} />
     </div>
   );
 }

@@ -20,3 +20,10 @@ export function formatCount(n: number): string {
   if (n < 1_000_000) return shorten(n, 1000, "rb");
   return shorten(n, 1_000_000, "jt");
 }
+
+/** Perkiraan komisi kreator per pesanan (10% dari harga). */
+export const COMMISSION_RATE = 0.1;
+
+export function estimateCommission(price: number): number {
+  return Math.round(price * COMMISSION_RATE);
+}

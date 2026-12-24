@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ChevronRight, FileText } from "lucide-react";
+import { ArrowLeft, ChevronRight, File06 } from "@untitledui-pro/icons/line";
 import BottomSheet from "@/components/ui/BottomSheet";
 import ProductThumb from "@/components/ui/ProductThumb";
 import { productSpecs } from "@/lib/data/specs";
@@ -41,7 +41,7 @@ function ProductDetail({ product, creator }: { product: Product; creator: string
           rel="noopener noreferrer"
           className="flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-full border border-hairline px-4 text-sm font-semibold text-ink"
         >
-          <FileText size={18} aria-hidden />
+          <File06 size={18} aria-hidden />
           Detail spesifikasi
         </a>
         <PesanLink product={product} creator={creator} size="lg" />

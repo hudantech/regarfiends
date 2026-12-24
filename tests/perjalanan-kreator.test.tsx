@@ -2,22 +2,19 @@ import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import PerjalananKreatorPage from "@/app/(landing)/perjalanan-kreator/page";
 
-test("Peluang Kreator landing follows the revised copy: apresiasi, four steps, ask TITEN, start uploading", () => {
+test("walks through the four creator steps and ends with sign-up", () => {
   const { container } = render(<PerjalananKreatorPage />);
-  expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Cerita kamu,\s*apresiasi kamu\./);
   const steps = screen.getAllByRole("listitem", { name: /^Tahap/ });
   expect(steps.map((s) => s.getAttribute("aria-label"))).toEqual([
-    "Tahap 1: Mulai dari akunmu",
-    "Tahap 2: Unggah ceritamu",
-    "Tahap 3: Dapatkan pesanan",
-    "Tahap 4: Komisi cair",
+    "Tahap 1: Daftar lewat TITEN AI",
+    "Tahap 2: Unggah konten & sematkan keranjang",
+    "Tahap 3: Penonton pesan di RegarMarket",
+    "Tahap 4: Komisi masuk, pantau di TITEN AI",
   ]);
-  expect(screen.getByRole("heading", { name: "Kenapa Regarfriends" })).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: "Tanya lebih lanjut dengan TITEN" })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: "Mau daftar kreator" })).toHaveAttribute(
     "href",
-    "http://localhost:3001/chat?topik=peluang-kreator",
+    "http://localhost:3001/chat?topik=daftar-kreator",
   );
-  expect(screen.getByRole("link", { name: /Mulai unggah konten/ })).toHaveAttribute("href", "/unggah");
-  expect(screen.queryByText(/Mau daftar kreator|Daftar kreator sekarang/)).toBeNull();
+  expect(screen.getByRole("link", { name: "Mulai unggah konten" })).toHaveAttribute("href", "/unggah");
   expect(container.textContent).not.toMatch(/demo|contoh|dummy|prototype/i);
 });

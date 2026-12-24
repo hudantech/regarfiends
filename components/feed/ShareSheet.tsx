@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy, Film, Share } from "lucide-react";
+import { Check, Copy01, Film01, Share01 } from "@untitledui-pro/icons/line";
 import BottomSheet from "@/components/ui/BottomSheet";
 import { postPath, shareTargets, shareText } from "@/lib/share";
 import type { FeedItem } from "@/lib/types";
@@ -12,8 +12,7 @@ const MARKS: Record<string, { mark: string; bg: string }> = {
   facebook: { mark: "f", bg: "#1877F2" },
   x: { mark: "X", bg: "#000000" },
   telegram: { mark: "TG", bg: "#229ED9" },
-  instagram: { mark: "IG", bg: "#E4405F" },
-  tiktok: { mark: "TT", bg: "#000000" },
+  linkedin: { mark: "in", bg: "#0A66C2" },
 };
 
 const row =
@@ -106,9 +105,15 @@ function ShareBody({ item, onClose, onShared }: Omit<Props, "open">) {
         aria-label="Bagikan ke"
         className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4"
       >
-        {shareTargets(url, text).map((t) => {
-          const mark = (
-            <>
+        {shareTargets(url, text).map((t) => (
+          <li key={t.id} className="shrink-0">
+            <a
+              href={t.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={onShared}
+              className="flex w-16 flex-col items-center gap-1.5 text-center"
+            >
               <span
                 aria-hidden
                 className="flex size-12 items-center justify-center rounded-full text-sm font-bold text-on-media"
@@ -117,42 +122,12 @@ function ShareBody({ item, onClose, onShared }: Omit<Props, "open">) {
                 {MARKS[t.id].mark}
               </span>
               <span className="text-xs text-ink">{t.label}</span>
-            </>
-          );
-          const cell = "flex w-16 flex-col items-center gap-1.5 text-center";
-          return (
-            <li key={t.id} className="shrink-0">
-              {t.native ? (
-                // Instagram/TikTok: kirim media lewat menu bagikan HP; tanpa itu, salin tautannya.
-                <button type="button" onClick={() => (canFiles ? nativeShare(true) : canNative ? nativeShare(false) : copy())} className={cell}>
-                  {mark}
-                </button>
-              ) : (
-                <a href={t.href} target="_blank" rel="noopener noreferrer" onClick={onShared} className={cell}>
-                  {mark}
-                </a>
-              )}
-            </li>
-          );
-        })}
+            </a>
+          </li>
+        ))}
       </ul>
 
       <div className="flex flex-col">
-        <button type="button" onClick={copy} className={row}>
-          <span className={`${icon} bg-surface-chip text-ink`}>
-            {copied ? (
-              <Check size={20} aria-hidden />
-            ) : (
-              <Copy size={20} aria-hidden />
-            )}
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-sm font-semibold text-ink">
-              {copied ? "Tautan disalin" : "Salin tautan"}
-            </span>
-            <span className="truncate text-xs text-ink-muted">{url}</span>
-          </span>
-        </button>
         {canFiles && (
           <button
             type="button"
@@ -160,7 +135,7 @@ function ShareBody({ item, onClose, onShared }: Omit<Props, "open">) {
             className={row}
           >
             <span className={`${icon} bg-regar-orange/15 text-regar-orange`}>
-              <Film size={20} aria-hidden />
+              <Film01 size={20} aria-hidden />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-sm font-semibold text-ink">
@@ -181,7 +156,7 @@ function ShareBody({ item, onClose, onShared }: Omit<Props, "open">) {
             className={row}
           >
             <span className={`${icon} bg-surface-chip text-ink`}>
-              <Share size={20} aria-hidden />
+              <Share01 size={20} aria-hidden />
             </span>
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="text-sm font-semibold text-ink">
@@ -193,6 +168,21 @@ function ShareBody({ item, onClose, onShared }: Omit<Props, "open">) {
             </span>
           </button>
         )}
+        <button type="button" onClick={copy} className={row}>
+          <span className={`${icon} bg-surface-chip text-ink`}>
+            {copied ? (
+              <Check size={20} aria-hidden />
+            ) : (
+              <Copy01 size={20} aria-hidden />
+            )}
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-sm font-semibold text-ink">
+              {copied ? "Tautan disalin" : "Salin tautan"}
+            </span>
+            <span className="truncate text-xs text-ink-muted">{url}</span>
+          </span>
+        </button>
       </div>
 
       {status && (

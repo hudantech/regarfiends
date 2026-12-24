@@ -1,9 +1,16 @@
+import { Suspense } from "react";
 import Feed from "@/components/feed/Feed";
-import { getCatalog, getCurrentUser, getFeed } from "@/lib/data";
-import { isSignedIn } from "@/lib/session";
+import { getFeedProps } from "@/lib/data/halaman";
 
-export default async function Home() {
-  const [items, { creator }, catalog] = await Promise.all([getFeed(), getCurrentUser(), getCatalog()]);
-  // Tidak di-await: status login di-stream ke tombol Gabung dan interaksi.
-  return <Feed items={items} me={creator} catalog={catalog} signedIn={isSignedIn()} />;
+export default function Home() {
+  // Dengan backend, feed diambil per permintaan; kerangka hitam seperti reel tampil lebih dulu.
+  return (
+    <Suspense fallback={<div className="size-full bg-media-black md:bg-canvas" aria-busy />}>
+      <HomeFeed />
+    </Suspense>
+  );
+}
+
+async function HomeFeed() {
+  return <Feed {...await getFeedProps()} />;
 }

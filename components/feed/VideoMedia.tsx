@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Play, Volume2, VolumeX } from "lucide-react";
+import { Play, VolumeMax, VolumeX } from "@untitledui-pro/icons/line";
 
 type Props = {
   src: string;
@@ -76,7 +76,7 @@ export default function VideoMedia({ src, isActive, muted, onToggleMute }: Props
         {muted ? (
           <VolumeX size={22} className="icon-shadow-media" aria-hidden />
         ) : (
-          <Volume2 size={22} className="icon-shadow-media" aria-hidden />
+          <VolumeMax size={22} className="icon-shadow-media" aria-hidden />
         )}
       </button>
       <div className="absolute inset-x-0 bottom-0 h-0.5 bg-on-media/20">

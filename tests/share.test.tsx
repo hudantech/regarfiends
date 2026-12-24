@@ -32,13 +32,7 @@ test("web share targets are plain links with the url and text encoded", () => {
   expect(t.facebook).toContain("sharer.php?u=https%3A%2F%2Frf.id%2Fp%2Fpost-1");
   expect(t.x).toContain("x.com/intent/post?text=Halo%20%26%20hai&url=");
   expect(t.telegram).toContain("t.me/share/url?url=");
-  expect(t.linkedin).toBeUndefined();
-});
-
-test("the front row follows WhatsApp, Instagram, TikTok, Facebook, Telegram, X", () => {
-  const targets = shareTargets("https://rf.id/p/post-1", "Halo");
-  expect(targets.map((x) => x.label)).toEqual(["WhatsApp", "Instagram", "TikTok", "Facebook", "Telegram", "X"]);
-  expect(targets.filter((x) => x.native).map((x) => x.id)).toEqual(["instagram", "tiktok"]);
+  expect(t.linkedin).toContain("linkedin.com/sharing/share-offsite/?url=");
 });
 
 test("Bagikan opens the sheet with platforms and a copyable link", async () => {
@@ -73,18 +67,9 @@ test("on phones the native share menu sends the link or the media file", async (
   expect(onShared).toHaveBeenCalledTimes(2);
 });
 
-test("Instagram and TikTok send the media through the phone's share menu", async () => {
-  const share = vi.fn().mockResolvedValue(undefined);
-  Object.assign(navigator, { share, canShare: () => true });
-  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ blob: async () => new Blob(["x"], { type: "image/jpeg" }) }));
-  render(<ShareSheet open item={carousel} onClose={() => {}} onShared={() => {}} />);
-  await userEvent.click(screen.getByRole("button", { name: "Instagram" }));
-  expect((share.mock.calls[0][0].files as File[])[0].name).toBe("regarfriends-post-2.jpeg");
-});
-
 test("a shared post page carries Open Graph preview data", async () => {
   const meta = await generateMetadata({ params: Promise.resolve({ id: "post-2" }) } as never);
   expect(meta.openGraph).toMatchObject({ url: "/p/post-2", images: [{ url: "/media/nataru-1.jpeg" }] });
-  expect(String(meta.description)).toContain("Kemeja Nataru Maroon · Rp149.999");
+  expect(String(meta.description)).toContain("Toser Dvn · Rp138.663");
   expect(await generateMetadata({ params: Promise.resolve({ id: "tidak-ada" }) } as never)).toEqual({});
 });

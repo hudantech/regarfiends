@@ -2,39 +2,41 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { Check, Search, ShoppingBasket, X } from "lucide-react";
+import { Check, Scan, SearchLg, ShoppingBag01, XClose } from "@untitledui-pro/icons/line";
 import ProductThumb from "@/components/ui/ProductThumb";
-import { formatRupiah } from "@/lib/format";
-import { KOMISI_MAX, KOMISI_MIN } from "@/lib/komisi";
+import { estimateCommission, formatRupiah } from "@/lib/format";
 import type { Product } from "@/lib/types";
-import type { Catalog } from "@/lib/unggah/rules";
+import { pickableProducts, type Catalog } from "@/lib/unggah/rules";
+import BarcodeSheet from "./BarcodeSheet";
 
 const PAGE = 12;
 
-/** Produk yang bisa disematkan: custom pakaian yang punya segmen. Ready stok tidak lagi ditawarkan. */
-export function pickableProducts(catalog: Catalog): Product[] {
-  return catalog.products.filter((p) => p.kind !== "ready" && (p.segmentIds?.length ?? 0) > 0);
-}
+export { pickableProducts };
 
 type Props = {
   catalog: Catalog;
   productCode: string;
   onPick: (code: string) => void;
-  /** Hanya produk ini (mis. yang pernah disematkan); kosong berarti tampilkan pesan belum ada. */
+  /** Membaca kode barcode packing; mengembalikan false bila tidak dikenali. */
+  onReadCode: (code: string) => boolean;
+  /** Batasi daftar ke kode ini (mis. produk favorit RegarMarket). */
   only?: string[];
+  /** Daftar terbatas kosong: buka seluruh produk. */
+  onShowAll?: () => void;
 };
 
 /** Isi panel "Keranjang belanja": cari, filter kategori, lalu Tambah untuk menautkan produk. */
-export default function StepProduk({ catalog, productCode, onPick, only }: Props) {
+export default function StepProduk({ catalog, productCode, onPick, onReadCode, only, onShowAll }: Props) {
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [shown, setShown] = useState(PAGE);
+  const [scanOpen, setScanOpen] = useState(false);
   const [bannerOpen, setBannerOpen] = useState(true);
 
-  const products = useMemo(
-    () => pickableProducts(catalog).filter((p) => !only || only.includes(p.code)),
-    [catalog, only],
-  );
+  const products = useMemo(() => {
+    const all = pickableProducts(catalog);
+    return only ? all.filter((p) => only.includes(p.code)) : all;
+  }, [catalog, only]);
   const categoryLabel = (id?: string) => catalog.categories.find((c) => c.id === id)?.label ?? "";
   const groupOf = (p: Product) => catalog.segments.find((s) => s.id === p.segmentIds?.[0])?.group ?? "";
 
@@ -66,8 +68,9 @@ export default function StepProduk({ catalog, productCode, onPick, only }: Props
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
-      <label className="flex h-11 shrink-0 items-center gap-2 rounded-lg bg-surface-chip px-3 focus-within:ring-2 focus-within:ring-regar-orange">
-          <Search size={20} className="shrink-0 text-ink" aria-hidden />
+      <div className="flex gap-2">
+        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg bg-surface-chip px-3 focus-within:ring-2 focus-within:ring-regar-orange">
+          <SearchLg size={20} className="shrink-0 text-ink" aria-hidden />
           <input
             type="search"
             value={query}
@@ -79,14 +82,23 @@ export default function StepProduk({ catalog, productCode, onPick, only }: Props
             aria-label="Cari produk"
             className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-muted"
           />
-      </label>
+        </label>
+        <button
+          type="button"
+          aria-label="Pindai barcode packing"
+          onClick={() => setScanOpen(true)}
+          className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-surface-chip text-regar-orange active:bg-hairline"
+        >
+          <Scan size={22} aria-hidden />
+        </button>
+      </div>
 
       {bannerOpen && (
         <div role="note" className="relative flex gap-3 rounded-lg border border-regar-orange/30 bg-regar-orange/10 p-3 pr-10">
-          <ShoppingBasket size={32} className="shrink-0 text-regar-orange" aria-hidden />
+          <ShoppingBag01 size={32} className="shrink-0 text-regar-orange" aria-hidden />
           <p className="text-sm text-ink-muted">
             <span className="block text-base font-semibold text-ink">Pakai produk Regar yang menarik?</span>
-            Sematkan ke kontenmu dan pilih sendiri penghasilanmu untuk setiap pesanan.{" "}
+            Sematkan ke kontenmu dan dapatkan komisi dari setiap pesanan.{" "}
             <Link href="/perjalanan-kreator" className="font-semibold text-ink">
               Pelajari lebih lanjut
             </Link>
@@ -97,7 +109,7 @@ export default function StepProduk({ catalog, productCode, onPick, only }: Props
             onClick={() => setBannerOpen(false)}
             className="absolute top-0 right-0 flex size-11 items-center justify-center text-ink-muted"
           >
-            <X size={20} aria-hidden />
+            <XClose size={20} aria-hidden />
           </button>
         </div>
       )}
@@ -117,10 +129,15 @@ export default function StepProduk({ catalog, productCode, onPick, only }: Props
         ))}
       </ul>
 
-      {only && products.length === 0 ? (
-        <p className="rounded-lg bg-surface-chip p-4 text-center text-sm text-ink-muted">
-          Belum ada produk yang pernah kamu sematkan. Pilih dari Template desain dulu.
-        </p>
+      {products.length === 0 ? (
+        <div className="flex flex-col items-center gap-3 rounded-lg bg-surface-chip p-6 text-center">
+          <p className="text-sm text-ink-muted">Belum ada produk favorit. Simpan produk di RegarMarket, atau pilih dari semua produk.</p>
+          {onShowAll && (
+            <button type="button" onClick={onShowAll} className="min-h-10 rounded-full bg-ink px-4 text-sm font-semibold text-on-media">
+              Lihat semua produk
+            </button>
+          )}
+        </div>
       ) : results.length === 0 ? (
         <p className="rounded-lg bg-surface-chip p-4 text-center text-sm text-ink-muted">
           Produk tidak ditemukan. Coba kata kunci lain atau pilih kategori Semua.
@@ -149,7 +166,7 @@ export default function StepProduk({ catalog, productCode, onPick, only }: Props
                   <div className="mt-auto flex items-end justify-between gap-2 pt-2">
                     <div className="flex min-w-0 flex-col">
                       <span className="text-lg leading-tight font-bold text-ink">{formatRupiah(p.price)}</span>
-                      <span className="text-xs text-ink-muted">Peroleh {formatRupiah(KOMISI_MIN)}–{formatRupiah(KOMISI_MAX)}</span>
+                      <span className="text-xs text-ink-muted">Peroleh {formatRupiah(estimateCommission(p.price))}</span>
                     </div>
                     <button
                       type="button"
@@ -181,6 +198,13 @@ export default function StepProduk({ catalog, productCode, onPick, only }: Props
         </button>
       )}
 
+      <BarcodeSheet
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        title="Pindai barcode packing"
+        description="Kode tertera pada label produk atau packing pesananmu. Produk dan PO terisi otomatis."
+        onRead={onReadCode}
+      />
     </div>
   );
 }

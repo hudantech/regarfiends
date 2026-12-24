@@ -10,7 +10,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "lucide-react": "^1.88.0",
+    "@untitledui-pro/icons": "^0.0.4",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

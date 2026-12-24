@@ -1,3 +1,9 @@
+import type { Cover } from "@/lib/my-posts/cover";
+
+/** Nama tab feed di backend. */
+export const FEED_TABS = ["teman", "mengikuti", "untukmu"] as const;
+export type FeedTab = (typeof FEED_TABS)[number];
+
 export type Product = {
   code: string;
   name: string;
@@ -10,6 +16,8 @@ export type Product = {
   categoryId?: string;
   segmentIds?: string[];
   sku?: string;
+  /** Komisi kreator per pesanan, bila produknya disematkan di konten. */
+  commission?: number;
 };
 
 export type KeranjangKind = "custom" | "ready";
@@ -25,6 +33,8 @@ export type Creator = {
   following: number;
   likes: number;
   verified?: boolean;
+  /** Hanya ada bila datanya dari backend. */
+  viewer?: { following: boolean };
 };
 
 export type Media = { kind: "video"; src: string } | { kind: "carousel"; images: string[] };
@@ -48,7 +58,13 @@ export type Post = {
 export type FeedItem = Omit<Post, "creator" | "productCodes"> & {
   creator: Creator;
   products: Product[];
+  /** Sampul pilihan kreator; `src` = gambar sampul sendiri. */
+  cover?: Cover & { src?: string };
+  /** Hanya ada bila kontennya dari backend: hubungan pengguna saat ini dengan konten ini. */
+  viewer?: { liked: boolean; saved: boolean; following: boolean; own: boolean };
 };
+
+export type FeedPage = { items: FeedItem[]; /** Tidak ada = data dummy. */ nextCursor?: string | null };
 
 export type Notification = {
   id: string;
@@ -56,13 +72,12 @@ export type Notification = {
   actor: string;
   text: string;
   time: string;
+  read: boolean;
 };
 
 export type Earnings = {
   monthTotal: number;
   pending: number;
-  /** Saldo dari pesanan valid yang sudah bisa dicairkan. */
-  available: number;
   clicks: number;
   orders: number;
 };

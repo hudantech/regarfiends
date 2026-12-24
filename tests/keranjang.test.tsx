@@ -3,20 +3,24 @@ import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, test, vi } from "vitest";
 import KeranjangCard from "@/components/keranjang/KeranjangCard";
 import KeranjangSheet from "@/components/keranjang/KeranjangSheet";
-import { getFeed } from "@/lib/data";
+import { getProducts } from "@/lib/data";
 import type { Product } from "@/lib/types";
 
+// Tiga kemeja Nataru dari katalog: dipakai untuk menguji keranjang berisi beberapa produk.
 let p3: Product[];
 beforeAll(async () => {
-  p3 = (await getFeed())[1].products;
+  p3 = (await getProducts()).filter((p) => p.name.startsWith("Kemeja Nataru"));
 });
 
 describe("KeranjangCard", () => {
-  test("shows the first product, price and how many more", () => {
+  test("shows the first design, its starting price, and no +N produk label", () => {
     render(<KeranjangCard products={p3} creator="regarsport_official" onOpenSheet={() => {}} />);
     expect(screen.getByText("Kemeja Nataru Maroon")).toBeInTheDocument();
     expect(screen.getByText("Rp149.999")).toBeInTheDocument();
-    expect(screen.getByText("+2 produk")).toBeInTheDocument();
+    expect(screen.getByText("Start")).toBeInTheDocument();
+    expect(screen.queryByText(/\+\d+ produk/)).toBeNull();
+    // Jumlah produk tetap terbaca pembaca layar.
+    expect(screen.getByRole("button", { name: "Lihat keranjang, 3 produk" })).toBeInTheDocument();
   });
 
   test("Pesan opens the RegarMarket design template in a new tab with the creator ref", () => {

@@ -1,63 +1,53 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { MessageCircleQuestion, Route } from "lucide-react";
-import CreatorTopBar from "@/components/nav/CreatorTopBar";
-import FeedTopBar, { type FeedTab } from "@/components/nav/FeedTopBar";
-import { FRONT_PAGE_MAX } from "@/lib/front-page";
-import { titenTanyaUrl } from "@/lib/links";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import Link from "next/link";
+import FeedTopBar, { FEED_TABS, type FeedTab } from "@/components/nav/FeedTopBar";
 import { toFeedItem } from "@/lib/my-posts/feed-item";
 import { useMediaUrls } from "@/lib/my-posts/media-urls";
 import { useMyPosts, type StoredPost } from "@/lib/my-posts/store";
 import type { Catalog } from "@/lib/unggah/rules";
 import type { Creator, FeedItem } from "@/lib/types";
-import FloatingBadge from "./FloatingBadge";
-import GeserReferral from "./GeserReferral";
 import PostItem from "./PostItem";
-import { GuestOnly } from "./SignedInGate";
+import { useFeedPages } from "./useFeedPages";
 
-type ItemProps = { isActive: boolean; muted: boolean; onToggleMute: () => void; signedIn?: Promise<boolean> };
-/** Di front page, tiap konten bisa digeser ke link referral. */
-type FrontProps = { front: boolean; onReferralChange: (open: boolean) => void };
-
-function Item({ item, me, front, onReferralChange, ...rest }: ItemProps & FrontProps & { item: FeedItem; me: Creator }) {
-  return front ? <GeserReferral item={item} me={me} onReferralChange={onReferralChange} {...rest} /> : <PostItem item={item} {...rest} />;
-}
+type ItemProps = { isActive: boolean; muted: boolean; onToggleMute: () => void };
 
 /** Konten milik pengguna dari browser ini; media dimuat dari penyimpanan lokal. */
-function MyPostItem({ post, me, catalog, ...rest }: ItemProps & FrontProps & { post: StoredPost; me: Creator; catalog: Catalog }) {
+function MyPostItem({ post, me, catalog, ...rest }: ItemProps & { post: StoredPost; me: Creator; catalog: Catalog }) {
   const urls = useMediaUrls(post.id);
   if (!urls) return <div className="size-full bg-media-black" aria-busy />;
-  return <Item item={toFeedItem(post, me, catalog, urls)} me={me} {...rest} />;
+  return <PostItem item={toFeedItem(post, me, catalog, urls)} {...rest} />;
 }
 
-type Props = {
-  items: FeedItem[];
-  me: Creator;
-  catalog: Catalog;
-  signedIn?: Promise<boolean>;
-  /** Front page kreator: `items` hanya konten kreator ini, dan geser ke samping membuka link referralnya. */
-  creator?: Creator;
+const EMPTY: Record<FeedTab, { title: string; desc: string }> = {
+  Friends: { title: "Belum ada konten dari teman", desc: "Teman adalah akun yang saling mengikuti denganmu." },
+  Following: { title: "Belum ada konten dari akun yang kamu ikuti", desc: "Ikuti kreator yang kamu suka untuk melihat kontennya di sini." },
+  Untukmu: { title: "Belum ada konten", desc: "Coba lagi nanti." },
 };
 
-export default function Feed({ items, me, catalog, signedIn, creator }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
+/** Muat halaman berikutnya saat tersisa sekian konten. */
+const LOAD_BEFORE = 3;
+
+type PanelProps = {
+  tab: FeedTab;
+  items: FeedItem[];
+  mine: StoredPost[];
+  me: Creator;
+  catalog: Catalog;
+  visible: boolean;
+  muted: boolean;
+  onToggleMute: () => void;
+  /** Konten terakhir hampir tercapai: muat halaman berikutnya. */
+  onNearEnd?: () => void;
+  scrollerRef: (el: HTMLDivElement | null) => void;
+};
+
+/** Satu feed vertikal per tab, dengan posisi scroll dan konten aktifnya sendiri. */
+function FeedPanel({ tab, items, mine, me, catalog, visible, muted, onToggleMute, onNearEnd, scrollerRef }: PanelProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [muted, setMuted] = useState(true);
-  // Prototype: ketiga tab menampilkan feed dummy yang sama (PRD §7 Fase 1).
-  const [tab, setTab] = useState<FeedTab>("Untukmu");
-  const myPosts = useMyPosts();
-  const mine = myPosts.filter((p) => p.status === "published" && p.media);
-  const entries: (FeedItem | StoredPost)[] = !creator
-    ? [...mine, ...items]
-    : creator.username === me.username
-      ? // Front page sendiri: konten yang dibuka tetap pertama, lalu unggahan baru yang berkeranjang.
-        [...items.slice(0, 1), ...mine.filter((p) => p.withBasket), ...items.slice(1)].slice(0, FRONT_PAGE_MAX)
-      : items;
-  const total = entries.length;
-  /** Konten yang sedang digeser ke link referral; badge disembunyikan di atasnya. */
-  const [onReferral, setOnReferral] = useState<Record<string, boolean>>({});
-  const activeId = entries[activeIndex]?.id;
+  const total = mine.length + items.length;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -74,50 +64,126 @@ export default function Feed({ items, me, catalog, signedIn, creator }: Props) {
     return () => observer.disconnect();
   }, [total]);
 
-  const itemProps = (i: number): ItemProps => ({
-    isActive: i === activeIndex,
-    muted,
-    onToggleMute: () => setMuted((m) => !m),
-    signedIn,
-  });
+  const nearEnd = visible && activeIndex >= total - LOAD_BEFORE;
+  const loadMore = useEffectEvent(() => onNearEnd?.());
+  // activeIndex ikut dipantau: bila gagal, dicoba lagi saat pengguna menggulir.
+  useEffect(() => {
+    if (nearEnd) loadMore();
+  }, [nearEnd, activeIndex, total]);
+
+  // Hanya tab yang terlihat yang memutar video. Anchor /#id selalu menuju tab Untukmu.
+  const itemProps = (i: number): ItemProps => ({ isActive: visible && i === activeIndex, muted, onToggleMute });
+
+  if (total === 0) {
+    const { title, desc } = EMPTY[tab];
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-2 px-8 text-center">
+        <p className="text-base font-semibold text-on-media md:text-ink">{title}</p>
+        <p className="text-sm text-on-media/70 md:text-ink-muted">{desc}</p>
+        <Link href="/jelajahi" className="mt-3 flex min-h-11 items-center rounded-full bg-regar-orange px-5 text-sm font-semibold text-on-media">
+          Jelajahi kreator
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={(el) => {
+        containerRef.current = el;
+        scrollerRef(el);
+      }}
+      data-feed-scroller={visible ? "" : undefined}
+      className="no-scrollbar h-full snap-y snap-mandatory overflow-y-auto overscroll-contain"
+    >
+      {mine.map((post, i) => (
+        <section key={post.id} id={post.id} data-index={i} className="flex h-full snap-start snap-always justify-center md:py-4 md:pr-20">
+          <MyPostItem post={post} me={me} catalog={catalog} {...itemProps(i)} />
+        </section>
+      ))}
+      {items.map((item, j) => {
+        const i = mine.length + j;
+        return (
+          <section key={item.id} id={tab === "Untukmu" ? item.id : undefined} data-index={i} className="flex h-full snap-start snap-always justify-center md:py-4 md:pr-20">
+            <PostItem item={item} {...itemProps(i)} />
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+type Props = {
+  /** Feed Untukmu. */
+  items: FeedItem[];
+  following?: FeedItem[];
+  friends?: FeedItem[];
+  /** Hanya ada bila feed dari backend: penanda halaman berikutnya tiap tab (null = habis). */
+  cursors?: Record<FeedTab, string | null>;
+  me: Creator;
+  catalog: Catalog;
+};
+
+const NONE: FeedItem[] = [];
+
+export default function Feed({ items, following = NONE, friends = NONE, cursors, me, catalog }: Props) {
+  const [tab, setTab] = useState<FeedTab>("Untukmu");
+  // Tab dimuat saat pertama dibuka, lalu tetap terpasang agar posisi scroll-nya terjaga.
+  const [opened, setOpened] = useState<ReadonlySet<FeedTab>>(() => new Set<FeedTab>(["Untukmu"]));
+  const [muted, setMuted] = useState(true);
+  const scrollers = useRef(new Map<FeedTab, HTMLDivElement>());
+  const myPosts = useMyPosts();
+  // Dengan backend, konten sendiri sudah ada di feed.
+  const mine = cursors ? [] : myPosts.filter((p) => p.status === "published" && p.media);
+  const { feeds, reload, loadNext } = useFeedPages({ Friends: friends, Following: following, Untukmu: items }, cursors);
+  const index = FEED_TABS.indexOf(tab);
 
   function changeTab(t: FeedTab) {
+    // Ketuk tab yang sedang dibuka: kembali ke konten teratas.
+    if (t === tab) {
+      scrollers.current.get(t)?.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    setOpened((prev) => (prev.has(t) ? prev : new Set(prev).add(t)));
     setTab(t);
-    containerRef.current?.scrollTo({ top: 0 });
+    // Isi Friends dan Following berubah begitu pengguna mengikuti seseorang.
+    if (t !== "Untukmu") reload(t);
   }
 
   return (
     <div className="relative flex h-full flex-col bg-media-black md:bg-canvas">
-      {creator ? <CreatorTopBar creator={creator} count={total} /> : <FeedTopBar tab={tab} onTabChange={changeTab} />}
-      <div ref={containerRef} data-feed-scroller className="no-scrollbar min-h-0 flex-1 snap-y snap-mandatory overflow-y-auto overscroll-contain">
-        {entries.map((entry, i) => {
-          const props = {
-            ...itemProps(i),
-            me,
-            front: Boolean(creator),
-            onReferralChange: (open: boolean) => setOnReferral((prev) => ({ ...prev, [entry.id]: open })),
-          };
-          return (
-            <section
-              key={entry.id}
-              id={entry.id}
-              data-index={i}
-              className={`h-full snap-start snap-always ${creator ? "" : "flex justify-center md:py-4 md:pr-20"}`}
-            >
-              {"status" in entry ? <MyPostItem post={entry} catalog={catalog} {...props} /> : <Item item={entry} {...props} />}
-            </section>
-          );
-        })}
+      <FeedTopBar tab={tab} onTabChange={changeTab} />
+      <div className="relative min-h-0 flex-1 overflow-hidden">
+        <div
+          className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
+          style={{ transform: `translateX(-${index * 100}%)` }}
+        >
+          {FEED_TABS.map((t) => {
+            const visible = t === tab;
+            return (
+              <div key={t} data-feed-tab={t} inert={!visible} className="h-full w-full shrink-0">
+                {opened.has(t) && (
+                  <FeedPanel
+                    tab={t}
+                    items={feeds[t]}
+                    mine={t === "Untukmu" ? mine : []}
+                    me={me}
+                    catalog={catalog}
+                    visible={visible}
+                    muted={muted}
+                    onToggleMute={() => setMuted((m) => !m)}
+                    onNearEnd={() => loadNext(t)}
+                    scrollerRef={(el) => {
+                      if (el) scrollers.current.set(t, el);
+                      else scrollers.current.delete(t);
+                    }}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
-      {creator ? (
-        <GuestOnly signedIn={signedIn}>
-          <div className={activeId && onReferral[activeId] ? "hidden" : "contents"}>
-            <FloatingBadge href="/perjalanan-kreator" label="Peluang Kreator" Icon={Route} />
-          </div>
-        </GuestOnly>
-      ) : (
-        <FloatingBadge href={titenTanyaUrl()} label="Tanya TITEN" Icon={MessageCircleQuestion} external />
-      )}
     </div>
   );
 }

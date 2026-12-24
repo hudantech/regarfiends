@@ -80,6 +80,21 @@ export function categoryCoverage(catalog: Catalog, posts: CoveragePost[]): Segme
     );
 }
 
+/**
+ * Segmen otomatis untuk produk yang ditautkan (tanpa langkah pilih segmen): segmen produk yang belum
+ * punya konten kategori ini didahulukan (urutan `coverage`: paling kosong dulu), selain itu yang pertama.
+ */
+export function pickSegment(coverage: SegmentCoverage[], product: Product): string {
+  const categoryId = product.categoryId ?? "";
+  const options = coverage.filter((s) => product.segmentIds?.includes(s.id) && s.categoryIds.includes(categoryId));
+  return (options.find((s) => s.missing.includes(categoryId)) ?? options[0])?.id ?? "";
+}
+
+/** Produk yang bisa disematkan: custom pakaian yang punya segmen (katalog backend tidak memakai segmen). Ready stok tidak lagi ditawarkan. */
+export function pickableProducts(catalog: Catalog): Product[] {
+  return catalog.products.filter((p) => p.kind !== "ready" && (catalog.segments.length === 0 || (p.segmentIds?.length ?? 0) > 0));
+}
+
 export function readBarcode(catalog: Catalog, input: string): Barcode | null {
   const code = input.trim().toUpperCase();
   return catalog.barcodes.find((b) => b.code === code) ?? null;

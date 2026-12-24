@@ -1,26 +1,34 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
+import { unstable_rethrow } from "next/navigation";
+import { api, apiAktif, bacaToken, SESSION_COOKIE } from "@/lib/api";
 
-// Sesi tiruan untuk prototipe: cookie-cookie ini menandai status akun pengguna.
-// Ganti dengan sesi asli (Regarfriends / SSO Regarmarket) saat autentikasi tersedia.
-export const SESSION_COOKIE = "rf_sesi";
-/** Akun Regarmarket sudah terhubung; syarat menyematkan keranjang kuning. */
-export const REGARMARKET_COOKIE = "rf_regarmarket";
-/** Username kreator yang mengajak (referral). */
-export const UPLINE_COOKIE = "rf_pengajak";
+export type Sesi = { token: string; maxAge: number };
 
-// Cek nilainya, bukan has(): setelah delete() di Server Action cookie masih ada dengan nilai kosong.
-async function read(name: string): Promise<string | null> {
-  return (await cookies()).get(name)?.value || null;
+/** Hanya dari Server Action atau Route Handler. */
+export async function simpanSesi(sesi: Sesi) {
+  (await cookies()).set(SESSION_COOKIE, sesi.token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: sesi.maxAge,
+  });
 }
 
-export async function isSignedIn(): Promise<boolean> {
-  return (await read(SESSION_COOKIE)) !== null;
-}
-
-export async function isRegarmarketConnected(): Promise<boolean> {
-  return (await read(REGARMARKET_COOKIE)) !== null;
-}
-
-export async function getUpline(): Promise<string | null> {
-  return read(UPLINE_COOKIE);
-}
+/**
+ * Sudah masuk? Dengan backend, tokennya diperiksa ke sana (sekali per permintaan halaman).
+ * Tanpa backend sesinya tiruan: cukup ada cookie.
+ */
+export const isSignedIn = cache(async (): Promise<boolean> => {
+  const token = await bacaToken();
+  if (!token || !apiAktif()) return token !== null;
+  try {
+    return (await api<{ username: string | null }>("/v1/sesi")).username !== null;
+  } catch (error) {
+    unstable_rethrow(error); // Sinyal prerender milik Next, bukan galat.
+    // Backend mati: halaman menampilkan galatnya sendiri saat mengambil data.
+    console.error(error);
+    return false;
+  }
+});

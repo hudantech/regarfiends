@@ -2,12 +2,17 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BadgeCheck, Images, Play, Search } from "lucide-react";
+import { CheckVerified01, Image03, Play, SearchLg } from "@untitledui-pro/icons/line";
 import PesanLink from "@/components/keranjang/PesanLink";
 import Chip from "@/components/ui/Chip";
 import Avatar from "@/components/ui/Avatar";
 import ProductThumb from "@/components/ui/ProductThumb";
+import MasukSheet from "@/components/session/MasukSheet";
+import { useSakelar } from "@/components/feed/useSakelar";
+import { aturIkuti } from "@/lib/feed-actions";
 import { formatCount, formatRupiah } from "@/lib/format";
+import { useSignedIn } from "@/lib/session-client";
+import { postPath } from "@/lib/share";
 import { trendingHashtags } from "@/lib/hashtags";
 import type { Creator, FeedItem, Product } from "@/lib/types";
 
@@ -21,7 +26,7 @@ function matches(query: string, ...fields: string[]) {
 function PostTile({ post }: { post: FeedItem }) {
   const isVideo = post.media.kind === "video";
   return (
-    <Link href={`/#${post.id}`} data-testid="post-tile" className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-surface-chip">
+    <Link href={post.viewer ? postPath(post.id) : `/#${post.id}`} data-testid="post-tile" className="relative block aspect-[3/4] overflow-hidden rounded-2xl bg-surface-chip">
       {post.media.kind === "video" ? (
         <video src={post.media.src} muted playsInline preload="metadata" className="size-full object-cover" aria-hidden />
       ) : (
@@ -29,7 +34,7 @@ function PostTile({ post }: { post: FeedItem }) {
         <img src={post.media.images[0]} alt="" className="size-full object-cover" />
       )}
       <span className="text-shadow-media absolute top-2 right-2 text-on-media">
-        {isVideo ? <Play size={18} className="icon-shadow-media fill-on-media" aria-label="Video" /> : <Images size={18} className="icon-shadow-media" aria-label="Foto" />}
+        {isVideo ? <Play size={18} className="icon-shadow-media fill-on-media" role="img" aria-hidden={false} aria-label="Video" /> : <Image03 size={18} className="icon-shadow-media" role="img" aria-hidden={false} aria-label="Foto" />}
       </span>
       <span className="text-shadow-media absolute inset-x-2 bottom-2 flex flex-col text-on-media">
         <span className="line-clamp-2 text-xs">{post.caption}</span>
@@ -57,19 +62,23 @@ function ProductTile({ product }: { product: Product }) {
 }
 
 function CreatorCard({ creator }: { creator: Creator }) {
-  const [following, setFollowing] = useState(false);
+  const live = creator.viewer !== undefined;
+  const signedIn = useSignedIn();
+  const [loginOpen, setLoginOpen] = useState(false);
+  const ikuti = useSakelar(`ikuti:${creator.username}`, creator.viewer?.following ?? false, signedIn || !live, live ? (a) => aturIkuti(creator.username, a) : null);
+  const following = ikuti.aktif;
   return (
     <div className="flex w-36 shrink-0 flex-col items-center gap-1 rounded-2xl border border-hairline p-3 text-center">
       <Avatar creator={creator} size={56} />
       <span className="flex max-w-full items-center gap-1 text-sm font-semibold text-ink">
         <span className="truncate">{creator.displayName}</span>
-        {creator.verified && <BadgeCheck size={14} className="shrink-0 fill-regar-orange text-on-media" aria-label="Terverifikasi" />}
+        {creator.verified && <CheckVerified01 size={14} className="shrink-0 fill-regar-orange text-on-media" role="img" aria-hidden={false} aria-label="Terverifikasi" />}
       </span>
       <span className="max-w-full truncate text-xs text-ink-muted">@{creator.username}</span>
       <span className="text-xs text-ink-muted">{formatCount(creator.followers)} pengikut</span>
       <button
         type="button"
-        onClick={() => setFollowing((f) => !f)}
+        onClick={() => (live && !signedIn ? setLoginOpen(true) : ikuti.ganti())}
         aria-label={following ? `Berhenti mengikuti @${creator.username}` : `Ikuti @${creator.username}`}
         className={`mt-1 min-h-9 w-full rounded-full text-sm font-semibold ${
           following ? "border border-hairline text-ink" : "bg-regar-orange text-on-media active:bg-regar-orange-pressed"
@@ -77,6 +86,7 @@ function CreatorCard({ creator }: { creator: Creator }) {
       >
         {following ? "Mengikuti" : "Ikuti"}
       </button>
+      <MasukSheet reason={loginOpen && !signedIn ? "follow" : null} username={creator.username} onClose={() => setLoginOpen(false)} />
     </div>
   );
 }
@@ -102,7 +112,7 @@ export default function JelajahiView({ posts, products, creators }: { posts: Fee
   return (
     <div className="flex flex-col gap-4 px-4 pb-6">
       <label className="flex h-11 items-center gap-2 rounded-xl border border-hairline bg-canvas px-3 focus-within:border-regar-orange">
-        <Search size={20} className="text-ink-muted" aria-hidden />
+        <SearchLg size={20} className="text-ink-muted" aria-hidden />
         <input
           type="search"
           value={query}

@@ -1,8 +1,9 @@
-import { act, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeAll, beforeEach, expect, test, vi } from "vitest";
 import PostItem from "@/components/feed/PostItem";
 import { getFeed } from "@/lib/data";
+import { setSignedIn } from "@/lib/session-client";
 import type { FeedItem } from "@/lib/types";
 
 let feed: FeedItem[];
@@ -27,13 +28,13 @@ test("a post with products shows its keranjang", () => {
   expect(screen.getByText("@regarsport_official")).toBeInTheDocument();
 });
 
-test("like toggles and bumps the count for signed-in users", async () => {
-  const signedIn = Promise.resolve(true);
-  render(<PostItem item={feed[0]} isActive={false} muted onToggleMute={noop} signedIn={signedIn} />);
-  await act(() => signedIn);
+test("like toggles and bumps the count when signed in", async () => {
+  setSignedIn(true);
+  render(<PostItem item={feed[0]} isActive={false} muted onToggleMute={noop} />);
   expect(screen.getByText("12,4rb")).toBeInTheDocument();
   await userEvent.click(screen.getByRole("button", { name: /^Suka/ }));
   expect(screen.getByRole("button", { name: /Batal suka/ })).toBeInTheDocument();
+  setSignedIn(false);
 });
 
 test("a long caption expands and collapses", async () => {
@@ -47,7 +48,7 @@ test("a long caption expands and collapses", async () => {
 test("tapping the keranjang opens the sheet", async () => {
   render(<PostItem item={feed[1]} isActive={false} muted onToggleMute={noop} />);
   await userEvent.click(screen.getByRole("button", { name: /Lihat keranjang/ }));
-  expect(screen.getByRole("dialog", { name: /Keranjang/ })).toBeInTheDocument();
+  expect(screen.getByRole("dialog", { name: "Toser Dvn" })).toBeInTheDocument();
 });
 
 test("a carousel post shows one dot per photo above the keranjang", () => {

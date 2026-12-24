@@ -39,20 +39,18 @@ test("the active video pauses when its route is hidden", () => {
   expect(pause).toHaveBeenCalled();
 });
 
-const flow = (mode: "visible" | "hidden") => (
+/** produk: kembali dari RegarMarket dengan ?produk= (Hoodie Running Edition 3). */
+const flow = (mode: "visible" | "hidden", produk: string | null = "DSSBLM184866") => (
   <Activity mode={mode}>
-    <UnggahFlow catalog={catalog} ownPosts={[]} regarmarketConnected />
+    <UnggahFlow catalog={catalog} ownPosts={[]} produk={produk} />
   </Activity>
 );
 
 async function toUpload(u: ReturnType<typeof userEvent.setup>) {
+  await u.selectOptions(screen.getByLabelText(/Komisi per pesanan/), "5000");
+  await u.click(screen.getByRole("button", { name: "Lanjut" }));
   await u.upload(screen.getByLabelText("Pilih foto atau video"), new File(["x"], "a.mp4", { type: "video/mp4" }));
-  await u.click(screen.getByRole("button", { name: /Tambahkan tautan/ }));
-  await u.click(screen.getByRole("button", { name: "Template desain" }));
-  await u.type(screen.getByLabelText("Cari produk"), "Hoodie Running");
-  await u.click(screen.getByRole("button", { name: /Hoodie Running Edition 3/ }));
-  await u.click(screen.getByRole("button", { name: /Segmen/ }));
-  await u.click(screen.getByRole("button", { name: /Lari/ }));
+  await u.click(screen.getByRole("button", { name: "Lanjut" }));
 }
 
 test("hiding Unggah keeps the chosen preview alive", async () => {
@@ -64,20 +62,22 @@ test("hiding Unggah keeps the chosen preview alive", async () => {
   expect(screen.getByTestId("preview")).toBeInTheDocument();
 });
 
-test("after publishing, coming back to Unggah starts again at choosing media", async () => {
+test("after publishing, coming back to Unggah starts again at linking a product", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const u = userEvent.setup({ applyAccept: false, advanceTimers: vi.advanceTimersByTime });
   const { rerender } = render(flow("visible"));
   await toUpload(u);
-  await u.type(screen.getByLabelText("Deskripsi"), "Strike");
-  await u.click(screen.getByRole("button", { name: "Terbitkan" }));
+  await u.type(screen.getByLabelText("Caption"), "Strike");
+  await u.click(screen.getByRole("button", { name: "Unggah" }));
   await screen.findByRole("status");
   act(() => vi.advanceTimersByTime(1500));
   expect(push).toHaveBeenCalled();
-  rerender(flow("hidden"));
-  rerender(flow("visible"));
+  // Unggah dibuka lagi tanpa ?produk=.
+  rerender(flow("hidden", null));
+  rerender(flow("visible", null));
   expect(screen.queryByRole("status")).toBeNull();
-  expect(screen.getByText("Unggah konten")).toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Tautkan produk" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: /Tambahkan tautan/ })).toBeInTheDocument();
   expect(screen.queryByTestId("preview")).toBeNull();
   vi.useRealTimers();
 });
