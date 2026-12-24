@@ -2,17 +2,24 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { X } from "lucide-react";
+import { XClose } from "@untitledui-pro/icons/line";
 
 /**
  * Ponsel & tablet (sentuh): bottom sheet yang naik dari bawah, bisa diseret turun.
  * Desktop (layar lebar + mouse, varian `desktop:` di globals.css): modal di tengah dengan tombol tutup.
  */
-type Props = { open: boolean; onClose: () => void; title: string; children: ReactNode };
+type Props = {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  /** Sembunyikan judul bawaan (tetap terbaca pembaca layar) bila isi sheet punya judul sendiri. */
+  hideTitle?: boolean;
+  children: ReactNode;
+};
 
 const SWIPE_CLOSE_PX = 80;
 
-export default function BottomSheet({ open, onClose, title, children }: Props) {
+export default function BottomSheet({ open, onClose, title, hideTitle = false, children }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const touchStartY = useRef<number | null>(null);
 
@@ -60,14 +67,14 @@ export default function BottomSheet({ open, onClose, title, children }: Props) {
           }}
         >
           <span aria-hidden className="mx-auto mt-2 block h-1 w-9 rounded-full bg-hairline desktop:hidden" />
-          <h2 className="px-4 pt-3 pb-2 text-base leading-[1.4] font-semibold text-ink desktop:pt-4 desktop:pr-14">{title}</h2>
+          <h2 className={hideTitle ? "sr-only" : "px-4 pt-3 pb-2 text-base leading-[1.4] font-semibold text-ink desktop:pt-4 desktop:pr-14"}>{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={`Tutup ${title}`}
             className="absolute top-2 right-2 hidden size-10 items-center justify-center rounded-full text-ink-muted hover:bg-surface-chip hover:text-ink desktop:flex"
           >
-            <X size={20} aria-hidden />
+            <XClose size={20} aria-hidden />
           </button>
         </div>
         <div className="overflow-y-auto px-4 pb-[calc(16px+env(safe-area-inset-bottom))]">{children}</div>

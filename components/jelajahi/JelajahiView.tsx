@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { BadgeCheck, Images, Play, Search } from "lucide-react";
+import { CheckVerified01, Image03, Play, SearchLg } from "@untitledui-pro/icons/line";
 import PesanLink from "@/components/keranjang/PesanLink";
 import Chip from "@/components/ui/Chip";
 import Avatar from "@/components/ui/Avatar";
@@ -29,7 +29,7 @@ function PostTile({ post }: { post: FeedItem }) {
         <img src={post.media.images[0]} alt="" className="size-full object-cover" />
       )}
       <span className="text-shadow-media absolute top-2 right-2 text-on-media">
-        {isVideo ? <Play size={18} className="icon-shadow-media fill-on-media" aria-label="Video" /> : <Images size={18} className="icon-shadow-media" aria-label="Foto" />}
+        {isVideo ? <Play size={18} className="icon-shadow-media fill-on-media" role="img" aria-hidden={false} aria-label="Video" /> : <Image03 size={18} className="icon-shadow-media" role="img" aria-hidden={false} aria-label="Foto" />}
       </span>
       <span className="text-shadow-media absolute inset-x-2 bottom-2 flex flex-col text-on-media">
         <span className="line-clamp-2 text-xs">{post.caption}</span>
@@ -63,7 +63,7 @@ function CreatorCard({ creator }: { creator: Creator }) {
       <Avatar creator={creator} size={56} />
       <span className="flex max-w-full items-center gap-1 text-sm font-semibold text-ink">
         <span className="truncate">{creator.displayName}</span>
-        {creator.verified && <BadgeCheck size={14} className="shrink-0 fill-regar-orange text-on-media" aria-label="Terverifikasi" />}
+        {creator.verified && <CheckVerified01 size={14} className="shrink-0 fill-regar-orange text-on-media" role="img" aria-hidden={false} aria-label="Terverifikasi" />}
       </span>
       <span className="max-w-full truncate text-xs text-ink-muted">@{creator.username}</span>
       <span className="text-xs text-ink-muted">{formatCount(creator.followers)} pengikut</span>
@@ -102,7 +102,7 @@ export default function JelajahiView({ posts, products, creators }: { posts: Fee
   return (
     <div className="flex flex-col gap-4 px-4 pb-6">
       <label className="flex h-11 items-center gap-2 rounded-xl border border-hairline bg-canvas px-3 focus-within:border-regar-orange">
-        <Search size={20} className="text-ink-muted" aria-hidden />
+        <SearchLg size={20} className="text-ink-muted" aria-hidden />
         <input
           type="search"
           value={query}

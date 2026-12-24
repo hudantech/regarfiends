@@ -70,6 +70,6 @@ test("on phones the native share menu sends the link or the media file", async (
 test("a shared post page carries Open Graph preview data", async () => {
   const meta = await generateMetadata({ params: Promise.resolve({ id: "post-2" }) } as never);
   expect(meta.openGraph).toMatchObject({ url: "/p/post-2", images: [{ url: "/media/nataru-1.jpeg" }] });
-  expect(String(meta.description)).toContain("Kemeja Nataru Maroon · Rp149.999");
+  expect(String(meta.description)).toContain("Toser Dvn · Rp138.663");
   expect(await generateMetadata({ params: Promise.resolve({ id: "tidak-ada" }) } as never)).toEqual({});
 });

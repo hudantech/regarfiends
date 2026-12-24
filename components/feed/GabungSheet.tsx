@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, Compass, MessageCircleHeart, Route } from "lucide-react";
+import { ChevronRight, Compass03, Route, UserPlus01 } from "@untitledui-pro/icons/line";
 import BottomSheet from "@/components/ui/BottomSheet";
-import { titenChatUrl } from "@/lib/links";
+import { regarmarketRegisterUrl } from "@/lib/links";
 
 const row = "flex min-h-16 items-center gap-3 rounded-xl px-1 text-left active:bg-surface-chip";
 const icon = "flex size-11 shrink-0 items-center justify-center rounded-full";
@@ -31,17 +31,17 @@ export default function GabungSheet({ open, onClose }: { open: boolean; onClose:
     <BottomSheet open={open} onClose={onClose} title="Gabung Regarfriends">
       <ul className="flex flex-col gap-1">
         <li>
-          <a href={titenChatUrl()} target="_blank" rel="noopener noreferrer" onClick={onClose} className={row}>
+          <a href={regarmarketRegisterUrl()} target="_blank" rel="noopener noreferrer" onClick={onClose} className={row}>
             <span className={`${icon} bg-regar-orange text-on-media`}>
-              <MessageCircleHeart size={22} aria-hidden />
+              <UserPlus01 size={22} aria-hidden />
             </span>
-            <Body title="Mau daftar kreator" desc="Daftar lewat chat TITEN AI, cuma beberapa menit." />
+            <Body title="Mau daftar kreator" desc="Daftar lewat RegarMarket." />
           </a>
         </li>
         <li>
           <Link href="/" onClick={explore} className={row}>
             <span className={`${icon} bg-surface-chip text-ink`}>
-              <Compass size={22} aria-hidden />
+              <Compass03 size={22} aria-hidden />
             </span>
             <Body title="Jelajahi Regarfriends" desc="Tonton cerita kreator Regar lainnya." />
           </Link>
@@ -51,7 +51,7 @@ export default function GabungSheet({ open, onClose }: { open: boolean; onClose:
             <span className={`${icon} bg-surface-chip text-ink`}>
               <Route size={22} aria-hidden />
             </span>
-            <Body title="Perjalanan kreator" desc="Dari konten pertama sampai komisi pertamamu." />
+            <Body title="Perjalanan kreator" desc="Dari buat konten sampai dapat komisi." />
           </Link>
         </li>
       </ul>

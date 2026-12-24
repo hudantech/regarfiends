@@ -15,7 +15,7 @@ test("Gabung opens the three main actions with their destinations", async () => 
   await userEvent.click(screen.getByRole("button", { name: "Gabung" }));
   const sheet = screen.getByRole("dialog", { name: "Gabung Regarfriends" });
   const daftar = within(sheet).getByRole("link", { name: /Mau daftar kreator/ });
-  expect(daftar).toHaveAttribute("href", "http://localhost:3001/chat?topik=daftar-kreator");
+  expect(daftar).toHaveAttribute("href", "https://regarmarket.id/auth/register");
   expect(daftar).toHaveAttribute("target", "_blank");
   expect(within(sheet).getByRole("link", { name: /Jelajahi Regarfriends/ })).toHaveAttribute("href", "/");
   expect(within(sheet).getByRole("link", { name: /Perjalanan kreator/ })).toHaveAttribute("href", "/perjalanan-kreator");

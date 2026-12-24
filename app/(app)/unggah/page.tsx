@@ -1,16 +1,15 @@
 import { Suspense } from "react";
-import PageTopBar from "@/components/nav/PageTopBar";
 import BelumMasuk from "@/components/unggah/BelumMasuk";
 import UnggahEntry from "@/components/unggah/UnggahEntry";
-import { getCatalog, getCurrentUser } from "@/lib/data";
+import UnggahTopBar from "@/components/unggah/UnggahTopBar";
+import { getCatalog, getCurrentUser, getFavoriteProductCodes } from "@/lib/data";
 import { isSignedIn } from "@/lib/session";
 import type { CoveragePost } from "@/lib/unggah/rules";
 
 export default function UnggahPage() {
   return (
     <div className="page-scroll-wide relative">
-      <PageTopBar title="Unggah konten" />
-      <Suspense>
+      <Suspense fallback={<UnggahTopBar />}>
         <UnggahContent />
       </Suspense>
     </div>
@@ -18,9 +17,16 @@ export default function UnggahPage() {
 }
 
 async function UnggahContent() {
-  if (!(await isSignedIn())) return <BelumMasuk />;
+  if (!(await isSignedIn())) {
+    return (
+      <>
+        <UnggahTopBar />
+        <BelumMasuk />
+      </>
+    );
+  }
 
-  const [catalog, { posts }] = await Promise.all([getCatalog(), getCurrentUser()]);
+  const [catalog, { posts }, favoriteCodes] = await Promise.all([getCatalog(), getCurrentUser(), getFavoriteProductCodes()]);
   // Konten milik pengguna yang sudah terbit di server ikut dihitung cakupannya.
   const ownPosts: CoveragePost[] = posts
     .filter((p) => p.segmentId && p.products.length > 0)
@@ -32,5 +38,5 @@ async function UnggahContent() {
       productCode: p.products[0].code,
       withBasket: true,
     }));
-  return <UnggahEntry catalog={catalog} ownPosts={ownPosts} />;
+  return <UnggahEntry catalog={catalog} ownPosts={ownPosts} favoriteCodes={favoriteCodes} />;
 }

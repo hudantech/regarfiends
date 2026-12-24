@@ -56,6 +56,7 @@ export type Notification = {
   actor: string;
   text: string;
   time: string;
+  read: boolean;
 };
 
 export type Earnings = {

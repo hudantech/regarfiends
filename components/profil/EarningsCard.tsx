@@ -1,4 +1,4 @@
-import { ChevronRight, Wallet } from "lucide-react";
+import { ChevronRight, Wallet02 } from "@untitledui-pro/icons/line";
 import { formatCount, formatRupiah } from "@/lib/format";
 import { titenDashboardUrl } from "@/lib/links";
 import type { Earnings } from "@/lib/types";
@@ -16,7 +16,7 @@ export default function EarningsCard({ earnings }: { earnings: Earnings }) {
   return (
     <section aria-labelledby="penghasilan" className="flex flex-col gap-3 rounded-2xl border border-hairline bg-canvas p-4">
       <h2 id="penghasilan" className="flex items-center gap-2 text-base font-semibold text-ink">
-        <Wallet size={20} className="text-regar-orange" aria-hidden />
+        <Wallet02 size={20} className="text-regar-orange" aria-hidden />
         Penghasilan
       </h2>
       <div className="flex flex-col">

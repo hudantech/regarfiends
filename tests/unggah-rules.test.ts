@@ -1,6 +1,6 @@
 import { beforeAll, expect, test } from "vitest";
 import { getCatalog, getProducts } from "@/lib/data";
-import { categoryCoverage, readBarcode, validateBinding, type Catalog } from "@/lib/unggah/rules";
+import { categoryCoverage, pickSegment, readBarcode, validateBinding, type Catalog } from "@/lib/unggah/rules";
 
 let catalog: Catalog;
 beforeAll(async () => {
@@ -16,7 +16,7 @@ test("the catalog carries the full taxonomy and both keranjang kinds", () => {
 });
 
 test("Jelajahi keeps showing only the featured Regar products", async () => {
-  expect(await getProducts()).toHaveLength(5);
+  expect(await getProducts()).toHaveLength(8);
 });
 
 const lari = { segmentId: "olahraga--lari", categoryId: "jaket-olahraga", kind: "custom" as const };
@@ -73,4 +73,20 @@ test("barcodes resolve to a product reference and PO", () => {
   });
   expect(readBarcode(catalog, "RGR-PO-261001")).toMatchObject({ po: "PO-261001", segmentId: "olahraga--lari", kind: "custom" });
   expect(readBarcode(catalog, "ABC")).toBeNull();
+});
+
+test("the segment is picked automatically: an uncovered one first, otherwise the first that fits", () => {
+  const verywell = catalog.products.find((p) => p.code === "DSSBLM281588")!;
+  const empty = categoryCoverage(catalog, []);
+  const first = pickSegment(empty, verywell);
+  expect(verywell.segmentIds).toContain(first);
+  expect(validateBinding(catalog, { segmentId: first, categoryId: "jersey", kind: "custom" }, verywell.code).ok).toBe(true);
+
+  // Sudah ada konten jersey di segmen itu: pilih segmen Verywell yang lain.
+  const covered = categoryCoverage(catalog, [{ segmentId: first, categoryId: "jersey", kind: "custom", status: "published", productCode: verywell.code, withBasket: true }]);
+  const next = pickSegment(covered, verywell);
+  expect(next).not.toBe(first);
+  expect(verywell.segmentIds).toContain(next);
+
+  expect(pickSegment(empty, { ...verywell, segmentIds: [] })).toBe("");
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { SearchLg } from "@untitledui-pro/icons/line";
 
 export const FEED_TABS = ["Friends", "Following", "Untukmu"] as const;
 export type FeedTab = (typeof FEED_TABS)[number];
@@ -24,7 +24,7 @@ export default function FeedTopBar({ tab, onTabChange }: { tab: FeedTab; onTabCh
         ))}
       </nav>
       <Link href="/jelajahi" aria-label="Cari" className="absolute right-1 flex size-11 items-center justify-center text-on-media md:hidden">
-        <Search size={24} className="icon-shadow-media" aria-hidden />
+        <SearchLg size={24} className="icon-shadow-media" aria-hidden />
       </Link>
     </header>
   );

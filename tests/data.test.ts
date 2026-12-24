@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { getCreators, getCurrentUser, getFeed, getNotifications, getProducts } from "@/lib/data";
+import { getCreators, getCurrentUser, getFeed, getNotifications, getProducts, getUnreadNotificationCount } from "@/lib/data";
 
 describe("getFeed", () => {
   test("returns the three dummy posts in order", async () => {
@@ -14,18 +14,21 @@ describe("getFeed", () => {
       kind: "carousel",
       images: ["/media/nataru-1.jpeg", "/media/nataru-2.jpeg", "/media/nataru-3.jpeg"],
     });
-    expect(feed[1].products.map((p) => p.code)).toEqual(["DSBRDR324924", "DSSBLM324915", "DSSBLM324921"]);
+    expect(feed.map((p) => p.products.map((x) => x.name))).toEqual([["Verywell Dvn"], ["Toser Dvn"], ["Runwear Lekbong"]]);
+    expect(feed[1].products[0]).toMatchObject({ code: "DSSBLM280378", price: 138663, image: "/media/toser-dvn.png" });
     expect(feed[1].creator.username).toBe("regarsport_official");
   });
 
   test("silently drops product codes missing from the catalog", async () => {
     const feed = await getFeed();
-    expect(feed[2].products.map((p) => p.code)).toEqual(["DSSBLM184866"]);
+    expect(feed[2].products.map((p) => p.code)).toEqual(["DSSBLMOB276213"]);
   });
 });
 
-test("getProducts returns the five catalog products", async () => {
-  expect((await getProducts()).map((p) => p.code)).toHaveLength(5);
+test("getProducts returns the eight featured products, the three keranjang designs first", async () => {
+  const products = await getProducts();
+  expect(products).toHaveLength(8);
+  expect(products.slice(0, 3).map((p) => p.name)).toEqual(["Verywell Dvn", "Toser Dvn", "Runwear Lekbong"]);
 });
 
 test("getCurrentUser is sari.lari with her post and earnings", async () => {
@@ -39,6 +42,12 @@ test("getNotifications returns six items covering every type", async () => {
   const n = await getNotifications();
   expect(n).toHaveLength(6);
   expect(new Set(n.map((x) => x.type))).toEqual(new Set(["like", "comment", "follow", "sale"]));
+});
+
+test("getUnreadNotificationCount counts the notifications not yet read", async () => {
+  const n = await getNotifications();
+  expect(await getUnreadNotificationCount()).toBe(n.filter((x) => !x.read).length);
+  expect(await getUnreadNotificationCount()).toBe(3);
 });
 
 test("getCurrentUser also returns the posts she liked", async () => {
