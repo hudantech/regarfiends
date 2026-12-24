@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, expect, test, vi } from "vitest";
 import BottomNav from "@/components/nav/BottomNav";
@@ -19,6 +19,22 @@ test("marks the current route and links the five destinations", () => {
   expect(screen.getByRole("link", { name: "Jelajahi" })).toHaveAttribute("aria-current", "page");
   expect(screen.getByRole("link", { name: "Beranda" })).not.toHaveAttribute("aria-current");
   expect(screen.getByRole("link", { name: "Unggah konten" })).toHaveAttribute("href", "/unggah");
+  expect(screen.getAllByRole("link")).toHaveLength(4);
+});
+
+test("signed out: Profil becomes Masuk, which opens the sign-in sheet; signed in: Profil returns", async () => {
+  render(<BottomNav />);
+  expect(screen.queryByRole("link", { name: "Profil" })).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "Masuk" }));
+  const sheet = screen.getByRole("dialog", { name: "Masuk ke Regarfriends" });
+  expect(within(sheet).getByRole("button", { name: "Masuk" })).toHaveAttribute("type", "submit");
+  expect(within(sheet).getByRole("link", { name: "Daftar" })).toHaveAttribute("href", "https://regarmarket.id/auth/register");
+  // Masuk dari tab ini tetap di halaman yang sama.
+  expect(sheet.querySelector('input[name="next"]')).toBeNull();
+
+  act(() => setSignedIn(true));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByRole("link", { name: "Profil" })).toHaveAttribute("href", "/profil");
   expect(screen.getAllByRole("link")).toHaveLength(5);
 });
 

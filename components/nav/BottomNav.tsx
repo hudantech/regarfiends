@@ -1,9 +1,11 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Plus } from "@untitledui-pro/icons/line";
+import { LogIn01, Plus } from "@untitledui-pro/icons/line";
+import MasukSheet from "@/components/session/MasukSheet";
+import { useSignedOut } from "@/lib/session-client";
 import { isActivePath, NAV_ITEMS as items } from "./nav-items";
 import UnggahLink from "./UnggahLink";
 
@@ -26,12 +28,28 @@ function NavItem({ href, label, Icon, ActiveIcon, active, badge }: NavItemProps)
   );
 }
 
+/** Pengganti tab Profil saat belum masuk: tombol Masuk yang membuka ajakan masuk ke Regarfriends. */
+function MasukItem() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="flex h-full min-w-14 flex-col items-center justify-center gap-0.5 text-ink">
+        <LogIn01 size={24} aria-hidden />
+        <span className="text-[10px] leading-[1.2] font-medium">Masuk</span>
+      </button>
+      <MasukSheet reason={open ? "masuk" : null} onClose={() => setOpen(false)} />
+    </>
+  );
+}
+
 /** Navigasi ponsel. notifBadge: jumlah belum dibaca dari server (NotifBadge dalam Suspense), disembunyikan saat di /notif. */
 export default function BottomNav({ notifBadge }: { notifBadge?: ReactNode }) {
   const pathname = usePathname();
   const isActive = (href: string) => isActivePath(pathname, href);
   const [beranda, jelajahi, notif, profil] = items;
   const notifActive = isActive(notif.href);
+  // Hanya bila sudah pasti belum masuk, agar tab Profil tidak berkedip bagi yang sudah masuk.
+  const signedOut = useSignedOut();
 
   // Halaman Unggah layar penuh: tanpa bottom nav, keluar lewat tombol tutup di bar atas.
   if (isActive("/unggah")) return null;
@@ -47,7 +65,7 @@ export default function BottomNav({ notifBadge }: { notifBadge?: ReactNode }) {
           </span>
         </UnggahLink>
         <NavItem {...notif} active={notifActive} badge={notifActive ? null : notifBadge} />
-        <NavItem {...profil} active={isActive(profil.href)} />
+        {signedOut ? <MasukItem /> : <NavItem {...profil} active={isActive(profil.href)} />}
       </div>
     </nav>
   );

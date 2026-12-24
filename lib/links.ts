@@ -45,3 +45,9 @@ export function regarmarketSearchUrl(): string {
 export function designTemplateUrl(code: string, ref: string): string {
   return `${REGARMARKET_URL}/desain/${encodeURIComponent(code)}?ref=${encodeURIComponent(ref)}`;
 }
+
+/**
+ * Detail template desain di RegarMarket, tujuan keranjang kuning di Beranda.
+ * Prototipe: satu contoh template untuk semua produk; ganti per produk bila pola_id tiap produk tersedia.
+ */
+export const REGARMARKET_DESIGN_DETAIL_URL = `${REGARMARKET_URL}/input_desain/template_desain/detail?pola_id=100004946&kode_desain=DSSBLM266312`;

@@ -16,13 +16,9 @@ export type ShareTarget = { id: string; label: string; href: string };
 /** Tujuan bagikan lewat web. Instagram dan TikTok tidak punya tautan bagikan web: lewat menu bagikan HP. */
 export function shareTargets(url: string, text: string): ShareTarget[] {
   const u = encodeURIComponent(url);
-  const t = encodeURIComponent(text);
   return [
     { id: "whatsapp", label: "WhatsApp", href: `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}` },
     { id: "facebook", label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
-    { id: "x", label: "X", href: `https://x.com/intent/post?text=${t}&url=${u}` },
-    { id: "telegram", label: "Telegram", href: `https://t.me/share/url?url=${u}&text=${t}` },
-    { id: "linkedin", label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}` },
   ];
 }
 
