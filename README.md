@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Regarfriends (web)
 
-## Getting Started
+Aplikasi video pendek untuk ekosistem Regar: tonton konten kreator, lihat produknya di keranjang kuning, lalu pesan di regarmarket.id.
 
-First, run the development server:
+Dibuat dengan Next.js 16, React 19, Tailwind CSS 4, dan TypeScript.
+
+## Menjalankan
+
+Butuh Node.js 22.12+ atau 24, dan token Untitled UI PRO di `.npmrc` milikmu sendiri (`~/.npmrc`) untuk paket ikonnya.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Tanpa backend, web memakai data dummy. Cara menyambungkannya ada di [INTEGRASI.md](INTEGRASI.md).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Sebelum commit:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test
+npm run lint
+npx tsc --noEmit
+```
 
-## Learn More
+## Environment variable
 
-To learn more about Next.js, take a look at the following resources:
+| Nama | Default | Kegunaan |
+|---|---|---|
+| `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Alamat publik, untuk tautan bagikan dan pratinjaunya |
+| `NEXT_PUBLIC_TITEN_URL` | `http://localhost:3001` | Alamat TITEN AI, untuk dashboard dan chat |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Isi keduanya sebelum `npm run build` untuk deploy. Kalau tidak, tautannya mengarah ke localhost. Variabel backend ada di [INTEGRASI.md](INTEGRASI.md).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Branch
 
-## Deploy on Vercel
+| Branch | Isi |
+|---|---|
+| `main` | Aplikasi jadi: UI dan integrasi backend |
+| `v1.0.0`, `v1.0.0_alif_prttyp` | Prototipe UI dengan data dummy. Integrasi tidak pernah masuk ke sini |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Arahnya selalu satu: prototipe ke `main`. Setiap ada update UI:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+git switch main && git pull
+git switch -c update-ui
+git merge origin/v1.0.0
+# selesaikan konflik, jalankan pemeriksaan di atas, lalu gabungkan ke main
+```
+
+- Pakai `merge`, bukan salin file atau squash, supaya git tahu bagian mana yang sudah pernah digabung.
+- Kalau konflik: tampilan ikut prototipe, sumber data dan aksi ikut `main`.
+- Logika integrasi ditaruh di file sendiri (daftarnya di [INTEGRASI.md](INTEGRASI.md)), supaya file tampilan sesedikit mungkin berubah.
