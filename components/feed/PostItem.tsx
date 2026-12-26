@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { CheckVerified01 } from "@untitledui-pro/icons/line";
 import KeranjangCard from "@/components/keranjang/KeranjangCard";
-import KeranjangSheet from "@/components/keranjang/KeranjangSheet";
 import type { FeedItem } from "@/lib/types";
 import ActionRail from "./ActionRail";
 import CarouselMedia, { CarouselDots } from "./CarouselMedia";
@@ -13,7 +12,6 @@ import VideoMedia from "./VideoMedia";
 type Props = { item: FeedItem; isActive: boolean; muted: boolean; onToggleMute: () => void };
 
 export default function PostItem({ item, isActive, muted, onToggleMute }: Props) {
-  const [sheetOpen, setSheetOpen] = useState(false);
   const [slide, setSlide] = useState(0);
   const hasProducts = item.products.length > 0;
 
@@ -35,7 +33,7 @@ export default function PostItem({ item, isActive, muted, onToggleMute }: Props)
       <div data-testid="post-info" className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex flex-col gap-2 pr-[72px] pl-3 [&>*]:pointer-events-auto">
         {item.media.kind === "carousel" && <CarouselDots count={item.media.images.length} index={slide} />}
         {hasProducts && (
-          <KeranjangCard products={item.products} creator={item.creator.username} onOpenSheet={() => setSheetOpen(true)} />
+          <KeranjangCard products={item.products} creator={item.creator.username} />
         )}
         <p className="text-shadow-media flex items-center gap-1 text-base font-semibold text-on-media">
           @{item.creator.username}
@@ -50,14 +48,6 @@ export default function PostItem({ item, isActive, muted, onToggleMute }: Props)
         <PostInfo caption={item.caption} />
       </div>
 
-      {hasProducts && (
-        <KeranjangSheet
-          open={sheetOpen}
-          onClose={() => setSheetOpen(false)}
-          products={item.products}
-          creator={item.creator.username}
-        />
-      )}
     </article>
   );
 }

@@ -35,12 +35,9 @@ test.each([
   expect(screen.queryByRole("button", { name: /Batal suka|Batal simpan|Berhenti mengikuti/ })).toBeNull();
 });
 
-test("signed out: Bagikan and Gabung stay open to everyone", async () => {
+test("signed out: Bagikan stays open to everyone", async () => {
   const u = userEvent.setup();
   render(<ActionRail item={item} />);
-  await u.click(screen.getByRole("button", { name: "Gabung" }));
-  expect(screen.getByRole("dialog", { name: "Gabung Regarfriends" })).toBeInTheDocument();
-  await u.keyboard("{Escape}");
   await u.click(screen.getByRole("button", { name: "Bagikan" }));
   expect(screen.queryByRole("dialog", { name: /^Masuk untuk/ })).toBeNull();
   expect(screen.getByRole("dialog")).toBeInTheDocument();

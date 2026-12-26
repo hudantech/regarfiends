@@ -95,7 +95,7 @@ test("likes are saved, and undone on screen when saving fails", async () => {
   expect(screen.getByText("9")).toBeInTheDocument();
 });
 
-test("the feed loads its next page near the end, and Following is refetched when opened", async () => {
+test("the feed loads its next page near the end, and Mengikuti is refetched when opened", async () => {
   jawab({ "/v1/feed": { items: ["a", "b", "c", "d", "e"].map((id) => live(id)), nextCursor: "c1" } });
   render(<Feed {...await getFeedProps()} />);
   fetchMock.mockReset().mockImplementation(async (url) => Response.json({ items: [live(String(url).includes("mengikuti") ? "z" : "f"), live("a")], nextCursor: null }));
@@ -107,9 +107,9 @@ test("the feed loads its next page near the end, and Following is refetched when
   await waitFor(() => expect(document.getElementById("f")).not.toBeNull());
   expect(document.querySelectorAll('[data-feed-tab="Untukmu"] section')).toHaveLength(6);
 
-  await userEvent.click(screen.getByRole("button", { name: "Following" }));
+  await userEvent.click(screen.getByRole("button", { name: "Mengikuti" }));
   expect(String(fetchMock.mock.calls[1][0])).toBe("/api/feed?tab=mengikuti");
-  await waitFor(() => expect(document.querySelectorAll('[data-feed-tab="Following"] section')).toHaveLength(2));
+  await waitFor(() => expect(document.querySelectorAll('[data-feed-tab="Mengikuti"] section')).toHaveLength(2));
 });
 
 test("Profil lists drafts from the backend and deletes them there", async () => {

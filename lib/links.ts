@@ -41,7 +41,7 @@ export function regarmarketSearchUrl(): string {
   return `${REGARMARKET_URL}/search`;
 }
 
-/** Detail template desain di RegarMarket, membawa ref kreator untuk komisi. */
+/** Detail template desain di RegarMarket (jalur yang sama dengan situsnya), membawa ref kreator untuk komisi. */
 export function designTemplateUrl(code: string, ref: string): string {
-  return `${REGARMARKET_URL}/desain/${encodeURIComponent(code)}?ref=${encodeURIComponent(ref)}`;
+  return `${REGARMARKET_URL}/input_desain/template_desain/detail?kode_desain=${encodeURIComponent(code)}&ref=${encodeURIComponent(ref)}`;
 }

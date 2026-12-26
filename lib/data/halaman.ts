@@ -19,7 +19,7 @@ export async function getFeedProps() {
   const lists = { items: untukmu.items, following: following.items, friends: friends.items, me: dummy.creators.find((c) => c.username === dummy.currentUsername)! };
   // `me` dan katalog hanya untuk konten yang tersimpan di browser (data dummy).
   if (!apiAktif()) return { ...lists, catalog: await getCatalog() };
-  const cursors = { Friends: friends.nextCursor ?? null, Following: following.nextCursor ?? null, Untukmu: untukmu.nextCursor ?? null };
+  const cursors = { Teman: friends.nextCursor ?? null, Mengikuti: following.nextCursor ?? null, Untukmu: untukmu.nextCursor ?? null };
   return { ...lists, cursors, catalog: { segments: [], categories: [], products: [], barcodes: [] } };
 }
 

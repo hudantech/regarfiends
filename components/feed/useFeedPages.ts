@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import type { FeedTab } from "@/components/nav/FeedTopBar";
 import type { FeedItem, FeedPage, FeedTab as ApiTab } from "@/lib/types";
 
-const API_TAB: Record<FeedTab, ApiTab> = { Friends: "teman", Following: "mengikuti", Untukmu: "untukmu" };
+const API_TAB: Record<FeedTab, ApiTab> = { Teman: "teman", Mengikuti: "mengikuti", Untukmu: "untukmu" };
 type Page = { items: FeedItem[]; cursor: string | null };
 
 function append(current: FeedItem[], more: FeedItem[]): FeedItem[] {

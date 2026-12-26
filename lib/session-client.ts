@@ -37,3 +37,8 @@ export function useLoginPassword(): boolean {
 export function useSignedIn(): boolean {
   return useSyncExternalStore(subscribe, () => signedIn, () => null) === true;
 }
+
+/** true hanya bila sudah pasti belum masuk (bukan saat status belum diketahui), agar tidak berkedip bagi yang sudah masuk. */
+export function useSignedOut(): boolean {
+  return useSyncExternalStore(subscribe, () => signedIn, () => null) === false;
+}

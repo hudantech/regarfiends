@@ -37,12 +37,12 @@ export async function getFeed(): Promise<FeedItem[]> {
   return dummy.posts.map(toFeedItem);
 }
 
-/** Data dummy untuk tab Following: konten dari akun yang diikuti pengguna saat ini. */
+/** Data dummy untuk tab Mengikuti: konten dari akun yang diikuti pengguna saat ini. */
 export async function getFollowingFeed(): Promise<FeedItem[]> {
   return dummy.posts.filter((p) => dummy.followingUsernames.includes(p.creator)).map(toFeedItem);
 }
 
-/** Data dummy untuk tab Friends: konten dari akun yang saling mengikuti dengan pengguna saat ini. */
+/** Data dummy untuk tab Teman: konten dari akun yang saling mengikuti dengan pengguna saat ini. */
 export async function getFriendsFeed(): Promise<FeedItem[]> {
   const friends = dummy.followingUsernames.filter((u) => dummy.followerUsernames.includes(u));
   return dummy.posts.filter((p) => friends.includes(p.creator)).map(toFeedItem);

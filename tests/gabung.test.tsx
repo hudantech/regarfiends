@@ -1,29 +1,33 @@
-import { render, screen, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { beforeAll, expect, test } from "vitest";
+import { act } from "react";
+import { render, screen } from "@testing-library/react";
+import { beforeAll, beforeEach, expect, test } from "vitest";
 import ActionRail from "@/components/feed/ActionRail";
 import { getFeed } from "@/lib/data";
+import { setSignedIn } from "@/lib/session-client";
 import type { FeedItem } from "@/lib/types";
 
 let item: FeedItem;
 beforeAll(async () => {
   item = (await getFeed())[0];
 });
-
-test("Gabung opens the three main actions with their destinations", async () => {
-  render(<ActionRail item={item} />);
-  await userEvent.click(screen.getByRole("button", { name: "Gabung" }));
-  const sheet = screen.getByRole("dialog", { name: "Gabung Regarfriends" });
-  const daftar = within(sheet).getByRole("link", { name: /Mau daftar kreator/ });
-  expect(daftar).toHaveAttribute("href", "https://regarmarket.id/auth/register");
-  expect(daftar).toHaveAttribute("target", "_blank");
-  expect(within(sheet).getByRole("link", { name: /Jelajahi Regarfriends/ })).toHaveAttribute("href", "/");
-  expect(within(sheet).getByRole("link", { name: /Perjalanan kreator/ })).toHaveAttribute("href", "/perjalanan-kreator");
+beforeEach(() => {
+  setSignedIn(false);
 });
 
-test("Jelajahi closes the sheet", async () => {
+test("Gabung goes straight to RegarMarket sign-up, without a popup", () => {
   render(<ActionRail item={item} />);
-  await userEvent.click(screen.getByRole("button", { name: "Gabung" }));
-  await userEvent.click(screen.getByRole("link", { name: /Jelajahi Regarfriends/ }));
+  const gabung = screen.getByRole("link", { name: "Gabung" });
+  expect(gabung).toHaveAttribute("href", "https://regarmarket.id/auth/register");
+  expect(gabung).toHaveAttribute("target", "_blank");
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("Gabung shows only when signed out, and disappears after signing in", () => {
+  render(<ActionRail item={item} />);
+  expect(screen.getByRole("link", { name: "Gabung" })).toBeInTheDocument();
+  act(() => setSignedIn(true));
+  expect(screen.queryByRole("link", { name: "Gabung" })).toBeNull();
+  expect(screen.queryByText("Gabung")).toBeNull();
+  act(() => setSignedIn(false));
+  expect(screen.getByRole("link", { name: "Gabung" })).toBeInTheDocument();
 });

@@ -3,18 +3,18 @@
 import Image from "next/image";
 import type { ComponentType, SVGProps } from "react";
 import { ArrowUpRight } from "@untitledui-pro/icons/line";
-import { Bookmark, Coins01, Heart, MessageCircle01, UserPlus01, VideoRecorder } from "@untitledui-pro/icons/solid";
+import { Bookmark, Coins01, Heart, LogIn01 as LogIn01Solid, MessageCircle01, UserPlus01, VideoRecorder } from "@untitledui-pro/icons/solid";
 import BottomSheet from "@/components/ui/BottomSheet";
 import { regarmarketRegisterUrl } from "@/lib/links";
 import logo from "@/public/brand/RF_Logo_Primary_RGB.png";
 import MasukForm from "./MasukForm";
 
-export type LoginReason = "follow" | "like" | "comment" | "save" | "upload";
+export type LoginReason = "follow" | "like" | "comment" | "save" | "upload" | "masuk";
 
 type Icon = ComponentType<SVGProps<SVGSVGElement> & { size?: number }>;
 
 const COPY: Record<LoginReason, { title: string; description: (username: string) => string; Icon: Icon }> = {
-  follow: { title: "Masuk untuk mengikuti kreator", description: (u) => `Ikuti @${u} supaya kontennya muncul di tab Following.`, Icon: UserPlus01 },
+  follow: { title: "Masuk untuk mengikuti kreator", description: (u) => `Ikuti @${u} supaya kontennya muncul di tab Mengikuti.`, Icon: UserPlus01 },
   like: { title: "Masuk untuk menyukai konten", description: () => "Konten yang kamu sukai tersimpan di profilmu.", Icon: Heart },
   comment: { title: "Masuk untuk berkomentar", description: () => "Ikut ngobrol bareng kreator dan penonton lain.", Icon: MessageCircle01 },
   save: { title: "Masuk untuk menyimpan konten", description: () => "Simpan konten supaya mudah ditemukan lagi nanti.", Icon: Bookmark },
@@ -22,6 +22,11 @@ const COPY: Record<LoginReason, { title: string; description: (username: string)
     title: "Masuk untuk membuat konten",
     description: () => "Unggah cerita pakai produk Regar, sematkan keranjang, dan dapatkan komisi dari setiap pesanan.",
     Icon: VideoRecorder,
+  },
+  masuk: {
+    title: "Masuk ke Regarfriends",
+    description: () => "Ikuti kreator favorit, simpan konten, dan dapatkan komisi dari kontenmu.",
+    Icon: LogIn01Solid,
   },
 };
 

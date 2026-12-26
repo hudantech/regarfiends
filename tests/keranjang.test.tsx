@@ -12,29 +12,27 @@ beforeAll(async () => {
   p3 = (await getProducts()).filter((p) => p.name.startsWith("Kemeja Nataru"));
 });
 
+const DETAIL = "https://regarmarket.id/input_desain/template_desain/detail?kode_desain=DSBRDR324924&ref=regarsport_official";
+
 describe("KeranjangCard", () => {
   test("shows the first design, its starting price, and no +N produk label", () => {
-    render(<KeranjangCard products={p3} creator="regarsport_official" onOpenSheet={() => {}} />);
+    render(<KeranjangCard products={p3} creator="regarsport_official" />);
     expect(screen.getByText("Kemeja Nataru Maroon")).toBeInTheDocument();
     expect(screen.getByText("Rp149.999")).toBeInTheDocument();
     expect(screen.getByText("Start")).toBeInTheDocument();
     expect(screen.queryByText(/\+\d+ produk/)).toBeNull();
-    // Jumlah produk tetap terbaca pembaca layar.
-    expect(screen.getByRole("button", { name: "Lihat keranjang, 3 produk" })).toBeInTheDocument();
   });
 
-  test("Pesan opens the RegarMarket design template in a new tab with the creator ref", () => {
-    render(<KeranjangCard products={p3} creator="regarsport_official" onOpenSheet={() => {}} />);
-    const pesan = screen.getByRole("link", { name: /Pesan Kemeja Nataru Maroon/ });
-    expect(pesan).toHaveAttribute("href", "https://regarmarket.id/desain/DSBRDR324924?ref=regarsport_official");
-    expect(pesan).toHaveAttribute("target", "_blank");
-  });
-
-  test("tapping the card opens the sheet", async () => {
-    const open = vi.fn();
-    render(<KeranjangCard products={p3} creator="regarsport_official" onOpenSheet={open} />);
-    await userEvent.click(screen.getByRole("button", { name: /Lihat keranjang/ }));
-    expect(open).toHaveBeenCalled();
+  test("the card and Pesan both open the RegarMarket design detail in a new tab", () => {
+    render(<KeranjangCard products={p3} creator="regarsport_official" />);
+    for (const link of [
+      screen.getByRole("link", { name: "Lihat Kemeja Nataru Maroon di RegarMarket" }),
+      screen.getByRole("link", { name: /Pesan Kemeja Nataru Maroon/ }),
+    ]) {
+      expect(link).toHaveAttribute("href", DETAIL);
+      expect(link).toHaveAttribute("target", "_blank");
+    }
+    expect(screen.queryByRole("button")).toBeNull();
   });
 });
 
@@ -50,7 +48,7 @@ describe("KeranjangSheet", () => {
     );
     expect(screen.getByRole("link", { name: /Pesan Kemeja Nataru Maroon/ })).toHaveAttribute(
       "href",
-      "https://regarmarket.id/desain/DSBRDR324924?ref=regarsport_official",
+      DETAIL,
     );
   });
 

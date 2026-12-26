@@ -8,6 +8,7 @@ import { useMediaUrls } from "@/lib/my-posts/media-urls";
 import { useMyPosts, type StoredPost } from "@/lib/my-posts/store";
 import type { Catalog } from "@/lib/unggah/rules";
 import type { Creator, FeedItem } from "@/lib/types";
+import PeluangKreator from "./PeluangKreator";
 import PostItem from "./PostItem";
 import { useFeedPages } from "./useFeedPages";
 
@@ -21,8 +22,8 @@ function MyPostItem({ post, me, catalog, ...rest }: ItemProps & { post: StoredPo
 }
 
 const EMPTY: Record<FeedTab, { title: string; desc: string }> = {
-  Friends: { title: "Belum ada konten dari teman", desc: "Teman adalah akun yang saling mengikuti denganmu." },
-  Following: { title: "Belum ada konten dari akun yang kamu ikuti", desc: "Ikuti kreator yang kamu suka untuk melihat kontennya di sini." },
+  Teman: { title: "Belum ada konten dari teman", desc: "Teman adalah akun yang saling mengikuti denganmu." },
+  Mengikuti: { title: "Belum ada konten dari akun yang kamu ikuti", desc: "Ikuti kreator yang kamu suka untuk melihat kontennya di sini." },
   Untukmu: { title: "Belum ada konten", desc: "Coba lagi nanti." },
 };
 
@@ -135,7 +136,7 @@ export default function Feed({ items, following = NONE, friends = NONE, cursors,
   const myPosts = useMyPosts();
   // Dengan backend, konten sendiri sudah ada di feed.
   const mine = cursors ? [] : myPosts.filter((p) => p.status === "published" && p.media);
-  const { feeds, reload, loadNext } = useFeedPages({ Friends: friends, Following: following, Untukmu: items }, cursors);
+  const { feeds, reload, loadNext } = useFeedPages({ Teman: friends, Mengikuti: following, Untukmu: items }, cursors);
   const index = FEED_TABS.indexOf(tab);
 
   function changeTab(t: FeedTab) {
@@ -146,13 +147,14 @@ export default function Feed({ items, following = NONE, friends = NONE, cursors,
     }
     setOpened((prev) => (prev.has(t) ? prev : new Set(prev).add(t)));
     setTab(t);
-    // Isi Friends dan Following berubah begitu pengguna mengikuti seseorang.
+    // Isi Teman dan Mengikuti berubah begitu pengguna mengikuti seseorang.
     if (t !== "Untukmu") reload(t);
   }
 
   return (
     <div className="relative flex h-full flex-col bg-media-black md:bg-canvas">
       <FeedTopBar tab={tab} onTabChange={changeTab} />
+      <PeluangKreator />
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div
           className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none"

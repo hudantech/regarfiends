@@ -4,8 +4,8 @@ import { productSpecs, sizeChartFor } from "@/lib/data/specs";
 import { getCatalog } from "@/lib/data";
 
 test("Pesan opens the RegarMarket design template carrying the creator ref", () => {
-  expect(designTemplateUrl("DSBRDR324924", "sari.lari")).toBe("https://regarmarket.id/desain/DSBRDR324924?ref=sari.lari");
-  expect(designTemplateUrl("A B", "x&y")).toBe("https://regarmarket.id/desain/A%20B?ref=x%26y");
+  expect(designTemplateUrl("DSBRDR324924", "sari.lari")).toBe("https://regarmarket.id/input_desain/template_desain/detail?kode_desain=DSBRDR324924&ref=sari.lari");
+  expect(designTemplateUrl("A B", "x&y")).toBe("https://regarmarket.id/input_desain/template_desain/detail?kode_desain=A%20B&ref=x%26y");
 });
 
 test("TITEN AI links point at the product frontpage and the creator sign-up chat", () => {

@@ -1,23 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Copy01, Film01, Share01 } from "@untitledui-pro/icons/line";
+import { Check, Copy01, DotsHorizontal } from "@untitledui-pro/icons/line";
 import BottomSheet from "@/components/ui/BottomSheet";
+import BrandIcon, { type BrandId } from "@/components/feed/BrandIcon";
 import { postPath, shareTargets, shareText } from "@/lib/share";
 import type { FeedItem } from "@/lib/types";
 
-// Penanda warna tiap platform (tanpa logo resmi).
-const MARKS: Record<string, { mark: string; bg: string }> = {
-  whatsapp: { mark: "WA", bg: "#25D366" },
-  facebook: { mark: "f", bg: "#1877F2" },
-  x: { mark: "X", bg: "#000000" },
-  telegram: { mark: "TG", bg: "#229ED9" },
-  linkedin: { mark: "in", bg: "#0A66C2" },
+// Logo tiap platform di atas lingkaran warnanya. Facebook: logonya sendiri sudah berbentuk lingkaran.
+const MARKS: Record<BrandId, { bg: string; fg: string; size: number }> = {
+  whatsapp: { bg: "#25D366", fg: "#fff", size: 26 },
+  instagram: { bg: "linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888)", fg: "#fff", size: 24 },
+  tiktok: { bg: "#010101", fg: "#fff", size: 22 },
+  facebook: { bg: "transparent", fg: "#1877F2", size: 48 },
 };
 
 const row =
   "flex min-h-14 w-full items-center gap-3 rounded-xl px-1 text-left active:bg-surface-chip";
 const icon = "flex size-11 shrink-0 items-center justify-center rounded-full";
+// Pilihan setelah klik platform: App / Lainnya.
+const choice = "flex w-16 flex-col items-center gap-1.5 text-center";
+const choiceBox =
+  "flex size-16 items-center justify-center rounded-xl border-[1.5px] border-regar-orange bg-canvas active:bg-regar-orange/5";
 
 type Props = {
   open: boolean;
@@ -25,6 +29,32 @@ type Props = {
   item: FeedItem;
   onShared: () => void;
 };
+
+/** Baris platform, berurutan. Tiap platform saat diklik memunculkan pilihannya: App (kecuali TikTok) dan Lainnya. */
+const PLATFORMS: { id: BrandId; label: string }[] = [
+  { id: "whatsapp", label: "WhatsApp" },
+  { id: "instagram", label: "Instagram" },
+  { id: "tiktok", label: "TikTok" },
+  { id: "facebook", label: "Facebook" },
+];
+
+/** Instagram tidak punya tautan bagikan web: App menyalin tautan lalu membuka Instagram. */
+const INSTAGRAM_SITE = "https://www.instagram.com/";
+
+/** Warna logo di kotak App. */
+const APP_ICON: Partial<Record<BrandId, string>> = {
+  whatsapp: "text-[#25D366]",
+  facebook: "text-[#1877F2]",
+};
+
+function Mark({ id }: { id: string }) {
+  const m = MARKS[id as BrandId];
+  return (
+    <span aria-hidden className="flex size-12 items-center justify-center rounded-full" style={{ background: m.bg, color: m.fg }}>
+      <BrandIcon id={id as BrandId} size={m.size} />
+    </span>
+  );
+}
 
 /** Berkas media konten untuk dikirim ke aplikasi lain (Instagram, TikTok, dll.) lewat menu bagikan HP. */
 async function mediaFile(item: FeedItem): Promise<File> {
@@ -63,6 +93,7 @@ function ShareBody({ item, onClose, onShared }: Omit<Props, "open">) {
     );
   });
   const [copied, setCopied] = useState(false);
+  const [expanded, setExpanded] = useState<BrandId | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const text = shareText(item.title, item.caption, item.creator.username);
 
@@ -89,6 +120,37 @@ function ShareBody({ item, onClose, onShared }: Omit<Props, "open">) {
     }
   }
 
+  /** Instagram › App: salin tautan lalu buka Instagram (di HP, situsnya membuka aplikasi). */
+  async function openInstagram() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setStatus("Tautan disalin. Tempel di Instagram.");
+    } catch {
+      setStatus(`Salin tautan ini lalu tempel di Instagram: ${url}`);
+    }
+    onShared();
+    window.open(INSTAGRAM_SITE, "_blank", "noopener,noreferrer");
+  }
+
+  /** Pilihan "Lainnya": menu bagikan HP (mis. WhatsApp Business, Story, DM); tanpa itu, salin tautan. */
+  async function shareOther(label: string) {
+    if (canFiles) return nativeShare(true);
+    if (canNative) return nativeShare(false);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setStatus(`Tautan disalin. Tempel di ${label}.`);
+      onShared();
+    } catch {
+      setStatus(`Salin tautan ini lalu tempel di ${label}: ${url}`);
+    }
+  }
+
+  /** Tautan bagikan web (WhatsApp, Facebook) untuk pilihan App. */
+  const webHref = Object.fromEntries(shareTargets(url, text).map((t) => [t.id, t.href]));
+  const active = PLATFORMS.find((p) => p.id === expanded);
+
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
@@ -105,69 +167,43 @@ function ShareBody({ item, onClose, onShared }: Omit<Props, "open">) {
         aria-label="Bagikan ke"
         className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4"
       >
-        {shareTargets(url, text).map((t) => (
-          <li key={t.id} className="shrink-0">
-            <a
-              href={t.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onShared}
-              className="flex w-16 flex-col items-center gap-1.5 text-center"
-            >
-              <span
-                aria-hidden
-                className="flex size-12 items-center justify-center rounded-full text-sm font-bold text-on-media"
-                style={{ background: MARKS[t.id].bg }}
-              >
-                {MARKS[t.id].mark}
-              </span>
-              <span className="text-xs text-ink">{t.label}</span>
-            </a>
+        {PLATFORMS.map((p) => (
+          <li key={p.id} className="shrink-0">
+            <button type="button" aria-expanded={expanded === p.id} aria-controls={`bagikan-${p.id}`} onClick={() => setExpanded((v) => (v === p.id ? null : p.id))} className="flex w-16 flex-col items-center gap-1.5 text-center">
+              <Mark id={p.id} />
+              <span className="text-xs text-ink">{p.label}</span>
+            </button>
           </li>
         ))}
       </ul>
 
+      {active && (
+        <div id={`bagikan-${active.id}`} role="group" aria-label={`Bagikan lewat ${active.label}`} className="flex gap-4">
+          {webHref[active.id] ? (
+            <a href={webHref[active.id]} target="_blank" rel="noopener noreferrer" onClick={onShared} className={choice}>
+              <span className={choiceBox}>
+                <BrandIcon id={active.id} size={30} className={APP_ICON[active.id]} />
+              </span>
+              <span className="text-xs text-ink">App</span>
+            </a>
+          ) : active.id === "instagram" ? (
+            <button type="button" onClick={openInstagram} className={choice}>
+              <span className={choiceBox}>
+                <BrandIcon id="instagram" size={30} brandGradient />
+              </span>
+              <span className="text-xs text-ink">App</span>
+            </button>
+          ) : null}
+          <button type="button" onClick={() => shareOther(active.label)} className={choice}>
+            <span className={choiceBox}>
+              <DotsHorizontal size={24} aria-hidden className="text-ink" />
+            </span>
+            <span className="text-xs text-ink">Lainnya</span>
+          </button>
+        </div>
+      )}
+
       <div className="flex flex-col">
-        {canFiles && (
-          <button
-            type="button"
-            onClick={() => nativeShare(true)}
-            className={row}
-          >
-            <span className={`${icon} bg-regar-orange/15 text-regar-orange`}>
-              <Film01 size={20} aria-hidden />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-sm font-semibold text-ink">
-                {item.media.kind === "video"
-                  ? "Kirim videonya"
-                  : "Kirim fotonya"}
-              </span>
-              <span className="text-xs text-ink-muted">
-                Posting ulang ke Instagram, TikTok, atau aplikasi lain
-              </span>
-            </span>
-          </button>
-        )}
-        {canNative && (
-          <button
-            type="button"
-            onClick={() => nativeShare(false)}
-            className={row}
-          >
-            <span className={`${icon} bg-surface-chip text-ink`}>
-              <Share01 size={20} aria-hidden />
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-sm font-semibold text-ink">
-                Aplikasi lainnya
-              </span>
-              <span className="text-xs text-ink-muted">
-                Buka menu bagikan HP
-              </span>
-            </span>
-          </button>
-        )}
         <button type="button" onClick={copy} className={row}>
           <span className={`${icon} bg-surface-chip text-ink`}>
             {copied ? (
