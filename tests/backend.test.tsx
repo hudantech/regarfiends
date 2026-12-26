@@ -6,8 +6,8 @@ import ActionRail from "@/components/feed/ActionRail";
 import Feed from "@/components/feed/Feed";
 import ProfilTabs from "@/components/profil/ProfilTabs";
 import UnggahFlow from "@/components/unggah/UnggahFlow";
-import { getCurrentUser, getFeed, getPost } from "@/lib/data";
-import { getFeedPage, getFeedProps, getUnggahCatalog } from "@/lib/data/halaman";
+import { getCurrentUser, getFeed, getPost, getUnreadNotificationCount } from "@/lib/data";
+import { getFeedPage, getFeedProps, getNotifPage, getUnggahCatalog } from "@/lib/data/halaman";
 import { isSignedIn } from "@/lib/session";
 import { keluar } from "@/lib/session-actions";
 import MasukForm from "@/components/session/MasukForm";
@@ -81,6 +81,36 @@ test("a missing post is undefined; a broken backend is an error, not dummy data"
   expect(await getPost("x")).toBeUndefined();
   fetchMock.mockImplementation(async () => Response.json({}, { status: 500 }));
   await expect(getPost("post-1")).rejects.toThrow();
+});
+
+test("notifications come from the backend with readable text; guests have none", async () => {
+  const n = (id: string, type: string, more = {}) => ({ id, type, actor: "dimas", postId: "a", media: null, body: null, createdAt: new Date().toISOString(), read: true, ...more });
+  const items = [
+    n("5", "suka", { media: "foto", read: false }),
+    n("4", "komentar", { body: "Keren" }),
+    n("3", "balasan", { body: "a".repeat(81) }),
+    n("2", "suka_komentar", { body: "Hai" }),
+    n("1", "ikuti"),
+  ];
+  jawab({ "/v1/sesi": { username: "sari.lari" }, "/v1/notifikasi": { items }, "/v1/notifikasi/jumlah": { unread: 4 } });
+  const page = await getNotifPage();
+  expect(page.sampai).toBe("5");
+  expect(page.items.map((x) => [x.type, x.text])).toEqual([
+    ["like", "menyukai fotomu"],
+    ["comment", 'berkomentar: "Keren"'],
+    ["comment", `membalas komentarmu: "${"a".repeat(80)}…"`],
+    ["like", 'menyukai komentarmu: "Hai"'],
+    ["follow", "mulai mengikutimu"],
+  ]);
+  expect(page.items[0].time).toBe("Baru saja");
+  expect(await getUnreadNotificationCount()).toBe(4);
+
+  jawab({ "/v1/sesi": { username: "sari.lari" }, "/v1/notifikasi": { items: items.slice(1) } });
+  expect((await getNotifPage()).sampai).toBeUndefined();
+  vi.spyOn(console, "error").mockImplementationOnce(() => {});
+  expect(await getUnreadNotificationCount()).toBe(0); // Backend gagal: menu tetap tampil.
+  kue.clear();
+  expect(await getNotifPage()).toEqual({ items: [] });
 });
 
 test("likes are saved, and undone on screen when saving fails", async () => {

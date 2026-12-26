@@ -1,6 +1,7 @@
 import { api, ApiError } from "@/lib/api";
 import type { StoredPost } from "@/lib/my-posts/store";
-import type { Creator, FeedItem, FeedPage, FeedTab, Product } from "@/lib/types";
+import { formatSelang } from "@/lib/format";
+import type { Creator, FeedItem, FeedPage, FeedTab, Notification, Product } from "@/lib/types";
 
 // Data dari backend Express. Dipakai lewat lib/data/index.ts dan lib/data/halaman.ts, tidak langsung dari komponen.
 
@@ -41,6 +42,39 @@ export async function getTemplate(code: string): Promise<Product | undefined> {
 
 export async function getFavoriteCodes(): Promise<string[]> {
   return (await api<{ items: string[] }>("/v1/template-desain/favorit")).items;
+}
+
+type NotifApi = {
+  id: string;
+  type: "suka" | "komentar" | "balasan" | "suka_komentar" | "ikuti";
+  actor: string;
+  media: "video" | "foto" | null;
+  body: string | null;
+  createdAt: string;
+  read: boolean;
+};
+
+const kutip = (body: string | null) => {
+  const chars = [...(body ?? "")];
+  return `"${chars.length > 80 ? `${chars.slice(0, 80).join("").trimEnd()}…` : chars.join("")}"`;
+};
+
+const NOTIF: Record<NotifApi["type"], { type: Notification["type"]; text: (n: NotifApi) => string }> = {
+  suka: { type: "like", text: (n) => `menyukai ${n.media === "foto" ? "foto" : "video"}mu` },
+  komentar: { type: "comment", text: (n) => `berkomentar: ${kutip(n.body)}` },
+  balasan: { type: "comment", text: (n) => `membalas komentarmu: ${kutip(n.body)}` },
+  suka_komentar: { type: "like", text: (n) => `menyukai komentarmu: ${kutip(n.body)}` },
+  ikuti: { type: "follow", text: () => "mulai mengikutimu" },
+};
+
+/** Notifikasi terbaru, paling banyak 30. */
+export async function getNotifications(): Promise<Notification[]> {
+  const { items } = await api<{ items: NotifApi[] }>("/v1/notifikasi");
+  return items.map((n) => ({ id: n.id, type: NOTIF[n.type].type, actor: n.actor, text: NOTIF[n.type].text(n), time: formatSelang(n.createdAt), read: n.read }));
+}
+
+export async function getUnreadCount(): Promise<number> {
+  return (await api<{ unread: number }>("/v1/notifikasi/jumlah")).unread;
 }
 
 function toDraft({ id, media, cover, products: [product], title, caption }: FeedItem): StoredPost {

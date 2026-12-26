@@ -1,9 +1,10 @@
 import { apiAktif } from "@/lib/api";
-import type { FeedPage, FeedTab } from "@/lib/types";
+import { isSignedIn } from "@/lib/session";
+import type { FeedPage, FeedTab, Notification } from "@/lib/types";
 import type { Catalog } from "@/lib/unggah/rules";
 import * as backend from "./backend";
 import * as dummy from "./dummy";
-import { getCatalog, getFeed, getFollowingFeed, getFriendsFeed } from "./index";
+import { getCatalog, getFeed, getFollowingFeed, getFriendsFeed, getNotifications } from "./index";
 
 // Data siap pakai per halaman, dari backend atau dummy.
 
@@ -21,6 +22,17 @@ export async function getFeedProps() {
   if (!apiAktif()) return { ...lists, catalog: await getCatalog() };
   const cursors = { Teman: friends.nextCursor ?? null, Mengikuti: following.nextCursor ?? null, Untukmu: untukmu.nextCursor ?? null };
   return { ...lists, cursors, catalog: { segments: [], categories: [], products: [], barcodes: [] } };
+}
+
+/**
+ * Halaman Notif; kosong untuk tamu. `sampai` = notifikasi terbaru, bila ada yang belum dibaca di backend.
+ * Notifikasi dummy sama untuk semua orang.
+ */
+export async function getNotifPage(): Promise<{ items: Notification[]; sampai?: string }> {
+  if (!apiAktif()) return { items: await getNotifications() };
+  if (!(await isSignedIn())) return { items: [] };
+  const items = await getNotifications();
+  return { items, sampai: items.some((n) => !n.read) ? items[0].id : undefined };
 }
 
 /** Konten yang halamannya disiapkan saat build; konten lain dirender saat dibuka. */

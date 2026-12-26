@@ -1,13 +1,26 @@
+import { Suspense } from "react";
 import { ShoppingBag02 } from "@untitledui-pro/icons/line";
 import PageTopBar from "@/components/nav/PageTopBar";
 import Avatar from "@/components/ui/Avatar";
-import { getNotifications } from "@/lib/data";
+import TandaiDibaca from "@/components/notif/TandaiDibaca";
+import { getNotifPage } from "@/lib/data/halaman";
 
-export default async function NotifPage() {
-  const items = await getNotifications();
+export default function NotifPage() {
   return (
     <div className="page-scroll">
       <PageTopBar title="Notifikasi" />
+      <Suspense>
+        <NotifList />
+      </Suspense>
+    </div>
+  );
+}
+
+async function NotifList() {
+  const { items, sampai } = await getNotifPage();
+  return (
+    <>
+      {sampai && <TandaiDibaca sampai={sampai} />}
       <ul className="flex flex-col">
         {items.map((n) => (
           <li key={n.id} className="flex items-center gap-3 px-4 py-3">
@@ -30,6 +43,6 @@ export default async function NotifPage() {
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }

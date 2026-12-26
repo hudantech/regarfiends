@@ -21,6 +21,18 @@ export function formatCount(n: number): string {
   return shorten(n, 1_000_000, "jt");
 }
 
+/** "Baru saja", "5 mnt", "3 jam", "2 hari", lalu tanggalnya setelah seminggu: "12 Des" (tahun lain: "12 Des 2025"). */
+export function formatSelang(iso: string, now: Date = new Date()): string {
+  const date = new Date(iso);
+  const minutes = Math.floor((now.getTime() - date.getTime()) / 60_000);
+  if (minutes < 1) return "Baru saja";
+  if (minutes < 60) return `${minutes} mnt`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} jam`;
+  if (minutes < 7 * 24 * 60) return `${Math.floor(minutes / (24 * 60))} hari`;
+  const tahun = (d: Date) => d.toLocaleDateString("id-ID", { year: "numeric", timeZone: "Asia/Jakarta" });
+  return date.toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta", ...(tahun(date) === tahun(now) ? {} : { year: "numeric" }) });
+}
+
 /** Perkiraan komisi kreator per pesanan (10% dari harga). */
 export const COMMISSION_RATE = 0.1;
 

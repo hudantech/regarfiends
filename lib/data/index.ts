@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { apiAktif } from "@/lib/api";
 import type { StoredPost } from "@/lib/my-posts/store";
 import type { Creator, Earnings, FeedItem, Notification, Post, Product } from "@/lib/types";
@@ -9,7 +10,7 @@ import { productMotifs } from "./product-motifs";
 import taxonomy from "./taxonomy.json";
 
 // Satu-satunya pintu ke data. Dengan API_URL dan API_KEY datanya dari backend (backend.ts), tanpa itu dummy.
-// Yang masih selalu dummy: penghasilan, notifikasi, dan barcode packing.
+// Yang masih selalu dummy: penghasilan dan barcode packing.
 
 const withMotif = (p: Product): Product => (productMotifs[p.code] ? { ...p, motif: productMotifs[p.code] } : p);
 const feedProducts: Product[] = dummy.products.map(withMotif);
@@ -86,11 +87,19 @@ export async function getCreators(): Promise<Creator[]> {
 }
 
 export async function getNotifications(): Promise<Notification[]> {
+  if (apiAktif()) return backend.getNotifications();
   return dummy.notifications;
 }
 
 export async function getUnreadNotificationCount(): Promise<number> {
-  return dummy.notifications.filter((n) => !n.read).length;
+  if (!apiAktif()) return dummy.notifications.filter((n) => !n.read).length;
+  try {
+    return await backend.getUnreadCount();
+  } catch (error) {
+    unstable_rethrow(error); // Sinyal prerender milik Next, bukan galat.
+    console.error(error); // Angka di menu tidak boleh menggagalkan halamannya.
+    return 0;
+  }
 }
 
 /** Kode produk favorit pengguna di RegarMarket (daftar simpanan akun RegarMarket). */

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh, revalidatePath } from "next/cache";
 import { api, ApiError } from "@/lib/api";
 
 // Interaksi yang disimpan ke backend. Siapa penggunanya selalu dibaca dari sesi, bukan dari browser.
@@ -39,6 +39,13 @@ export async function catatBagikan(id: string): Promise<Hasil> {
 export async function hapusKonten(id: string): Promise<Hasil> {
   const hasil = await coba(() => api(konten(id), "DELETE"));
   revalidatePath("/", "layout");
+  return hasil;
+}
+
+/** Dipanggil saat halaman Notif tampil. refresh() memperbarui angka di menu. */
+export async function tandaiNotifDibaca(sampai: string): Promise<Hasil> {
+  const hasil = await coba(() => api("/v1/notifikasi/dibaca", "PUT", { sampai }));
+  if (hasil.ok) refresh();
   return hasil;
 }
 
