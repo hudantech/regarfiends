@@ -35,7 +35,7 @@ test("getCurrentUser is sari.lari with her post and earnings", async () => {
   const me = await getCurrentUser();
   expect(me.creator.username).toBe("sari.lari");
   expect(me.posts.map((p) => p.id)).toEqual(["post-3"]);
-  expect(me.earnings).toEqual({ monthTotal: 245000, pending: 82000, clicks: 1340, orders: 17 });
+  expect(me.earnings).toEqual({ monthTotal: 245000, pending: 82000, withdrawable: 118000, inTransfer: 45000 });
 });
 
 test("getNotifications returns six items covering every type", async () => {

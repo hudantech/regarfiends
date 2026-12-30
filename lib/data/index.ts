@@ -49,6 +49,19 @@ export async function getFriendsFeed(): Promise<FeedItem[]> {
   return dummy.posts.filter((p) => friends.includes(p.creator)).map(toFeedItem);
 }
 
+/** Satu akun di daftar Mengikuti/Pengikut, beserta hubungan ikut-mengikuti dengan pengguna saat ini. */
+export type FollowEntry = { creator: Creator; iFollow: boolean; followsMe: boolean };
+
+/** Akun yang diikuti pengguna saat ini. */
+export async function getFollowing(): Promise<FollowEntry[]> {
+  return dummy.followingUsernames.map((u) => ({ creator: findCreator(u), iFollow: true, followsMe: dummy.followerUsernames.includes(u) }));
+}
+
+/** Akun yang mengikuti pengguna saat ini. */
+export async function getFollowers(): Promise<FollowEntry[]> {
+  return dummy.followerUsernames.map((u) => ({ creator: findCreator(u), iFollow: dummy.followingUsernames.includes(u), followsMe: true }));
+}
+
 /** Satu konten dari feed server; undefined bila tidak ada. */
 export async function getPost(id: string): Promise<FeedItem | undefined> {
   if (apiAktif()) return backend.getPost(id);

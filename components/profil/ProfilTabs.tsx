@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Edit05, Grid01, Heart, Image03, Play, Trash01 } from "@untitledui-pro/icons/line";
+import { Edit05 as Edit05Solid, Grid01 as Grid01Solid, Heart as HeartSolid } from "@untitledui-pro/icons/solid";
 import { hapusKonten } from "@/lib/feed-actions";
 import { formatCount } from "@/lib/format";
 import { postPath } from "@/lib/share";
@@ -13,9 +14,9 @@ import { deleteMyPost, useMyPosts, type StoredPost } from "@/lib/my-posts/store"
 import type { FeedItem } from "@/lib/types";
 
 const TABS = [
-  { id: "konten", label: "Konten", Icon: Grid01 },
-  { id: "draft", label: "Draft", Icon: Edit05 },
-  { id: "disukai", label: "Disukai", Icon: Heart },
+  { id: "konten", label: "Konten", Icon: Grid01, ActiveIcon: Grid01Solid },
+  { id: "draft", label: "Draft", Icon: Edit05, ActiveIcon: Edit05Solid },
+  { id: "disukai", label: "Disukai", Icon: Heart, ActiveIcon: HeartSolid },
 ] as const;
 
 /** Sampul konten: sesuai Edit sampul (foto/frame/gambar sendiri + posisi potongan). */
@@ -107,7 +108,7 @@ export default function ProfilTabs({ posts, liked, drafts: savedDrafts }: Props)
   return (
     <section>
       <div role="tablist" aria-label="Konten profil" className="flex border-b border-hairline">
-        {TABS.map(({ id, label, Icon }) => (
+        {TABS.map(({ id, label, Icon, ActiveIcon }) => (
           <button
             key={id}
             type="button"
@@ -116,7 +117,7 @@ export default function ProfilTabs({ posts, liked, drafts: savedDrafts }: Props)
             onClick={() => setTab(id)}
             className={`relative flex min-h-11 flex-1 items-center justify-center gap-1.5 text-sm font-semibold ${tab === id ? "text-ink" : "text-ink-muted"}`}
           >
-            <Icon size={18} aria-hidden />
+            {tab === id ? <ActiveIcon size={18} aria-hidden /> : <Icon size={18} aria-hidden />}
             {label}
             {id === "draft" && drafts.length > 0 && <span className="text-xs">{drafts.length}</span>}
             {tab === id && <span aria-hidden className="absolute bottom-0 h-0.5 w-12 rounded-full bg-ink" />}

@@ -78,6 +78,8 @@ export type Notification = {
 export type Earnings = {
   monthTotal: number;
   pending: number;
-  clicks: number;
-  orders: number;
+  /** Komisi valid yang sudah bisa ditarik kreator. */
+  withdrawable: number;
+  /** Komisi yang sedang dalam proses transfer ke rekening kreator. */
+  inTransfer: number;
 };
