@@ -65,3 +65,9 @@ test("is hidden on the full-screen Unggah page", () => {
   const { container } = render(<BottomNav />);
   expect(container).toBeEmptyDOMElement();
 });
+
+test.each(["/unggah", "/profil/mengikuti", "/profil/pengikut"])("hidden on full-screen page %s", (path) => {
+  nav.pathname = path;
+  const { container } = render(<BottomNav />);
+  expect(container).toBeEmptyDOMElement();
+});

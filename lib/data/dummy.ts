@@ -101,7 +101,7 @@ export const regarmarketFavoriteCodes = ["DSSBLM281588", "DSSBLMOB276213", "DSSB
 
 export const likedPostIds = ["post-1", "post-2"];
 
-export const earnings: Earnings = { monthTotal: 245000, pending: 82000, clicks: 1340, orders: 17 };
+export const earnings: Earnings = { monthTotal: 245000, pending: 82000, withdrawable: 118000, inTransfer: 45000 };
 
 export const notifications: Notification[] = [
   { id: "n1", type: "sale", actor: "regarmarket", text: "Runwear Lekbong terjual lewat kontenmu · komisi Rp7.700", time: "5 mnt", read: false },
