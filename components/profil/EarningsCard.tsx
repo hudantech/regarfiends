@@ -1,41 +1,59 @@
-import { ChevronRight, Wallet02 } from "@untitledui-pro/icons/line";
-import { formatCount, formatRupiah } from "@/lib/format";
+"use client";
+
+import { Download04, Eye, EyeOff, Wallet02 } from "@untitledui-pro/icons/line";
+import { formatRupiah } from "@/lib/format";
+import { setBalanceHidden, useBalanceHidden } from "@/lib/hide-balance";
 import { titenDashboardUrl } from "@/lib/links";
 import type { Earnings } from "@/lib/types";
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex flex-1 flex-col">
-      <span className="text-sm font-semibold text-ink">{value}</span>
-      <span className="text-xs text-ink-muted">{label}</span>
-    </div>
-  );
-}
-
 export default function EarningsCard({ earnings }: { earnings: Earnings }) {
+  const hidden = useBalanceHidden();
+  const Toggle = hidden ? EyeOff : Eye;
   return (
-    <section aria-labelledby="penghasilan" className="flex flex-col gap-3 rounded-2xl border border-hairline bg-canvas p-4">
-      <h2 id="penghasilan" className="flex items-center gap-2 text-base font-semibold text-ink">
-        <Wallet02 size={20} className="text-regar-orange" aria-hidden />
-        Penghasilan
-      </h2>
-      <div className="flex flex-col">
-        <span className="text-xs text-ink-muted">Komisi bulan ini</span>
-        <span className="text-2xl leading-[1.3] font-bold text-ink">{formatRupiah(earnings.monthTotal)}</span>
-      </div>
-      <div className="flex gap-3 border-t border-hairline pt-3">
-        <Stat label="Tertunda" value={formatRupiah(earnings.pending)} />
-        <Stat label="Klik ke regarmarket" value={formatCount(earnings.clicks)} />
-        <Stat label="Pesanan" value={String(earnings.orders)} />
+    <section
+      aria-labelledby="penghasilan"
+      className="flex items-start justify-between gap-3 rounded-2xl border border-hairline bg-canvas p-4"
+    >
+      <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex items-center gap-1">
+          <h2 id="penghasilan" className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+            <Wallet02 size={18} className="text-regar-orange" aria-hidden />
+            Penghasilan
+          </h2>
+          <button
+            type="button"
+            onClick={() => setBalanceHidden(!hidden)}
+            aria-label={hidden ? "Tampilkan saldo" : "Sembunyikan saldo"}
+            title={hidden ? "Tampilkan saldo" : "Sembunyikan saldo"}
+            className="-my-1 flex size-7 items-center justify-center rounded-md text-ink-muted"
+          >
+            <Toggle size={16} aria-hidden />
+          </button>
+        </div>
+        {/* Tinggi baris sama saat tampil/tersembunyi supaya kartu tidak bergeser. */}
+        <span className="flex h-9 items-center text-[28px] leading-none font-bold tracking-tight text-ink">
+          {hidden ? (
+            <>
+              Rp
+              <span aria-hidden className="ml-1.5 text-base tracking-[0.25em]">
+                ●●●●●●
+              </span>
+              <span className="sr-only">Saldo disembunyikan</span>
+            </>
+          ) : (
+            formatRupiah(earnings.monthTotal)
+          )}
+        </span>
       </div>
       <a
         href={titenDashboardUrl()}
         target="_blank"
         rel="noopener noreferrer"
-        className="-mb-1 flex min-h-10 items-center justify-between border-t border-hairline pt-2 text-sm font-semibold text-ink"
+        aria-label="Tarik saldo"
+        title="Tarik saldo"
+        className="flex size-10 shrink-0 items-center justify-center rounded-md border border-hairline text-ink"
       >
-        Lihat laporan lengkap di TITEN AI
-        <ChevronRight size={18} className="text-ink-muted" aria-hidden />
+        <Download04 size={20} aria-hidden />
       </a>
     </section>
   );
