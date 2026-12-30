@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { CheckVerified01, SearchLg, Users01 } from "@untitledui-pro/icons/line";
+import { useSakelar } from "@/components/feed/useSakelar";
 import Avatar from "@/components/ui/Avatar";
 import type { FollowEntry } from "@/lib/data";
+import { aturIkuti } from "@/lib/feed-actions";
 
 export type FollowKind = "mengikuti" | "pengikut";
 
@@ -23,7 +25,8 @@ const COPY: Record<FollowKind, { list: string; search: string; emptyTitle: strin
 };
 
 function Row({ creator, iFollow, followsMe }: FollowEntry) {
-  const [following, setFollowing] = useState(iFollow);
+  // Daftar ini hanya tampil untuk yang sudah masuk. Tanpa `viewer` = data dummy, tidak ada yang disimpan.
+  const { aktif: following, ganti } = useSakelar(`ikuti:${creator.username}`, iFollow, true, creator.viewer ? (a) => aturIkuti(creator.username, a) : null);
   const label = following ? (followsMe ? "Teman" : "Mengikuti") : followsMe ? "Ikuti balik" : "Ikuti";
   return (
     <li className="flex items-center gap-3 px-4 py-2.5">
@@ -39,7 +42,7 @@ function Row({ creator, iFollow, followsMe }: FollowEntry) {
       </div>
       <button
         type="button"
-        onClick={() => setFollowing((f) => !f)}
+        onClick={ganti}
         aria-pressed={following}
         aria-label={following ? `Berhenti mengikuti @${creator.username}` : `Ikuti @${creator.username}`}
         className={`min-h-9 w-24 shrink-0 rounded-md text-sm font-semibold ${

@@ -4,9 +4,10 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { POST } from "@/app/api/konten/route";
 import ActionRail from "@/components/feed/ActionRail";
 import Feed from "@/components/feed/Feed";
+import FollowList from "@/components/profil/FollowList";
 import ProfilTabs from "@/components/profil/ProfilTabs";
 import UnggahFlow from "@/components/unggah/UnggahFlow";
-import { getCurrentUser, getFeed, getPost, getUnreadNotificationCount } from "@/lib/data";
+import { getCurrentUser, getFeed, getFollowers, getFollowing, getPost, getUnreadNotificationCount } from "@/lib/data";
 import { getFeedPage, getFeedProps, getNotifPage, getUnggahCatalog } from "@/lib/data/halaman";
 import { isSignedIn } from "@/lib/session";
 import { keluar } from "@/lib/session-actions";
@@ -123,6 +124,24 @@ test("likes are saved, and undone on screen when saving fails", async () => {
   await u.click(screen.getByRole("button", { name: "Suka" }));
   await waitFor(() => expect(screen.getByRole("button", { name: "Suka" })).toBeInTheDocument());
   expect(screen.getByText("9")).toBeInTheDocument();
+});
+
+test("Mengikuti and Pengikut come from the backend; the button saves, and is undone when saving fails", async () => {
+  const items = [{ creator: { ...dummy[0].creator, username: "budi", viewer: { following: false } }, iFollow: false, followsMe: true }];
+  fetchMock.mockImplementation(async () => Response.json({ items }));
+  expect(await getFollowing()).toEqual(items);
+  expect(await getFollowers()).toEqual(items);
+  expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual(["http://api.test/v1/me/mengikuti", "http://api.test/v1/me/pengikut"]);
+
+  render(<FollowList kind="pengikut" items={items} />);
+  await userEvent.click(screen.getByRole("button", { name: "Ikuti @budi" }));
+  expect(actions.aturIkuti).toHaveBeenCalledWith("budi", true);
+  expect(screen.getByRole("button", { name: "Berhenti mengikuti @budi" })).toHaveTextContent("Teman");
+
+  actions.aturIkuti.mockResolvedValue({ ok: false, message: "gagal" });
+  await userEvent.click(screen.getByRole("button", { name: "Berhenti mengikuti @budi" }));
+  expect(actions.aturIkuti).toHaveBeenLastCalledWith("budi", false);
+  await waitFor(() => expect(screen.getByRole("button", { name: "Berhenti mengikuti @budi" })).toBeInTheDocument());
 });
 
 test("the feed loads its next page near the end, and Mengikuti is refetched when opened", async () => {

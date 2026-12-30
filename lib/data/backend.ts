@@ -1,7 +1,7 @@
 import { api, ApiError } from "@/lib/api";
 import type { StoredPost } from "@/lib/my-posts/store";
 import { formatSelang } from "@/lib/format";
-import type { Creator, FeedItem, FeedPage, FeedTab, Notification, Product } from "@/lib/types";
+import type { Creator, FeedItem, FeedPage, FeedTab, FollowEntry, Notification, Product } from "@/lib/types";
 
 // Data dari backend Express. Dipakai lewat lib/data/index.ts dan lib/data/halaman.ts, tidak langsung dari komponen.
 
@@ -31,6 +31,10 @@ export async function getCreators(): Promise<Creator[]> {
   return (await api<{ items: Creator[] }>("/v1/creators")).items;
 }
 
+export async function getFollows(daftar: "mengikuti" | "pengikut"): Promise<FollowEntry[]> {
+  return (await api<{ items: FollowEntry[] }>(`/v1/me/${daftar}`)).items;
+}
+
 export async function getTemplateTerbaru(): Promise<Product[]> {
   return (await api<{ items: Product[] }>("/v1/template-desain?limit=12")).items;
 }
@@ -48,6 +52,7 @@ type NotifApi = {
   id: string;
   type: "suka" | "komentar" | "balasan" | "suka_komentar" | "ikuti";
   actor: string;
+  avatar?: string;
   media: "video" | "foto" | null;
   body: string | null;
   createdAt: string;
@@ -70,7 +75,7 @@ const NOTIF: Record<NotifApi["type"], { type: Notification["type"]; text: (n: No
 /** Notifikasi terbaru, paling banyak 30. */
 export async function getNotifications(): Promise<Notification[]> {
   const { items } = await api<{ items: NotifApi[] }>("/v1/notifikasi");
-  return items.map((n) => ({ id: n.id, type: NOTIF[n.type].type, actor: n.actor, text: NOTIF[n.type].text(n), time: formatSelang(n.createdAt), read: n.read }));
+  return items.map((n) => ({ id: n.id, type: NOTIF[n.type].type, actor: n.actor, avatar: n.avatar, text: NOTIF[n.type].text(n), time: formatSelang(n.createdAt), read: n.read }));
 }
 
 export async function getUnreadCount(): Promise<number> {

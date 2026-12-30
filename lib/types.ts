@@ -29,6 +29,8 @@ export type Creator = {
   username: string;
   displayName: string;
   bio: string;
+  /** Alamat foto profil; tidak ada = tampil huruf pertama nama. */
+  avatar?: string;
   followers: number;
   following: number;
   likes: number;
@@ -36,6 +38,9 @@ export type Creator = {
   /** Hanya ada bila datanya dari backend. */
   viewer?: { following: boolean };
 };
+
+/** Satu akun di daftar Mengikuti/Pengikut, beserta hubungan ikut-mengikuti dengan pengguna saat ini. */
+export type FollowEntry = { creator: Creator; iFollow: boolean; followsMe: boolean };
 
 export type Media = { kind: "video"; src: string } | { kind: "carousel"; images: string[] };
 
@@ -70,6 +75,8 @@ export type Notification = {
   id: string;
   type: "like" | "comment" | "follow" | "sale";
   actor: string;
+  /** Foto profil `actor`. */
+  avatar?: string;
   text: string;
   time: string;
   read: boolean;

@@ -588,10 +588,10 @@ test("Tambahkan tautan produk opens RegarMarket in a new tab: favorites or all p
   const popup = within(screen.getByRole("dialog", { name: "Tambahkan tautan produk" }));
   const favorit = popup.getByRole("link", { name: /Produk favorit saya/ });
   expect(favorit).toHaveTextContent("2 produk yang kamu simpan di RegarMarket");
-  expect(favorit).toHaveAttribute("href", "https://regarmarket.id/menu/favorit");
+  expect(favorit).toHaveAttribute("href", "https://regarmarket.id/menu/favorit?dari=regarfriends");
   expect(favorit).toHaveAttribute("target", "_blank");
   const semua = popup.getByRole("link", { name: /Semua produk RegarMarket/ });
-  expect(semua).toHaveAttribute("href", "https://regarmarket.id/search");
+  expect(semua).toHaveAttribute("href", "https://regarmarket.id/search?dari=regarfriends");
   expect(semua).toHaveAttribute("target", "_blank");
 });
 

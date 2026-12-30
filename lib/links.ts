@@ -1,7 +1,7 @@
 // Semua tujuan di luar Regarfriends dikumpulkan di sini supaya mudah diganti saat URL produksi tersedia.
 
 export const TITEN_URL = process.env.NEXT_PUBLIC_TITEN_URL ?? "http://localhost:3001";
-const REGARMARKET_URL = "https://regarmarket.id";
+const REGARMARKET_URL = process.env.NEXT_PUBLIC_REGARMARKET_URL ?? "https://regarmarket.id";
 
 /** Dashboard bisnis kreator di TITEN AI. */
 export function titenDashboardUrl(): string {
@@ -31,14 +31,14 @@ export function regarmarketReviewUrl(po: string, productCode: string): string {
   return `${REGARMARKET_URL}/pesanan/${encodeURIComponent(po)}/ulasan?produk=${encodeURIComponent(productCode)}`;
 }
 
-/** Produk favorit pengguna di situs RegarMarket. */
+/** Produk favorit pengguna di situs RegarMarket. `dari` memunculkan tombol untuk kembali ke /unggah?produk=<kode>. */
 export function regarmarketFavoritesUrl(): string {
-  return `${REGARMARKET_URL}/menu/favorit`;
+  return `${REGARMARKET_URL}/menu/favorit?dari=regarfriends`;
 }
 
 /** Pencarian seluruh produk di situs RegarMarket. */
 export function regarmarketSearchUrl(): string {
-  return `${REGARMARKET_URL}/search`;
+  return `${REGARMARKET_URL}/search?dari=regarfriends`;
 }
 
 /** Detail template desain di RegarMarket (jalur yang sama dengan situsnya), membawa ref kreator untuk komisi. */

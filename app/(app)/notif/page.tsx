@@ -29,7 +29,7 @@ async function NotifList() {
                 <ShoppingBag02 size={22} aria-hidden />
               </span>
             ) : (
-              <Avatar creator={{ displayName: n.actor }} size={44} />
+              <Avatar creator={{ displayName: n.actor, avatar: n.avatar }} size={44} />
             )}
             <p className="min-w-0 flex-1 text-sm text-ink">
               {n.type === "sale" ? (

@@ -1,7 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { apiAktif } from "@/lib/api";
 import type { StoredPost } from "@/lib/my-posts/store";
-import type { Creator, Earnings, FeedItem, Notification, Post, Product } from "@/lib/types";
+import type { Creator, Earnings, FeedItem, FollowEntry, Notification, Post, Product } from "@/lib/types";
 import type { Catalog } from "@/lib/unggah/rules";
 import * as backend from "./backend";
 import { catalogProducts } from "./catalog-products";
@@ -49,16 +49,17 @@ export async function getFriendsFeed(): Promise<FeedItem[]> {
   return dummy.posts.filter((p) => friends.includes(p.creator)).map(toFeedItem);
 }
 
-/** Satu akun di daftar Mengikuti/Pengikut, beserta hubungan ikut-mengikuti dengan pengguna saat ini. */
-export type FollowEntry = { creator: Creator; iFollow: boolean; followsMe: boolean };
+export type { FollowEntry };
 
 /** Akun yang diikuti pengguna saat ini. */
 export async function getFollowing(): Promise<FollowEntry[]> {
+  if (apiAktif()) return backend.getFollows("mengikuti");
   return dummy.followingUsernames.map((u) => ({ creator: findCreator(u), iFollow: true, followsMe: dummy.followerUsernames.includes(u) }));
 }
 
 /** Akun yang mengikuti pengguna saat ini. */
 export async function getFollowers(): Promise<FollowEntry[]> {
+  if (apiAktif()) return backend.getFollows("pengikut");
   return dummy.followerUsernames.map((u) => ({ creator: findCreator(u), iFollow: dummy.followingUsernames.includes(u), followsMe: true }));
 }
 
