@@ -29,8 +29,9 @@ npx tsc --noEmit
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | `http://localhost:3000` | Alamat publik, untuk tautan bagikan dan pratinjaunya |
 | `NEXT_PUBLIC_TITEN_URL` | `http://localhost:3001` | Alamat TITEN AI, untuk dashboard dan chat |
+| `NEXT_PUBLIC_REGARMARKET_URL` | `https://regarmarket.id` | Alamat RegarMarket untuk memilih produk saat unggah |
 
-Isi keduanya sebelum `npm run build` untuk deploy. Kalau tidak, tautannya mengarah ke localhost. Variabel backend ada di [INTEGRASI.md](INTEGRASI.md).
+Isi dua yang pertama sebelum `npm run build` untuk deploy. Kalau tidak, tautannya mengarah ke localhost. Variabel backend ada di [INTEGRASI.md](INTEGRASI.md).
 
 ## Branch
 
