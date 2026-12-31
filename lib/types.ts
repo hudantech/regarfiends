@@ -67,3 +67,21 @@ export type Earnings = {
   /** Komisi yang sedang dalam proses transfer ke rekening kreator. */
   inTransfer: number;
 };
+
+/**
+ * Satu baris riwayat saldo. Masuk: komisi dari pesanan yang sudah valid. Keluar: penarikan ke rekening atau komisi yang batal.
+ * Komisi yang masih tertahan belum menjadi saldo, jadi tidak tercatat di riwayat.
+ * amount selalu positif; arah ditentukan `direction`.
+ */
+export type EarningEntry = {
+  id: string;
+  direction: "in" | "out";
+  kind: "komisi" | "penarikan" | "batal";
+  title: string;
+  detail: string;
+  amount: number;
+  /** Tanggal ISO (YYYY-MM-DD) dan jam lokal (HH.MM). */
+  date: string;
+  time: string;
+  status: "dapat-ditarik" | "ditransfer" | "berhasil" | "dibatalkan";
+};

@@ -1,4 +1,4 @@
-import type { Creator, Earnings, FeedItem, Notification, Post, Product } from "@/lib/types";
+import type { Creator, EarningEntry, Earnings, FeedItem, Notification, Post, Product } from "@/lib/types";
 import type { Catalog } from "@/lib/unggah/rules";
 import { catalogProducts } from "./catalog-products";
 import * as dummy from "./dummy";
@@ -56,6 +56,25 @@ export async function getFollowers(): Promise<FollowEntry[]> {
   return dummy.followerUsernames.map((u) => ({ creator: findCreator(u), iFollow: dummy.followingUsernames.includes(u), followsMe: true }));
 }
 
+/** Username akun yang sedang masuk (prototipe: satu akun demo). */
+export async function getCurrentUsername(): Promise<string> {
+  return dummy.currentUsername;
+}
+
+/** Profil publik kreator lain: data akun, kontennya, dan hubungan ikut-mengikuti dengan pengguna saat ini. */
+export async function getCreatorProfile(
+  username: string,
+): Promise<{ creator: Creator; posts: FeedItem[]; iFollow: boolean; followsMe: boolean } | undefined> {
+  const creator = dummy.creators.find((c) => c.username === username);
+  if (!creator) return undefined;
+  return {
+    creator,
+    posts: dummy.posts.filter((p) => p.creator === username).map(toFeedItem),
+    iFollow: dummy.followingUsernames.includes(username),
+    followsMe: dummy.followerUsernames.includes(username),
+  };
+}
+
 /** Satu konten dari feed server; undefined bila tidak ada. */
 export async function getPost(id: string): Promise<FeedItem | undefined> {
   const post = dummy.posts.find((p) => p.id === id);
@@ -78,6 +97,11 @@ export async function getCurrentUser(): Promise<{
     liked: dummy.posts.filter((p) => dummy.likedPostIds.includes(p.id)).map(toFeedItem),
     earnings: dummy.earnings,
   };
+}
+
+/** Rincian saldo dan riwayat masuk/keluar milik pengguna saat ini (terbaru dulu). */
+export async function getEarningsDetail(): Promise<{ earnings: Earnings; history: EarningEntry[] }> {
+  return { earnings: dummy.earnings, history: dummy.earningHistory };
 }
 
 /** Kreator lain (bukan pengguna saat ini), paling banyak pengikut lebih dulu. */

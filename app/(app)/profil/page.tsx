@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { CheckVerified01, LogOut01, PencilLine, Share07, User01 } from "@untitledui-pro/icons/line";
+import { LogOut01, PencilLine, Share07, User01 } from "@untitledui-pro/icons/line";
 import PageTopBar from "@/components/nav/PageTopBar";
 import EarningsCard from "@/components/profil/EarningsCard";
 import ProfilTabs from "@/components/profil/ProfilTabs";
-import Avatar from "@/components/ui/Avatar";
+import { MyBio, MyIdentity, MyUsername } from "@/components/profil/MyProfile";
 import BelumMasuk from "@/components/unggah/BelumMasuk";
 import { getCurrentUser } from "@/lib/data";
 import { formatCount } from "@/lib/format";
@@ -45,12 +45,12 @@ async function ProfilContent() {
   return (
     <>
       <PageTopBar
-        title={`@${creator.username}`}
+        title={<MyUsername fallback={creator.username} />}
         right={
           <div className="-mr-2 flex items-center">
-            <button type="button" aria-label="Edit profil" title="Edit profil" className="flex size-11 items-center justify-center text-ink">
+            <Link href="/profil/edit" aria-label="Edit profil" title="Edit profil" className="flex size-11 items-center justify-center text-ink">
               <PencilLine size={22} aria-hidden />
-            </button>
+            </Link>
             <span aria-hidden className="mx-0.5 h-5 w-px bg-hairline" />
             <form action={keluar}>
               <button type="submit" aria-label="Keluar" title="Keluar" className="flex size-11 items-center justify-center text-ink">
@@ -62,13 +62,7 @@ async function ProfilContent() {
       />
       <div className="flex flex-col items-center gap-3 px-4 pt-2">
         {/* Foto + nama tampilan sebagai satu kelompok; username sudah jadi judul header. */}
-        <div className="flex flex-col items-center gap-2">
-          <Avatar creator={creator} size={88} />
-          <p className="flex items-center gap-1 text-xl leading-tight font-bold text-ink">
-            {creator.displayName}
-            {creator.verified && <CheckVerified01 size={18} className="fill-regar-orange text-on-media" role="img" aria-label="Terverifikasi" />}
-          </p>
-        </div>
+        <MyIdentity creator={creator} />
         <div className="flex gap-8">
           {stats.map((s) => {
             const body = (
@@ -97,7 +91,7 @@ async function ProfilContent() {
             Bagikan profil
           </button>
         </div>
-        <p className="max-w-[300px] text-center text-sm text-ink">{creator.bio}</p>
+        <MyBio fallback={creator.bio} />
       </div>
 
       <div className="px-4 py-4">
