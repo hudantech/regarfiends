@@ -1,6 +1,22 @@
 import type { Creator } from "@/lib/types";
 
-export default function Avatar({ creator, size, className = "" }: { creator: Pick<Creator, "displayName">; size: number; className?: string }) {
+type Props = { creator: Pick<Creator, "displayName">; size: number; className?: string; /** Foto profil; tanpa ini tampil inisial. */ photo?: string | null };
+
+export default function Avatar({ creator, size, className = "", photo }: Props) {
+  if (photo) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- data URL dari perangkat, bukan aset statis
+      <img
+        src={photo}
+        alt=""
+        aria-hidden
+        width={size}
+        height={size}
+        style={{ width: size, height: size }}
+        className={`shrink-0 rounded-full bg-surface-chip object-cover ${className}`}
+      />
+    );
+  }
   return (
     <span
       aria-hidden

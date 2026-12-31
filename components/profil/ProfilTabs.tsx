@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { Edit05, Grid01, Heart, Image03, Play, Trash01 } from "@untitledui-pro/icons/line";
 import { Edit05 as Edit05Solid, Grid01 as Grid01Solid, Heart as HeartSolid } from "@untitledui-pro/icons/solid";
-import { formatCount } from "@/lib/format";
 import CoverView from "@/components/ui/CoverView";
+import PostTile from "./PostTile";
 import { coverFits, coverKey, coverSource, DEFAULT_COVER } from "@/lib/my-posts/cover";
 import { useMediaUrls } from "@/lib/my-posts/media-urls";
 import { deleteMyPost, useMyPosts, type StoredPost } from "@/lib/my-posts/store";
@@ -65,23 +65,6 @@ function DraftRow({ post }: { post: StoredPost }) {
   );
 }
 
-function Tile({ post }: { post: FeedItem }) {
-  return (
-    <Link href={`/#${post.id}`} data-testid="profile-tile" className="relative aspect-[3/4] overflow-hidden bg-surface-chip">
-      {post.media.kind === "video" ? (
-        <video src={post.media.src} muted playsInline preload="metadata" className="size-full object-cover" aria-hidden />
-      ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={post.media.images[0]} alt="" className="size-full object-cover" />
-      )}
-      <span className="text-shadow-media absolute bottom-1 left-1 flex items-center gap-1 text-xs font-semibold text-on-media">
-        {post.media.kind === "video" ? <Play size={12} className="fill-on-media" aria-hidden /> : <Image03 size={12} aria-hidden />}
-        {formatCount(post.likes)}
-      </span>
-    </Link>
-  );
-}
-
 export default function ProfilTabs({ posts, liked }: { posts: FeedItem[]; liked: FeedItem[] }) {
   const [tab, setTab] = useState<(typeof TABS)[number]["id"]>("konten");
   const mine = useMyPosts();
@@ -124,7 +107,7 @@ export default function ProfilTabs({ posts, liked }: { posts: FeedItem[]; liked:
         <div role="tabpanel" className="grid grid-cols-3 gap-0.5 pb-4 md:grid-cols-4 md:gap-1 lg:grid-cols-5">
           {tab === "konten" && published.map((p) => <MyTile key={p.id} post={p} />)}
           {shown.map((p) => (
-            <Tile key={p.id} post={p} />
+            <PostTile key={p.id} post={p} />
           ))}
         </div>
       )}

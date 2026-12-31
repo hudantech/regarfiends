@@ -1,4 +1,4 @@
-import type { Creator, Earnings, Notification, Post, Product } from "@/lib/types";
+import type { Creator, EarningEntry, Earnings, Notification, Post, Product } from "@/lib/types";
 import type { Barcode } from "@/lib/unggah/rules";
 
 // Semua data di file ini adalah DUMMY untuk prototype (PRD Fase 1).
@@ -41,6 +41,78 @@ export const creators: Creator[] = [
     followers: 3150,
     following: 204,
     likes: 41800,
+  },
+  {
+    username: "rina.run",
+    displayName: "Rina Run",
+    bio: "Pacer komunitas lari pagi 🏃‍♀️ 5K tiap Minggu",
+    followers: 2140,
+    following: 388,
+    likes: 15600,
+  },
+  {
+    username: "tim.voli.garuda",
+    displayName: "Tim Voli Garuda",
+    bio: "Tim voli antar-kampung. Jersey custom, semangat juara 🏐",
+    followers: 5310,
+    following: 96,
+    likes: 42800,
+  },
+  {
+    username: "ayu.badminton",
+    displayName: "Ayu Badminton",
+    bio: "Main badminton tiap Rabu malam 🏸",
+    followers: 1870,
+    following: 452,
+    likes: 9800,
+  },
+  {
+    username: "gowes.bandung",
+    displayName: "Gowes Bandung",
+    bio: "Komunitas gowes akhir pekan. Rute: Dago – Lembang 🚴",
+    followers: 6720,
+    following: 140,
+    likes: 51200,
+  },
+  {
+    username: "raka.basket",
+    displayName: "Raka Basket",
+    bio: "Point guard. Streetball tiap sore 🏀",
+    followers: 960,
+    following: 510,
+    likes: 4300,
+  },
+  {
+    username: "nadia.yoga",
+    displayName: "Nadia Yoga",
+    bio: "Instruktur yoga & pilates. Kelas pagi di taman kota 🧘‍♀️",
+    followers: 4480,
+    following: 215,
+    likes: 38900,
+  },
+  {
+    username: "fajar.trail",
+    displayName: "Fajar Trail",
+    bio: "Trail run & hiking. Gunung adalah gym terbaik ⛰️",
+    followers: 3020,
+    following: 177,
+    likes: 21700,
+  },
+  {
+    username: "budi.sepeda",
+    displayName: "Budi Sepeda",
+    bio: "Sepeda santai keliling kota 🚲",
+    followers: 740,
+    following: 620,
+    likes: 2100,
+  },
+  {
+    username: "lina.senam",
+    displayName: "Lina Senam",
+    bio: "Senam aerobik ibu-ibu kompleks tiap Jumat 💃",
+    followers: 1230,
+    following: 301,
+    likes: 6400,
   },
 ];
 
@@ -91,10 +163,20 @@ export const posts: Post[] = [
 export const currentUsername = "sari.lari";
 
 /** Akun yang diikuti pengguna saat ini (tab Mengikuti). */
-export const followingUsernames = ["dimas.mancing", "regarsport_official"];
+export const followingUsernames = [
+  "dimas.mancing",
+  "regarsport_official",
+  "rina.run",
+  "tim.voli.garuda",
+  "ayu.badminton",
+  "gowes.bandung",
+  "raka.basket",
+  "nadia.yoga",
+  "fajar.trail",
+];
 
 /** Akun yang mengikuti pengguna saat ini; yang juga diikuti balik menjadi Teman. */
-export const followerUsernames = ["dimas.mancing"];
+export const followerUsernames = ["dimas.mancing", "rina.run", "ayu.badminton", "raka.basket", "budi.sepeda", "lina.senam"];
 
 /** Produk yang disimpan pengguna sebagai favorit di akun RegarMarket-nya. */
 export const regarmarketFavoriteCodes = ["DSSBLM281588", "DSSBLMOB276213", "DSSBLM184866", "DSBRDR324924"];
@@ -102,6 +184,18 @@ export const regarmarketFavoriteCodes = ["DSSBLM281588", "DSSBLMOB276213", "DSSB
 export const likedPostIds = ["post-1", "post-2"];
 
 export const earnings: Earnings = { monthTotal: 245000, pending: 82000, withdrawable: 118000, inTransfer: 45000 };
+
+/** Riwayat saldo, terbaru dulu. Jumlah per status cocok dengan `earnings` (dapat ditarik, sedang ditransfer); komisi tertahan belum masuk riwayat, komisi batal tercatat. */
+export const earningHistory: EarningEntry[] = [
+  { id: "e4", direction: "out", kind: "batal", title: "Komisi batal · Kemeja Nataru Hijau", detail: "Pembeli membatalkan pesanan RM-87720", amount: 15500, date: "2026-12-28", time: "11.10", status: "dibatalkan" },
+  { id: "e6", direction: "in", kind: "komisi", title: "Komisi Toser Dvn", detail: "Pesanan RM-87102 · 4 barang", amount: 52000, date: "2026-12-24", time: "08.15", status: "dapat-ditarik" },
+  { id: "e7", direction: "out", kind: "penarikan", title: "Tarik saldo ke BCA ••4821", detail: "Estimasi masuk 1–2 hari kerja", amount: 45000, date: "2026-12-22", time: "20.01", status: "ditransfer" },
+  { id: "e8", direction: "in", kind: "komisi", title: "Komisi Jersey Mancing Phoenix", detail: "Pesanan RM-86650", amount: 38500, date: "2026-12-20", time: "13.27", status: "dapat-ditarik" },
+  { id: "e9", direction: "in", kind: "komisi", title: "Komisi Kemeja Nataru Maroon", detail: "Pesanan RM-86412", amount: 27500, date: "2026-12-18", time: "10.48", status: "dapat-ditarik" },
+  { id: "e10", direction: "out", kind: "penarikan", title: "Tarik saldo ke BCA ••4821", detail: "Sudah masuk ke rekening", amount: 120000, date: "2026-12-15", time: "07.30", status: "berhasil" },
+  { id: "e11", direction: "in", kind: "komisi", title: "Komisi Runwear Lekbong", detail: "Pesanan RM-85930 · 3 barang", amount: 56000, date: "2026-12-10", time: "15.12", status: "berhasil" },
+  { id: "e12", direction: "in", kind: "komisi", title: "Komisi Hoodie Running Edition 3", detail: "Pesanan RM-85514 · konten Jersey tim lari", amount: 64000, date: "2026-12-08", time: "18.40", status: "berhasil" },
+];
 
 export const notifications: Notification[] = [
   { id: "n1", type: "sale", actor: "regarmarket", text: "Runwear Lekbong terjual lewat kontenmu · komisi Rp7.700", time: "5 mnt", read: false },

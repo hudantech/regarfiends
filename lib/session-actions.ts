@@ -22,8 +22,9 @@ export async function masuk(formData?: FormData) {
   if (typeof next === "string" && next.startsWith("/") && !next.startsWith("//")) redirect(next);
 }
 
-/** Keluar: hapus cookie sesi. */
+/** Keluar: hapus cookie sesi lalu kembali ke Beranda. */
 export async function keluar() {
   (await cookies()).delete(SESSION_COOKIE);
   revalidatePath("/", "layout");
+  redirect("/");
 }

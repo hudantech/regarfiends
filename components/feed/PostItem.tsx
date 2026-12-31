@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { CheckVerified01 } from "@untitledui-pro/icons/line";
 import KeranjangCard from "@/components/keranjang/KeranjangCard";
@@ -36,7 +37,7 @@ export default function PostItem({ item, isActive, muted, onToggleMute }: Props)
           <KeranjangCard products={item.products} creator={item.creator.username} />
         )}
         <p className="text-shadow-media flex items-center gap-1 text-base font-semibold text-on-media">
-          @{item.creator.username}
+          <Link href={`/u/${item.creator.username}`}>@{item.creator.username}</Link>
           {item.creator.verified && <CheckVerified01 size={16} className="icon-shadow-media fill-regar-orange text-on-media" role="img" aria-hidden={false} aria-label="Terverifikasi" />}
           {item.route === "testimonial" && (
             <span className="ml-1 rounded-full bg-regar-orange px-2 py-0.5 text-[11px] font-semibold text-on-media [text-shadow:none]">

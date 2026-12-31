@@ -9,7 +9,7 @@ import { useSignedOut } from "@/lib/session-client";
 import { isActivePath, NAV_ITEMS as items } from "./nav-items";
 import UnggahLink from "./UnggahLink";
 
-const HIDDEN_ON = ["/unggah", "/profil/mengikuti", "/profil/pengikut"];
+const HIDDEN_ON = ["/unggah", "/profil/mengikuti", "/profil/pengikut", "/profil/penghasilan", "/profil/edit"];
 
 type NavItemProps = (typeof items)[number] & { active: boolean; badge?: ReactNode };
 
@@ -53,7 +53,7 @@ export default function BottomNav({ notifBadge }: { notifBadge?: ReactNode }) {
   // Hanya bila sudah pasti belum masuk, agar tab Profil tidak berkedip bagi yang sudah masuk.
   const signedOut = useSignedOut();
 
-  // Halaman layar penuh tanpa bottom nav: Unggah (tombol tutup) serta Mengikuti/Pengikut (tombol kembali).
+  // Halaman layar penuh tanpa bottom nav: Unggah (tombol tutup) serta Mengikuti/Pengikut/Penghasilan/Edit profil (tombol kembali).
   if (HIDDEN_ON.some(isActive)) return null;
 
   return (

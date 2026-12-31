@@ -60,12 +60,14 @@ function CreatorCard({ creator }: { creator: Creator }) {
   const [following, setFollowing] = useState(false);
   return (
     <div className="flex w-36 shrink-0 flex-col items-center gap-1 rounded-2xl border border-hairline p-3 text-center">
-      <Avatar creator={creator} size={56} />
-      <span className="flex max-w-full items-center gap-1 text-sm font-semibold text-ink">
-        <span className="truncate">{creator.displayName}</span>
-        {creator.verified && <CheckVerified01 size={14} className="shrink-0 fill-regar-orange text-on-media" role="img" aria-hidden={false} aria-label="Terverifikasi" />}
-      </span>
-      <span className="max-w-full truncate text-xs text-ink-muted">@{creator.username}</span>
+      <Link href={`/u/${creator.username}`} className="flex max-w-full flex-col items-center gap-1">
+        <Avatar creator={creator} size={56} />
+        <span className="flex max-w-full items-center gap-1 text-sm font-semibold text-ink">
+          <span className="truncate">{creator.displayName}</span>
+          {creator.verified && <CheckVerified01 size={14} className="shrink-0 fill-regar-orange text-on-media" role="img" aria-hidden={false} aria-label="Terverifikasi" />}
+        </span>
+        <span className="max-w-full truncate text-xs text-ink-muted">@{creator.username}</span>
+      </Link>
       <span className="text-xs text-ink-muted">{formatCount(creator.followers)} pengikut</span>
       <button
         type="button"
