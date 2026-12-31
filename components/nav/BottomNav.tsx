@@ -9,7 +9,7 @@ import { useSignedOut } from "@/lib/session-client";
 import { isActivePath, NAV_ITEMS as items } from "./nav-items";
 import UnggahLink from "./UnggahLink";
 
-const HIDDEN_ON = ["/unggah", "/profil/mengikuti", "/profil/pengikut", "/profil/penghasilan", "/profil/edit"];
+const HIDDEN_ON = ["/unggah", "/jelajahi/cari", "/jelajahi/lihat", "/profil/mengikuti", "/profil/pengikut", "/profil/penghasilan", "/profil/edit"];
 
 type NavItemProps = (typeof items)[number] & { active: boolean; badge?: ReactNode };
 

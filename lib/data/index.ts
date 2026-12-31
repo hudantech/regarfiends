@@ -1,4 +1,4 @@
-import type { Creator, EarningEntry, Earnings, FeedItem, Notification, Post, Product } from "@/lib/types";
+import type { CommentAuthor, CommentItem, Creator, EarningEntry, Earnings, FeedItem, Notification, Post, Product, RawComment } from "@/lib/types";
 import type { Catalog } from "@/lib/unggah/rules";
 import { catalogProducts } from "./catalog-products";
 import * as dummy from "./dummy";
@@ -17,10 +17,19 @@ function findCreator(username: string): Creator {
   return creator;
 }
 
+/** Penulis komentar: kreator terdaftar, atau penonton biasa (nama dari username). */
+function commentAuthor(username: string): CommentAuthor {
+  const c = dummy.creators.find((x) => x.username === username);
+  return c ? { username, displayName: c.displayName, verified: c.verified } : { username, displayName: username };
+}
+
+const toComment = (c: RawComment): CommentItem => ({ ...c, author: commentAuthor(c.author), replies: (c.replies ?? []).map(toComment) });
+
 function toFeedItem(post: Post): FeedItem {
   const { creator, productCodes, ...rest } = post;
   return {
     ...rest,
+    thread: (dummy.commentThreads[post.id] ?? dummy.genericComments).map(toComment),
     creator: findCreator(creator),
     products: productCodes
       .map((code) => allProducts.find((p) => p.code === code))
@@ -30,6 +39,11 @@ function toFeedItem(post: Post): FeedItem {
 
 export async function getFeed(): Promise<FeedItem[]> {
   return dummy.posts.map(toFeedItem);
+}
+
+/** Konten untuk Jelajahi: feed Beranda ditambah konten khusus Jelajahi. */
+export async function getExploreFeed(): Promise<FeedItem[]> {
+  return [...dummy.posts, ...dummy.explorePosts].map(toFeedItem);
 }
 
 /** Tab Mengikuti: konten dari akun yang diikuti pengguna saat ini. */
@@ -54,6 +68,15 @@ export async function getFollowing(): Promise<FollowEntry[]> {
 /** Akun yang mengikuti pengguna saat ini. */
 export async function getFollowers(): Promise<FollowEntry[]> {
   return dummy.followerUsernames.map((u) => ({ creator: findCreator(u), iFollow: dummy.followingUsernames.includes(u), followsMe: true }));
+}
+
+/** Cari akun lain berdasarkan username atau nama tampilan; pengikut terbanyak dulu. */
+export async function searchCreators(query: string): Promise<FollowEntry[]> {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return (await getCreators())
+    .filter((c) => c.username.toLowerCase().includes(q) || c.displayName.toLowerCase().includes(q))
+    .map((c) => ({ creator: c, iFollow: dummy.followingUsernames.includes(c.username), followsMe: dummy.followerUsernames.includes(c.username) }));
 }
 
 /** Username akun yang sedang masuk (prototipe: satu akun demo). */

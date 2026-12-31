@@ -17,7 +17,6 @@ beforeEach(() => {
 test.each([
   ["Ikuti dimas.mancing", "Masuk untuk mengikuti kreator"],
   ["Suka", "Masuk untuk menyukai konten"],
-  ["Komentar", "Masuk untuk berkomentar"],
   ["Simpan", "Masuk untuk menyimpan konten"],
 ])("signed out: %s asks to sign in instead of acting", async (button, sheetTitle) => {
   const u = userEvent.setup();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import FeedTopBar, { FEED_TABS, type FeedTab } from "@/components/nav/FeedTopBar";
 import { toFeedItem } from "@/lib/my-posts/feed-item";
@@ -8,6 +8,7 @@ import { useMediaUrls } from "@/lib/my-posts/media-urls";
 import { useMyPosts, type StoredPost } from "@/lib/my-posts/store";
 import type { Catalog } from "@/lib/unggah/rules";
 import type { Creator, FeedItem } from "@/lib/types";
+import CommentBar from "./CommentBar";
 import PeluangKreator from "./PeluangKreator";
 import PostItem from "./PostItem";
 
@@ -17,7 +18,7 @@ type ItemProps = { isActive: boolean; muted: boolean; onToggleMute: () => void }
 function MyPostItem({ post, me, catalog, ...rest }: ItemProps & { post: StoredPost; me: Creator; catalog: Catalog }) {
   const urls = useMediaUrls(post.id);
   if (!urls) return <div className="size-full bg-media-black" aria-busy />;
-  return <PostItem item={toFeedItem(post, me, catalog, urls)} {...rest} />;
+  return <PostItem item={toFeedItem(post, me, catalog, urls)} me={me} {...rest} />;
 }
 
 const EMPTY: Record<FeedTab, { title: string; desc: string }> = {
@@ -36,13 +37,18 @@ type PanelProps = {
   muted: boolean;
   onToggleMute: () => void;
   scrollerRef: (el: HTMLDivElement | null) => void;
+  onActiveChange?: (index: number) => void;
 };
 
 /** Satu feed vertikal per tab, dengan posisi scroll dan konten aktifnya sendiri. */
-function FeedPanel({ tab, items, mine, me, catalog, visible, muted, onToggleMute, scrollerRef }: PanelProps) {
+function FeedPanel({ tab, items, mine, me, catalog, visible, muted, onToggleMute, scrollerRef, onActiveChange }: PanelProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const total = mine.length + items.length;
+  const onActiveRef = useRef(onActiveChange);
+  useEffect(() => {
+    onActiveRef.current = onActiveChange;
+  });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -50,7 +56,10 @@ function FeedPanel({ tab, items, mine, me, catalog, visible, muted, onToggleMute
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) setActiveIndex(Number((entry.target as HTMLElement).dataset.index));
+          if (!entry.isIntersecting) continue;
+          const i = Number((entry.target as HTMLElement).dataset.index);
+          setActiveIndex(i);
+          onActiveRef.current?.(i);
         }
       },
       { root: container, threshold: 0.6 },
@@ -93,7 +102,7 @@ function FeedPanel({ tab, items, mine, me, catalog, visible, muted, onToggleMute
         const i = mine.length + j;
         return (
           <section key={item.id} id={tab === "Untukmu" ? item.id : undefined} data-index={i} className="flex h-full snap-start snap-always justify-center md:py-4 md:pr-20">
-            <PostItem item={item} {...itemProps(i)} />
+            <PostItem item={item} me={me} {...itemProps(i)} />
           </section>
         );
       })}
@@ -108,17 +117,25 @@ type Props = {
   friends?: FeedItem[];
   me: Creator;
   catalog: Catalog;
+  /** Ganti header tab (Teman/Mengikuti/Untukmu) dengan header lain; feed jadi satu daftar `items` saja. */
+  topBar?: ReactNode;
+  /** Tampilkan bar komentar di bawah untuk konten yang sedang dilihat (tontonan di luar Beranda). */
+  commentBar?: boolean;
 };
 
-export default function Feed({ items, following = [], friends = [], me, catalog }: Props) {
+export default function Feed({ items, following = [], friends = [], me, catalog, topBar, commentBar = false }: Props) {
   const [tab, setTab] = useState<FeedTab>("Untukmu");
   // Tab dimuat saat pertama dibuka, lalu tetap terpasang agar posisi scroll-nya terjaga.
   const [opened, setOpened] = useState<ReadonlySet<FeedTab>>(() => new Set<FeedTab>(["Untukmu"]));
   const [muted, setMuted] = useState(true);
   const scrollers = useRef(new Map<FeedTab, HTMLDivElement>());
-  const mine = useMyPosts().filter((p) => p.status === "published" && p.media);
+  const myPosts = useMyPosts().filter((p) => p.status === "published" && p.media);
+  const mine = topBar ? [] : myPosts;
   const feeds: Record<FeedTab, FeedItem[]> = { Teman: friends, Mengikuti: following, Untukmu: items };
   const index = FEED_TABS.indexOf(tab);
+  // Konten yang sedang tampil di tab Untukmu (untuk bar komentar).
+  const [active, setActive] = useState(0);
+  const activeItem = commentBar ? items[active - mine.length] : undefined;
 
   function changeTab(t: FeedTab) {
     // Ketuk tab yang sedang dibuka: kembali ke konten teratas.
@@ -132,8 +149,12 @@ export default function Feed({ items, following = [], friends = [], me, catalog 
 
   return (
     <div className="relative flex h-full flex-col bg-media-black md:bg-canvas">
-      <FeedTopBar tab={tab} onTabChange={changeTab} />
-      <PeluangKreator />
+      {topBar ?? (
+        <>
+          <FeedTopBar tab={tab} onTabChange={changeTab} />
+          <PeluangKreator />
+        </>
+      )}
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div
           className="flex h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
@@ -153,6 +174,7 @@ export default function Feed({ items, following = [], friends = [], me, catalog 
                     visible={visible}
                     muted={muted}
                     onToggleMute={() => setMuted((m) => !m)}
+                    onActiveChange={t === "Untukmu" ? setActive : undefined}
                     scrollerRef={(el) => {
                       if (el) scrollers.current.set(t, el);
                       else scrollers.current.delete(t);
@@ -164,6 +186,7 @@ export default function Feed({ items, following = [], friends = [], me, catalog 
           })}
         </div>
       </div>
+      {activeItem && <CommentBar key={activeItem.id} item={activeItem} me={me} />}
     </div>
   );
 }
