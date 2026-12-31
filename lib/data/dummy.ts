@@ -1,4 +1,4 @@
-import type { Creator, EarningEntry, Earnings, Notification, Post, Product } from "@/lib/types";
+import type { Creator, EarningEntry, Earnings, Notification, Post, Product, RawComment } from "@/lib/types";
 import type { Barcode } from "@/lib/unggah/rules";
 
 // Semua data di file ini adalah DUMMY untuk prototype (PRD Fase 1).
@@ -114,6 +114,46 @@ export const creators: Creator[] = [
     following: 301,
     likes: 6400,
   },
+  {
+    username: "dewi.renang",
+    displayName: "Dewi Renang",
+    bio: "Pelatih renang anak & dewasa di Surabaya 🏊",
+    followers: 9200,
+    following: 410,
+    likes: 31000,
+  },
+  {
+    username: "andi.futsal",
+    displayName: "Andi Futsal",
+    bio: "Kapten tim futsal kantor, main tiap Kamis malam ⚽",
+    followers: 3600,
+    following: 520,
+    likes: 11800,
+  },
+  {
+    username: "putri.tenis",
+    displayName: "Putri Tenis",
+    bio: "Tenis meja & lapangan, apa aja asal keringetan 🎾",
+    followers: 2500,
+    following: 380,
+    likes: 7300,
+  },
+  {
+    username: "bayu.mancing",
+    displayName: "Bayu Mancing",
+    bio: "Mancing laut tiap akhir pekan, Pantai Utara 🎣",
+    followers: 910,
+    following: 270,
+    likes: 2900,
+  },
+  {
+    username: "sinta.foto",
+    displayName: "Sinta Foto",
+    bio: "Fotografer komunitas lari & sepeda 📸",
+    followers: 450,
+    following: 600,
+    likes: 1500,
+  },
 ];
 
 export const posts: Post[] = [
@@ -124,6 +164,7 @@ export const posts: Post[] = [
     caption:
       "Ternyata begini cara Regarmarket memastikan pesanan siap dikirim 📦 Jersey mancing pesananku juga lewat proses ini sebelum sampai rumah! #regarsport #mancing",
     productCodes: ["DSSBLM281588"],
+    segmentId: "hobi--memancing",
     likes: 12400,
     comments: 318,
     saves: 1020,
@@ -139,6 +180,7 @@ export const posts: Post[] = [
     caption:
       "3 ide apparel untuk meriahkan momen Nataru! Pilih model dan desain yang paling sesuai gayamu 🎄 #nataru #regarmarket",
     productCodes: ["DSSBLM280378"],
+    segmentId: "event--peringatan-hari-besar",
     likes: 48200,
     comments: 1250,
     saves: 5300,
@@ -158,6 +200,67 @@ export const posts: Post[] = [
     saves: 240,
     shares: 35,
   },
+];
+
+/** Konten tambahan yang hanya tampil di Jelajahi (belum masuk Beranda). */
+export const explorePosts: Post[] = [
+  { id: "jel-1", creator: "rina.run", media: { kind: "carousel", images: ["/media/runwear-lekbong.png"] }, caption: "Jersey baru buat race 10K bulan depan, adem banget dipakai lari pagi 🏃‍♀️ #larikomunitas #regarsport", productCodes: ["DSSBLMOB276213"], segmentId: "olahraga--lari", likes: 2840, comments: 64, saves: 190, shares: 22 },
+  { id: "jel-2", creator: "tim.voli.garuda", media: { kind: "carousel", images: ["/media/jersey-voli-1.jpeg", "/media/jersey-voli-2.jpeg"] }, caption: "Seragam tim voli putri kami sudah jadi! Warnanya pas sama logo klub 🏐 #voli #regarsport", productCodes: [], segmentId: "olahraga--voli", likes: 5120, comments: 140, saves: 410, shares: 58 },
+  { id: "jel-3", creator: "raka.basket", media: { kind: "carousel", images: ["/media/toser-dvn.png"] }, caption: "Jersey basket buat liga antar kampung, nomor punggung custom semua 🏀 #basket", productCodes: ["DSSBLM280378"], segmentId: "olahraga--basket", likes: 3970, comments: 92, saves: 260, shares: 31 },
+  { id: "jel-4", creator: "ayu.badminton", media: { kind: "video", src: "/media/video-2.mp4" }, caption: "Latihan rutin Sabtu pagi bareng klub, jersey kembaran biar makin kompak 🏸 #bulutangkis", productCodes: [], segmentId: "olahraga--bulu-tangkis", likes: 2210, comments: 47, saves: 120, shares: 14 },
+  { id: "jel-5", creator: "fajar.trail", media: { kind: "carousel", images: ["/media/jersey-devens-thumb.jpeg"] }, caption: "Siap sepak bola sore bareng anak kompleks ⚽ Desain jersey kami pilih lewat voting grup #sepakbola #regarsport", productCodes: ["DSSBLM281588"], segmentId: "olahraga--sepak-bola", likes: 6730, comments: 210, saves: 520, shares: 77 },
+  { id: "jel-6", creator: "gowes.bandung", media: { kind: "video", src: "/media/video-1.mp4" }, caption: "Gowes Minggu pagi rute Lembang, jersey komunitas baru pertama kali dipakai 🚴 #gowes #bersepeda", productCodes: [], segmentId: "olahraga--bersepeda", likes: 4380, comments: 118, saves: 300, shares: 45 },
+  { id: "jel-7", creator: "budi.sepeda", media: { kind: "carousel", images: ["/media/verywell-dvn.png"] }, caption: "Jersey futsal kantor akhirnya datang, siap turnamen antar divisi 🔥 #futsal", productCodes: ["DSSBLM281588"], segmentId: "olahraga--futsal", likes: 1890, comments: 38, saves: 95, shares: 12 },
+  { id: "jel-8", creator: "nadia.yoga", media: { kind: "carousel", images: ["/media/jersey-voli-2.jpeg"] }, caption: "Kaos renang klub anak-anak, bahannya cepat kering 🏊 #renang", productCodes: [], segmentId: "olahraga--renang", likes: 1540, comments: 29, saves: 80, shares: 9 },
+  { id: "jel-9", creator: "rina.run", media: { kind: "video", src: "/media/video-2.mp4" }, caption: "Recap fun run komunitas kemarin, 120 pelari pakai jersey yang sama 💪 #larikomunitas", productCodes: ["DSSBLM184866"], segmentId: "olahraga--lari", likes: 8150, comments: 260, saves: 640, shares: 102 },
+  { id: "jel-10", creator: "raka.basket", media: { kind: "carousel", images: ["/media/toser-dvn.png", "/media/verywell-dvn.png"] }, caption: "Dua pilihan desain jersey tim, kalian pilih yang mana? 🏀 #basket #regarsport", productCodes: ["DSSBLM280378"], segmentId: "olahraga--basket", likes: 2630, comments: 175, saves: 140, shares: 20 },
+  { id: "jel-11", creator: "dimas.mancing", media: { kind: "carousel", images: ["/media/jersey-devens-thumb.jpeg"] }, caption: "Jersey mancing anti UV buat lomba di waduk minggu depan 🎣 #mancing", productCodes: ["DSSBLM166325"], segmentId: "hobi--memancing", likes: 3320, comments: 81, saves: 210, shares: 27 },
+  { id: "jel-12", creator: "gowes.bandung", media: { kind: "carousel", images: ["/media/jersey-voli-1.jpeg"] }, caption: "Kaos komunitas sepeda edisi ulang tahun ke-5 🎉 #gowes", productCodes: [], segmentId: "komunitas--sepeda", likes: 2470, comments: 56, saves: 130, shares: 18 },
+  { id: "jel-13", creator: "lina.senam", media: { kind: "video", src: "/media/video-1.mp4" }, caption: "Senam pagi lomba 17-an kompleks, kostum kembaran ibu-ibu 💃 #senam", productCodes: [], segmentId: "event--lomba", likes: 3060, comments: 99, saves: 150, shares: 40 },
+];
+
+/** Komentar contoh per konten. Penulis bisa kreator terdaftar atau penonton biasa. */
+export const commentThreads: Record<string, RawComment[]> = {
+  "post-1": [
+    { id: "c1-1", author: "andre.k", text: "Proses QC-nya rapi banget, pantes jersey mancingku awet 👍", time: "2 jam", likes: 48, replies: [
+      { id: "c1-1a", author: "dimas.mancing", text: "Betul bang, jahitannya juga kuat dipakai di laut", time: "1 jam", likes: 12 },
+    ] },
+    { id: "c1-2", author: "bayu.mancing", text: "Minimal order berapa pcs kak buat komunitas?", time: "3 jam", likes: 21, replies: [
+      { id: "c1-2a", author: "dimas.mancing", text: "Bisa satuan kok, cek keranjang di bawah video ya", time: "3 jam", likes: 9 },
+      { id: "c1-2b", author: "bayu.mancing", text: "Siap, makasih infonya!", time: "2 jam", likes: 2 },
+    ] },
+    { id: "c1-3", author: "mega_putri", text: "Packing-nya niat 😍", time: "5 jam", likes: 15 },
+  ],
+  "post-2": [
+    { id: "c2-1", author: "rina.run", text: "Yang maroon cakep banget buat seragam keluarga pas Natal 🎄", time: "1 jam", likes: 132, replies: [
+      { id: "c2-1a", author: "regarsport_official", text: "Bisa custom nama per anggota keluarga juga kak 🙌", time: "45 mnt", likes: 40 },
+    ] },
+    { id: "c2-2", author: "yoga.pratama", text: "Kemeja hijaunya ada ukuran anak?", time: "2 jam", likes: 57, replies: [
+      { id: "c2-2a", author: "regarsport_official", text: "Ada kak, mulai ukuran 2 tahun", time: "2 jam", likes: 18 },
+    ] },
+    { id: "c2-3", author: "lina.senam", text: "Udah pesen buat arisan ibu-ibu, ditunggu ya min!", time: "4 jam", likes: 33 },
+    { id: "c2-4", author: "andre.k", text: "Lengan panjangnya adem nggak kak dipakai siang?", time: "6 jam", likes: 11 },
+  ],
+  "post-3": [
+    { id: "c3-1", author: "rina.run", text: "Minggu depan ikut ya kak! Start di mana?", time: "1 jam", likes: 24, replies: [
+      { id: "c3-1a", author: "sari.lari", text: "Di GBK pintu 5 jam 5.30, ditunggu ya!", time: "50 mnt", likes: 8 },
+    ] },
+    { id: "c3-2", author: "fajar.trail", text: "Warnanya ngejreng, gampang dicari di keramaian 🔥", time: "3 jam", likes: 17 },
+    { id: "c3-3", author: "nadia.yoga", text: "Bahannya beneran nggak gerah? Mau bikin buat kelas yoga", time: "1 hari", likes: 6 },
+  ],
+  "jel-3": [
+    { id: "cj3-1", author: "andi.futsal", text: "Nomor punggungnya rapi, sablon apa bordir bang?", time: "2 jam", likes: 14, replies: [
+      { id: "cj3-1a", author: "raka.basket", text: "Sublim full bang, nggak luntur", time: "1 jam", likes: 5 },
+    ] },
+    { id: "cj3-2", author: "yoga.pratama", text: "Semangat liganya! 🏀", time: "4 jam", likes: 7 },
+  ],
+};
+
+/** Komentar umum untuk konten yang belum punya contoh khusus. */
+export const genericComments: RawComment[] = [
+  { id: "g-1", author: "mega_putri", text: "Keren banget jerseynya! 🔥", time: "1 jam", likes: 18 },
+  { id: "g-2", author: "andre.k", text: "Bikin di mana kak? Mau pesan buat tim juga", time: "3 jam", likes: 9 },
+  { id: "g-3", author: "yoga.pratama", text: "Warnanya mantap, kompak semua 👏", time: "1 hari", likes: 4 },
 ];
 
 export const currentUsername = "sari.lari";

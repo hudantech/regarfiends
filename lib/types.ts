@@ -45,9 +45,19 @@ export type Post = {
   categoryId?: string;
 };
 
+/** Komentar mentah di data: penulis berupa username. */
+export type RawComment = { id: string; author: string; text: string; time: string; likes: number; replies?: RawComment[] };
+
+export type CommentAuthor = Pick<Creator, "username" | "displayName" | "verified">;
+
+/** Komentar siap tampil; balasan hanya satu tingkat. */
+export type CommentItem = { id: string; author: CommentAuthor; text: string; time: string; likes: number; replies: CommentItem[] };
+
 export type FeedItem = Omit<Post, "creator" | "productCodes"> & {
   creator: Creator;
   products: Product[];
+  /** Komentar konten (contoh); komentar baru pengguna disimpan terpisah di perangkat. */
+  thread?: CommentItem[];
 };
 
 export type Notification = {

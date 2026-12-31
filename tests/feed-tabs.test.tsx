@@ -63,3 +63,11 @@ test("a floating button offers the creator opportunity and links to Perjalanan k
   render(<Feed items={feed} following={following} friends={friends} me={me} catalog={catalog} />);
   expect(screen.getByRole("link", { name: "Unggah konten, dapatkan royalti" })).toHaveAttribute("href", "/perjalanan-kreator");
 });
+
+test("Beranda has no comment bar; a viewer with commentBar shows one for the first post", () => {
+  const { unmount } = render(<Feed items={feed} following={following} friends={friends} me={me} catalog={catalog} />);
+  expect(screen.queryByRole("button", { name: /^Tambahkan komentar/ })).toBeNull();
+  unmount();
+  render(<Feed items={feed} me={me} catalog={catalog} topBar={<header />} commentBar />);
+  expect(screen.getByRole("button", { name: `Tambahkan komentar untuk konten @${feed[0].creator.username}` })).toBeInTheDocument();
+});
