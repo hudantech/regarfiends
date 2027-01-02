@@ -8,17 +8,18 @@ import FollowButton from "@/components/profil/FollowButton";
 import PostTile from "@/components/profil/PostTile";
 import ShareProfileButton from "@/components/profil/ShareProfileButton";
 import Avatar from "@/components/ui/Avatar";
-import { getCreatorProfile, getCreators, getCurrentUsername } from "@/lib/data";
+import { getCreatorProfile } from "@/lib/data";
+import { getStaticUsernames } from "@/lib/data/halaman";
 import { formatCount } from "@/lib/format";
 
 // Profil publik kreator lain. Terbuka untuk semua; tombol Ikuti meminta masuk bila belum.
 
-export async function generateStaticParams() {
-  return (await getCreators()).map((c) => ({ username: c.username }));
+export function generateStaticParams() {
+  return getStaticUsernames().map((username) => ({ username }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
-  const profile = await getCreatorProfile((await params).username);
+  const profile = await getCreatorProfile(decodeURIComponent((await params).username));
   if (!profile) return {};
   const { creator } = profile;
   return { title: `${creator.displayName} (@${creator.username}) · Regarfriends`, description: creator.bio };
@@ -45,10 +46,9 @@ function Header({ username }: { username?: string }) {
 }
 
 async function CreatorContent({ params }: Pick<PageProps<"/u/[username]">, "params">) {
-  const { username } = await params;
-  if (username === (await getCurrentUsername())) redirect("/profil");
-  const profile = await getCreatorProfile(username);
+  const profile = await getCreatorProfile(decodeURIComponent((await params).username));
   if (!profile) notFound();
+  if (profile.own) redirect("/profil");
   const { creator, posts, iFollow, followsMe } = profile;
   const stats = [
     { label: "Mengikuti", value: creator.following },
@@ -75,7 +75,7 @@ async function CreatorContent({ params }: Pick<PageProps<"/u/[username]">, "para
             </div>
           ))}
         </div>
-        <FollowButton username={creator.username} iFollow={iFollow} followsMe={followsMe} className="min-h-10 w-44" />
+        <FollowButton username={creator.username} iFollow={iFollow} followsMe={followsMe} live={creator.viewer !== undefined} className="min-h-10 w-44" />
         {creator.bio && <p className="max-w-[300px] text-center text-sm text-ink">{creator.bio}</p>}
       </div>
 

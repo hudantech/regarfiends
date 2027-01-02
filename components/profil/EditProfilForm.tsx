@@ -5,11 +5,12 @@ import { useRouter } from "next/navigation";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, Camera01 } from "@untitledui-pro/icons/line";
 import Avatar from "@/components/ui/Avatar";
+import { simpanProfil, type UbahProfil } from "@/lib/feed-actions";
 import { resizePhoto, saveProfileEdit, useProfileEdit, type ProfileEdit } from "@/lib/profile-edit";
 import { BIO_MAX, bioError, NAME_MAX, nameError, normalizeUsername, USERNAME_MAX, usernameError } from "@/lib/profile-rules";
 import type { Creator } from "@/lib/types";
 
-type Props = { creator: Creator; taken: string[] };
+type Props = { creator: Creator; taken: string[]; /** Simpan ke backend, bukan di perangkat. */ online?: boolean };
 
 function Field({
   label,
@@ -53,10 +54,11 @@ function Field({
 const inputBase =
   "w-full rounded-xl border bg-canvas px-3 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-regar-orange";
 
-/** Form Edit profil: foto, nama, username, bio. Disimpan di perangkat (prototipe). */
-export default function EditProfilForm({ creator, taken }: Props) {
-  const saved = useProfileEdit();
-  const initial: ProfileEdit = saved ?? { username: creator.username, displayName: creator.displayName, bio: creator.bio, photo: null };
+/** Form Edit profil: foto, nama, username, bio. Disimpan ke backend, atau di perangkat bila datanya dummy. */
+export default function EditProfilForm({ creator, taken, online = false }: Props) {
+  const edit = useProfileEdit();
+  const saved = online ? null : edit;
+  const initial: ProfileEdit = saved ?? { username: creator.username, displayName: creator.displayName, bio: creator.bio, photo: creator.avatar ?? null };
   // Mulai dari data tersimpan; setelah pengguna mengubah sesuatu, pakai isian form.
   const [draft, setDraft] = useState<ProfileEdit | null>(null);
   const form = draft ?? initial;
@@ -68,10 +70,15 @@ export default function EditProfilForm({ creator, taken }: Props) {
   const [touched, setTouched] = useState(false);
   const ids = { name: useId(), username: useId(), bio: useId() };
 
+  const [saving, setSaving] = useState(false);
+  /** Username yang ditolak backend karena sudah dipakai. */
+  const [rejected, setRejected] = useState<string[]>([]);
+
+  // Yang tidak diubah tidak diperiksa: nama dan username dari RegarMarket bisa saja di luar aturan ini.
   const errors = {
-    displayName: nameError(form.displayName),
-    username: usernameError(form.username, taken),
-    bio: bioError(form.bio),
+    displayName: form.displayName !== initial.displayName ? nameError(form.displayName) : null,
+    username: form.username !== initial.username ? usernameError(form.username, [...taken, ...rejected]) : null,
+    bio: form.bio !== initial.bio ? bioError(form.bio) : null,
   };
   const valid = !errors.displayName && !errors.username && !errors.bio;
   const changed =
@@ -88,10 +95,27 @@ export default function EditProfilForm({ creator, taken }: Props) {
     }
   }
 
+  /** Kirim yang berubah saja. Gagal: isian tetap ada, pesannya tampil. */
+  async function simpanOnline() {
+    const ubah: UbahProfil = {};
+    if (form.displayName !== initial.displayName) ubah.displayName = form.displayName;
+    if (form.username !== initial.username) ubah.username = form.username;
+    if (form.bio !== initial.bio) ubah.bio = form.bio;
+    if (form.photo !== initial.photo) ubah.photo = form.photo;
+    setPhotoError(null);
+    setSaving(true);
+    const hasil = await simpanProfil(ubah).catch(() => ({ ok: false as const, message: "Belum tersimpan. Periksa koneksimu.", status: undefined }));
+    setSaving(false);
+    if (hasil.ok) return router.push("/profil");
+    if (hasil.status === 409) setRejected((r) => [...r, form.username]);
+    else setPhotoError(hasil.message);
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setTouched(true);
-    if (!valid || !changed) return;
+    if (!valid || !changed || saving) return;
+    if (online) return void simpanOnline();
     saveProfileEdit({ ...form, displayName: form.displayName.trim(), bio: form.bio.trim() });
     router.push("/profil");
   }
@@ -202,7 +226,7 @@ export default function EditProfilForm({ creator, taken }: Props) {
       <div className="sticky bottom-0 mt-auto border-t border-hairline bg-canvas px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="submit"
-          disabled={!changed || !valid}
+          disabled={!changed || !valid || saving}
           className="flex min-h-12 w-full items-center justify-center rounded-md bg-regar-orange text-[15px] font-semibold text-on-media active:bg-regar-orange-pressed disabled:bg-surface-chip disabled:text-ink-muted"
         >
           Simpan

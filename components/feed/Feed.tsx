@@ -153,7 +153,7 @@ export default function Feed({ items, following = NONE, friends = NONE, cursors,
   const index = FEED_TABS.indexOf(tab);
   // Konten yang sedang tampil di tab Untukmu (untuk bar komentar).
   const [active, setActive] = useState(0);
-  const activeItem = commentBar ? items[active - mine.length] : undefined;
+  const activeItem = commentBar ? feeds.Untukmu[active - mine.length] : undefined;
 
   function changeTab(t: FeedTab) {
     // Ketuk tab yang sedang dibuka: kembali ke konten teratas.

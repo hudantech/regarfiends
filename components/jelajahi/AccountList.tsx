@@ -22,7 +22,7 @@ export default function AccountList({ items }: { items: FollowEntry[] }) {
               <span className="truncate text-xs text-ink-muted">@{creator.username}</span>
             </div>
           </Link>
-          <FollowButton username={creator.username} iFollow={iFollow} followsMe={followsMe} className="min-h-9 w-24 shrink-0" />
+          <FollowButton username={creator.username} iFollow={iFollow} followsMe={followsMe} live={creator.viewer !== undefined} className="min-h-9 w-24 shrink-0" />
         </li>
       ))}
     </ul>

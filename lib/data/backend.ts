@@ -1,7 +1,7 @@
 import { api, ApiError } from "@/lib/api";
 import type { StoredPost } from "@/lib/my-posts/store";
 import { formatSelang } from "@/lib/format";
-import type { Creator, FeedItem, FeedPage, FeedTab, FollowEntry, Notification, Product } from "@/lib/types";
+import type { Creator, FeedItem, FeedPage, FeedTab, FollowEntry, KomentarPage, Notification, Product } from "@/lib/types";
 
 // Data dari backend Express. Dipakai lewat lib/data/index.ts dan lib/data/halaman.ts, tidak langsung dari komponen.
 
@@ -25,6 +25,35 @@ export async function getFeed(): Promise<FeedItem[]> {
 
 export async function getPost(id: string): Promise<FeedItem | undefined> {
   return bilaAda(api<FeedItem>(`/v1/posts/${encodeURIComponent(id)}`));
+}
+
+const lanjutan = (cursor?: string) => (cursor ? `?${new URLSearchParams({ cursor })}` : "");
+
+export async function getKomentar(postId: string, cursor?: string): Promise<KomentarPage> {
+  return api<KomentarPage>(`/v1/posts/${encodeURIComponent(postId)}/comments${lanjutan(cursor)}`);
+}
+
+export async function getBalasan(komentarId: string, cursor?: string): Promise<KomentarPage> {
+  return api<KomentarPage>(`/v1/comments/${encodeURIComponent(komentarId)}/replies${lanjutan(cursor)}`);
+}
+
+/** Konten yang punya segmen, untuk tab kategori di Jelajahi. */
+export async function getJelajah(): Promise<FeedItem[]> {
+  return (await api<{ items: FeedItem[] }>("/v1/jelajah")).items;
+}
+
+export async function cariKonten(q: string): Promise<FeedItem[]> {
+  return (await api<{ items: FeedItem[] }>(`/v1/cari?${new URLSearchParams({ q })}`)).items;
+}
+
+export async function cariAkun(q: string): Promise<FollowEntry[]> {
+  return (await api<{ items: FollowEntry[] }>(`/v1/cari?${new URLSearchParams({ q, jenis: "akun" })}`)).items;
+}
+
+export type ProfilKreator = FollowEntry & { posts: FeedItem[]; /** Profil pengguna saat ini sendiri. */ own: boolean };
+
+export async function getProfil(username: string): Promise<ProfilKreator | undefined> {
+  return bilaAda(api<ProfilKreator>(`/v1/users/${encodeURIComponent(username)}`));
 }
 
 export async function getCreators(): Promise<Creator[]> {

@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Feed from "@/components/feed/Feed";
 import SearchFeedTopBar from "@/components/nav/SearchFeedTopBar";
-import { getCatalog, getCurrentUser, getExploreFeed } from "@/lib/data";
-import { searchPosts } from "@/lib/search-posts";
+import { cariKonten } from "@/lib/data";
+import { getTontonanProps } from "@/lib/data/halaman";
 
 // Tontonan konten dari hasil pencarian: konten yang diketuk tampil pertama, lalu hasil lainnya.
 
@@ -25,10 +25,9 @@ async function SearchFeed({ searchParams }: Pick<PageProps<"/jelajahi/cari/lihat
   const query = first(sp.q)?.trim() ?? "";
   const id = first(sp.id);
   if (!query) redirect("/jelajahi");
-  const [feed, { creator }, catalog] = await Promise.all([getExploreFeed(), getCurrentUser(), getCatalog()]);
-  const results = searchPosts(feed, query);
+  const [results, props] = await Promise.all([cariKonten(query), getTontonanProps()]);
   if (results.length === 0) redirect(`/jelajahi/cari?q=${encodeURIComponent(query)}`);
   const picked = results.find((p) => p.id === id);
   const items = picked ? [picked, ...results.filter((p) => p !== picked)] : results;
-  return <Feed items={items} me={creator} catalog={catalog} topBar={<SearchFeedTopBar query={query} back={`/jelajahi/cari?q=${encodeURIComponent(query)}`} />} commentBar />;
+  return <Feed items={items} {...props} topBar={<SearchFeedTopBar query={query} back={`/jelajahi/cari?q=${encodeURIComponent(query)}`} />} commentBar />;
 }

@@ -7,8 +7,7 @@ import AccountList from "@/components/jelajahi/AccountList";
 import PostGrid from "@/components/jelajahi/PostGrid";
 import SearchBox from "@/components/jelajahi/SearchBox";
 import BackButton from "@/components/nav/BackButton";
-import { getExploreFeed, searchCreators } from "@/lib/data";
-import { searchPosts } from "@/lib/search-posts";
+import { cariKonten, searchCreators } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Hasil pencarian · Regarfriends" };
 
@@ -92,7 +91,7 @@ async function Results({ searchParams }: { searchParams: SP }) {
 }
 
 async function ContentResults({ query }: { query: string }) {
-  const posts = searchPosts(await getExploreFeed(), query);
+  const posts = await cariKonten(query);
   if (posts.length === 0) return <Empty Icon={SearchLg} query={query} hint="Coba kata kunci lain, nama produk, atau #tagar." />;
   return (
     <>

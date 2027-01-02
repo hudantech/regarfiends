@@ -11,7 +11,8 @@ import CommentSheet from "./CommentSheet";
 /** Bar "Tambahkan komentar…" di bawah tontonan; membuka sheet komentar dengan kolom tulis aktif. */
 export default function CommentBar({ item, me }: { item: FeedItem; me: CommentAuthor }) {
   const signedOut = useSignedOut();
-  const edit = useProfileEdit();
+  const saved = useProfileEdit();
+  const edit = item.viewer ? null : saved;
   const [open, setOpen] = useState(false);
   const [askLogin, setAskLogin] = useState(false);
   const author = edit ? { ...me, displayName: edit.displayName } : me;

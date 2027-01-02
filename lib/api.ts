@@ -48,7 +48,8 @@ export async function api<T>(path: string, method: "GET" | "POST" | "PUT" | "DEL
   const res = await kirim(path, {
     method,
     signal: AbortSignal.timeout(10_000),
-    ...(body === undefined ? {} : { body: JSON.stringify(body), headers: { "content-type": "application/json" } }),
+    // FormData menentukan content-type-nya sendiri.
+    ...(body === undefined ? {} : body instanceof FormData ? { body } : { body: JSON.stringify(body), headers: { "content-type": "application/json" } }),
   });
   return (res.status === 204 ? undefined : await res.json()) as T;
 }

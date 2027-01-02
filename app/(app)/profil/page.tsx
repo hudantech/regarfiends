@@ -36,6 +36,8 @@ async function ProfilContent() {
   }
 
   const { creator, posts, liked, drafts, earnings } = await getCurrentUser();
+  // Dari backend, data akunnya selalu yang terbaru; perubahan di perangkat hanya untuk data dummy.
+  const online = drafts !== undefined;
   const stats = [
     { label: "Mengikuti", value: creator.following, href: "/profil/mengikuti" },
     { label: "Pengikut", value: creator.followers, href: "/profil/pengikut" },
@@ -45,7 +47,7 @@ async function ProfilContent() {
   return (
     <>
       <PageTopBar
-        title={<MyUsername fallback={creator.username} />}
+        title={<MyUsername fallback={creator.username} online={online} />}
         right={
           <div className="-mr-2 flex items-center">
             <Link href="/profil/edit" aria-label="Edit profil" title="Edit profil" className="flex size-11 items-center justify-center text-ink">
@@ -62,7 +64,7 @@ async function ProfilContent() {
       />
       <div className="flex flex-col items-center gap-3 px-4 pt-2">
         {/* Foto + nama tampilan sebagai satu kelompok; username sudah jadi judul header. */}
-        <MyIdentity creator={creator} />
+        <MyIdentity creator={creator} online={online} />
         <div className="flex gap-8">
           {stats.map((s) => {
             const body = (
@@ -91,7 +93,7 @@ async function ProfilContent() {
             Bagikan profil
           </button>
         </div>
-        <MyBio fallback={creator.bio} />
+        <MyBio fallback={creator.bio} online={online} />
       </div>
 
       <div className="px-4 py-4">

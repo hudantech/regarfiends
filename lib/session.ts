@@ -2,6 +2,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { api, apiAktif, bacaToken, SESSION_COOKIE } from "@/lib/api";
+import type { CommentAuthor } from "@/lib/types";
 
 export type Sesi = { token: string; maxAge: number };
 
@@ -16,19 +17,25 @@ export async function simpanSesi(sesi: Sesi) {
   });
 }
 
+/** Akun pemilik sesi di backend; null untuk tamu. Diminta sekali per permintaan halaman. */
+export const getAkun = cache(async (): Promise<CommentAuthor | null> => {
+  if (!apiAktif() || !(await bacaToken())) return null;
+  try {
+    const akun = await api<CommentAuthor | { username: null }>("/v1/sesi");
+    return akun.username === null ? null : akun;
+  } catch (error) {
+    unstable_rethrow(error); // Sinyal prerender milik Next, bukan galat.
+    // Backend mati: halaman menampilkan galatnya sendiri saat mengambil data.
+    console.error(error);
+    return null;
+  }
+});
+
 /**
  * Sudah masuk? Dengan backend, tokennya diperiksa ke sana (sekali per permintaan halaman).
  * Tanpa backend sesinya tiruan: cukup ada cookie.
  */
 export const isSignedIn = cache(async (): Promise<boolean> => {
-  const token = await bacaToken();
-  if (!token || !apiAktif()) return token !== null;
-  try {
-    return (await api<{ username: string | null }>("/v1/sesi")).username !== null;
-  } catch (error) {
-    unstable_rethrow(error); // Sinyal prerender milik Next, bukan galat.
-    // Backend mati: halaman menampilkan galatnya sendiri saat mengambil data.
-    console.error(error);
-    return false;
-  }
+  if (!apiAktif()) return (await bacaToken()) !== null;
+  return (await getAkun()) !== null;
 });

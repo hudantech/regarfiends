@@ -1,6 +1,6 @@
 import { apiAktif } from "@/lib/api";
-import { isSignedIn } from "@/lib/session";
-import type { FeedPage, FeedTab, Notification } from "@/lib/types";
+import { getAkun, isSignedIn } from "@/lib/session";
+import type { Creator, FeedPage, FeedTab, Notification } from "@/lib/types";
 import type { Catalog } from "@/lib/unggah/rules";
 import * as backend from "./backend";
 import * as dummy from "./dummy";
@@ -14,14 +14,28 @@ export async function getFeedPage(tab: FeedTab, cursor?: string): Promise<FeedPa
   return { items: await { untukmu: getFeed, mengikuti: getFollowingFeed, teman: getFriendsFeed }[tab]() };
 }
 
+/** Pengguna saat ini sebagai penulis komentar. Untuk tamu isinya tidak pernah tampil. */
+async function getSaya(): Promise<Creator> {
+  if (!apiAktif()) return dummy.creators.find((c) => c.username === dummy.currentUsername)!;
+  const akun = (await getAkun()) ?? { username: "kamu", displayName: "Kamu" };
+  return { bio: "", followers: 0, following: 0, likes: 0, ...akun };
+}
+
+/** Katalog hanya dipakai konten yang tersimpan di browser (data dummy). */
+const KATALOG_KOSONG: Catalog = { segments: [], categories: [], products: [], barcodes: [] };
+
+/** Pengguna dan katalog untuk <Feed> berisi daftar tetap: hasil cari dan kategori Jelajahi. */
+export async function getTontonanProps() {
+  return { me: await getSaya(), catalog: apiAktif() ? KATALOG_KOSONG : await getCatalog() };
+}
+
 /** Isi awal <Feed>: halaman pertama ketiga tab. `cursors` hanya ada bila datanya dari backend. */
 export async function getFeedProps() {
-  const [friends, following, untukmu] = await Promise.all([getFeedPage("teman"), getFeedPage("mengikuti"), getFeedPage("untukmu")]);
-  const lists = { items: untukmu.items, following: following.items, friends: friends.items, me: dummy.creators.find((c) => c.username === dummy.currentUsername)! };
-  // `me` dan katalog hanya untuk konten yang tersimpan di browser (data dummy).
+  const [friends, following, untukmu, me] = await Promise.all([getFeedPage("teman"), getFeedPage("mengikuti"), getFeedPage("untukmu"), getSaya()]);
+  const lists = { items: untukmu.items, following: following.items, friends: friends.items, me };
   if (!apiAktif()) return { ...lists, catalog: await getCatalog() };
   const cursors = { Teman: friends.nextCursor ?? null, Mengikuti: following.nextCursor ?? null, Untukmu: untukmu.nextCursor ?? null };
-  return { ...lists, cursors, catalog: { segments: [], categories: [], products: [], barcodes: [] } };
+  return { ...lists, cursors, catalog: KATALOG_KOSONG };
 }
 
 /**
@@ -38,6 +52,11 @@ export async function getNotifPage(): Promise<{ items: Notification[]; sampai?: 
 /** Konten yang halamannya disiapkan saat build; konten lain dirender saat dibuka. */
 export function getStaticPostIds(): string[] {
   return dummy.posts.map((p) => p.id);
+}
+
+/** Sama seperti getStaticPostIds, untuk profil kreator. */
+export function getStaticUsernames(): string[] {
+  return dummy.creators.map((c) => c.username);
 }
 
 /**

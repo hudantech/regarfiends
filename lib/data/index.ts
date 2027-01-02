@@ -1,7 +1,9 @@
+import { cache } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { apiAktif } from "@/lib/api";
 import type { StoredPost } from "@/lib/my-posts/store";
 import type { CommentAuthor, CommentItem, Creator, EarningEntry, Earnings, FeedItem, FollowEntry, Notification, Post, Product, RawComment } from "@/lib/types";
+import { searchPosts } from "@/lib/search-posts";
 import type { Catalog } from "@/lib/unggah/rules";
 import * as backend from "./backend";
 import { catalogProducts } from "./catalog-products";
@@ -10,7 +12,7 @@ import { productMotifs } from "./product-motifs";
 import taxonomy from "./taxonomy.json";
 
 // Satu-satunya pintu ke data. Dengan API_URL dan API_KEY datanya dari backend (backend.ts), tanpa itu dummy.
-// Yang masih selalu dummy: penghasilan dan barcode packing.
+// Yang masih selalu dummy: barcode packing. Penghasilan belum ada di backend, jadi akun asli melihat Rp0.
 
 const withMotif = (p: Product): Product => (productMotifs[p.code] ? { ...p, motif: productMotifs[p.code] } : p);
 const feedProducts: Product[] = dummy.products.map(withMotif);
@@ -49,7 +51,14 @@ export async function getFeed(): Promise<FeedItem[]> {
 
 /** Konten untuk Jelajahi: feed Beranda ditambah konten khusus Jelajahi. */
 export async function getExploreFeed(): Promise<FeedItem[]> {
+  if (apiAktif()) return backend.getJelajah();
   return [...dummy.posts, ...dummy.explorePosts].map(toFeedItem);
+}
+
+/** Hasil pencarian konten: caption, kreator, dan produknya. */
+export async function cariKonten(query: string): Promise<FeedItem[]> {
+  if (apiAktif()) return backend.cariKonten(query);
+  return searchPosts(await getExploreFeed(), query);
 }
 
 /** Data dummy untuk tab Mengikuti: konten dari akun yang diikuti pengguna saat ini. */
@@ -81,20 +90,15 @@ export async function getFollowers(): Promise<FollowEntry[]> {
 export async function searchCreators(query: string): Promise<FollowEntry[]> {
   const q = query.trim().toLowerCase();
   if (!q) return [];
+  if (apiAktif()) return backend.cariAkun(query.trim());
   return (await getCreators())
     .filter((c) => c.username.toLowerCase().includes(q) || c.displayName.toLowerCase().includes(q))
     .map((c) => ({ creator: c, iFollow: dummy.followingUsernames.includes(c.username), followsMe: dummy.followerUsernames.includes(c.username) }));
 }
 
-/** Username akun yang sedang masuk (prototipe: satu akun demo). */
-export async function getCurrentUsername(): Promise<string> {
-  return dummy.currentUsername;
-}
-
-/** Profil publik kreator lain: data akun, kontennya, dan hubungan ikut-mengikuti dengan pengguna saat ini. */
-export async function getCreatorProfile(
-  username: string,
-): Promise<{ creator: Creator; posts: FeedItem[]; iFollow: boolean; followsMe: boolean } | undefined> {
+/** Profil publik kreator: data akun, kontennya, dan hubungan ikut-mengikuti dengan pengguna saat ini. */
+export const getCreatorProfile = cache(async (username: string): Promise<backend.ProfilKreator | undefined> => {
+  if (apiAktif()) return backend.getProfil(username);
   const creator = dummy.creators.find((c) => c.username === username);
   if (!creator) return undefined;
   return {
@@ -102,8 +106,12 @@ export async function getCreatorProfile(
     posts: dummy.posts.filter((p) => p.creator === username).map(toFeedItem),
     iFollow: dummy.followingUsernames.includes(username),
     followsMe: dummy.followerUsernames.includes(username),
+    own: username === dummy.currentUsername,
   };
-}
+});
+
+/** Backend belum mencatat komisi: lebih baik nol daripada angka contoh di akun asli. */
+const NOL: Earnings = { monthTotal: 0, pending: 0, withdrawable: 0, inTransfer: 0 };
 
 /** Satu konten dari feed server; undefined bila tidak ada. */
 export async function getPost(id: string): Promise<FeedItem | undefined> {
@@ -125,7 +133,7 @@ export async function getCurrentUser(): Promise<{
   /** Draf di backend; undefined = draf disimpan di browser (data dummy). */
   drafts?: StoredPost[];
 }> {
-  if (apiAktif()) return { ...(await backend.getMe()), earnings: dummy.earnings };
+  if (apiAktif()) return { ...(await backend.getMe()), earnings: NOL };
   return {
     creator: findCreator(dummy.currentUsername),
     posts: dummy.posts.filter((p) => p.creator === dummy.currentUsername).map(toFeedItem),
@@ -136,6 +144,7 @@ export async function getCurrentUser(): Promise<{
 
 /** Rincian saldo dan riwayat masuk/keluar milik pengguna saat ini (terbaru dulu). */
 export async function getEarningsDetail(): Promise<{ earnings: Earnings; history: EarningEntry[] }> {
+  if (apiAktif()) return { earnings: NOL, history: [] };
   return { earnings: dummy.earnings, history: dummy.earningHistory };
 }
 

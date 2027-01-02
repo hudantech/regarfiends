@@ -31,6 +31,8 @@ export type Creator = {
   bio: string;
   /** Alamat foto profil; tidak ada = tampil huruf pertama nama. */
   avatar?: string;
+  /** Username akun Regarmarket, untuk ref komisi; bisa beda dari `username`. Tidak ada = sama. */
+  ref?: string;
   followers: number;
   following: number;
   likes: number;
@@ -63,10 +65,27 @@ export type Post = {
 /** Komentar mentah di data: penulis berupa username. */
 export type RawComment = { id: string; author: string; text: string; time: string; likes: number; replies?: RawComment[] };
 
-export type CommentAuthor = Pick<Creator, "username" | "displayName" | "verified">;
+export type CommentAuthor = Pick<Creator, "username" | "displayName" | "verified" | "avatar">;
 
 /** Komentar siap tampil; balasan hanya satu tingkat. */
 export type CommentItem = { id: string; author: CommentAuthor; text: string; time: string; likes: number; replies: CommentItem[] };
+
+/** Komentar dari backend. `replies` = jumlah balasannya. */
+export type KomentarApi = {
+  id: string;
+  parentId: string | null;
+  username: string;
+  displayName: string;
+  avatar?: string;
+  verified: boolean;
+  body: string;
+  createdAt: string;
+  likes: number;
+  replies: number;
+  liked: boolean;
+  own: boolean;
+};
+export type KomentarPage = { items: KomentarApi[]; nextCursor: string | null; total?: number };
 
 export type FeedItem = Omit<Post, "creator" | "productCodes"> & {
   creator: Creator;
