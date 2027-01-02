@@ -1,7 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { apiAktif } from "@/lib/api";
 import type { StoredPost } from "@/lib/my-posts/store";
-import type { Creator, Earnings, FeedItem, FollowEntry, Notification, Post, Product } from "@/lib/types";
+import type { CommentAuthor, CommentItem, Creator, EarningEntry, Earnings, FeedItem, FollowEntry, Notification, Post, Product, RawComment } from "@/lib/types";
 import type { Catalog } from "@/lib/unggah/rules";
 import * as backend from "./backend";
 import { catalogProducts } from "./catalog-products";
@@ -22,10 +22,19 @@ function findCreator(username: string): Creator {
   return creator;
 }
 
+/** Penulis komentar: kreator terdaftar, atau penonton biasa (nama dari username). */
+function commentAuthor(username: string): CommentAuthor {
+  const c = dummy.creators.find((x) => x.username === username);
+  return c ? { username, displayName: c.displayName, verified: c.verified } : { username, displayName: username };
+}
+
+const toComment = (c: RawComment): CommentItem => ({ ...c, author: commentAuthor(c.author), replies: (c.replies ?? []).map(toComment) });
+
 function toFeedItem(post: Post): FeedItem {
   const { creator, productCodes, ...rest } = post;
   return {
     ...rest,
+    thread: (dummy.commentThreads[post.id] ?? dummy.genericComments).map(toComment),
     creator: findCreator(creator),
     products: productCodes
       .map((code) => allProducts.find((p) => p.code === code))
@@ -36,6 +45,11 @@ function toFeedItem(post: Post): FeedItem {
 export async function getFeed(): Promise<FeedItem[]> {
   if (apiAktif()) return backend.getFeed();
   return dummy.posts.map(toFeedItem);
+}
+
+/** Konten untuk Jelajahi: feed Beranda ditambah konten khusus Jelajahi. */
+export async function getExploreFeed(): Promise<FeedItem[]> {
+  return [...dummy.posts, ...dummy.explorePosts].map(toFeedItem);
 }
 
 /** Data dummy untuk tab Mengikuti: konten dari akun yang diikuti pengguna saat ini. */
@@ -61,6 +75,34 @@ export async function getFollowing(): Promise<FollowEntry[]> {
 export async function getFollowers(): Promise<FollowEntry[]> {
   if (apiAktif()) return backend.getFollows("pengikut");
   return dummy.followerUsernames.map((u) => ({ creator: findCreator(u), iFollow: dummy.followingUsernames.includes(u), followsMe: true }));
+}
+
+/** Cari akun lain berdasarkan username atau nama tampilan; pengikut terbanyak dulu. */
+export async function searchCreators(query: string): Promise<FollowEntry[]> {
+  const q = query.trim().toLowerCase();
+  if (!q) return [];
+  return (await getCreators())
+    .filter((c) => c.username.toLowerCase().includes(q) || c.displayName.toLowerCase().includes(q))
+    .map((c) => ({ creator: c, iFollow: dummy.followingUsernames.includes(c.username), followsMe: dummy.followerUsernames.includes(c.username) }));
+}
+
+/** Username akun yang sedang masuk (prototipe: satu akun demo). */
+export async function getCurrentUsername(): Promise<string> {
+  return dummy.currentUsername;
+}
+
+/** Profil publik kreator lain: data akun, kontennya, dan hubungan ikut-mengikuti dengan pengguna saat ini. */
+export async function getCreatorProfile(
+  username: string,
+): Promise<{ creator: Creator; posts: FeedItem[]; iFollow: boolean; followsMe: boolean } | undefined> {
+  const creator = dummy.creators.find((c) => c.username === username);
+  if (!creator) return undefined;
+  return {
+    creator,
+    posts: dummy.posts.filter((p) => p.creator === username).map(toFeedItem),
+    iFollow: dummy.followingUsernames.includes(username),
+    followsMe: dummy.followerUsernames.includes(username),
+  };
 }
 
 /** Satu konten dari feed server; undefined bila tidak ada. */
@@ -90,6 +132,11 @@ export async function getCurrentUser(): Promise<{
     liked: dummy.posts.filter((p) => dummy.likedPostIds.includes(p.id)).map(toFeedItem),
     earnings: dummy.earnings,
   };
+}
+
+/** Rincian saldo dan riwayat masuk/keluar milik pengguna saat ini (terbaru dulu). */
+export async function getEarningsDetail(): Promise<{ earnings: Earnings; history: EarningEntry[] }> {
+  return { earnings: dummy.earnings, history: dummy.earningHistory };
 }
 
 /** Kreator lain (bukan pengguna saat ini), paling banyak pengikut lebih dulu. */

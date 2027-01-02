@@ -60,6 +60,14 @@ export type Post = {
   categoryId?: string;
 };
 
+/** Komentar mentah di data: penulis berupa username. */
+export type RawComment = { id: string; author: string; text: string; time: string; likes: number; replies?: RawComment[] };
+
+export type CommentAuthor = Pick<Creator, "username" | "displayName" | "verified">;
+
+/** Komentar siap tampil; balasan hanya satu tingkat. */
+export type CommentItem = { id: string; author: CommentAuthor; text: string; time: string; likes: number; replies: CommentItem[] };
+
 export type FeedItem = Omit<Post, "creator" | "productCodes"> & {
   creator: Creator;
   products: Product[];
@@ -67,6 +75,8 @@ export type FeedItem = Omit<Post, "creator" | "productCodes"> & {
   cover?: Cover & { src?: string };
   /** Hanya ada bila kontennya dari backend: hubungan pengguna saat ini dengan konten ini. */
   viewer?: { liked: boolean; saved: boolean; following: boolean; own: boolean };
+  /** Komentar konten (contoh); komentar baru pengguna disimpan terpisah di perangkat. */
+  thread?: CommentItem[];
 };
 
 export type FeedPage = { items: FeedItem[]; /** Tidak ada = data dummy. */ nextCursor?: string | null };
@@ -89,4 +99,22 @@ export type Earnings = {
   withdrawable: number;
   /** Komisi yang sedang dalam proses transfer ke rekening kreator. */
   inTransfer: number;
+};
+
+/**
+ * Satu baris riwayat saldo. Masuk: komisi dari pesanan yang sudah valid. Keluar: penarikan ke rekening atau komisi yang batal.
+ * Komisi yang masih tertahan belum menjadi saldo, jadi tidak tercatat di riwayat.
+ * amount selalu positif; arah ditentukan `direction`.
+ */
+export type EarningEntry = {
+  id: string;
+  direction: "in" | "out";
+  kind: "komisi" | "penarikan" | "batal";
+  title: string;
+  detail: string;
+  amount: number;
+  /** Tanggal ISO (YYYY-MM-DD) dan jam lokal (HH.MM). */
+  date: string;
+  time: string;
+  status: "dapat-ditarik" | "ditransfer" | "berhasil" | "dibatalkan";
 };

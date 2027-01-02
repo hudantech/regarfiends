@@ -57,5 +57,22 @@ test("getCurrentUser also returns the posts she liked", async () => {
 
 test("getCreators lists other creators, most followed first", async () => {
   const creators = await getCreators();
-  expect(creators.map((c) => c.username)).toEqual(["regarsport_official", "dimas.mancing"]);
+  expect(creators.map((c) => c.username)).toEqual([
+    "regarsport_official",
+    "dewi.renang",
+    "dimas.mancing",
+    "gowes.bandung",
+    "tim.voli.garuda",
+    "nadia.yoga",
+    "andi.futsal",
+    "fajar.trail",
+    "putri.tenis",
+    "rina.run",
+    "ayu.badminton",
+    "lina.senam",
+    "raka.basket",
+    "bayu.mancing",
+    "budi.sepeda",
+    "sinta.foto",
+  ]);
 });

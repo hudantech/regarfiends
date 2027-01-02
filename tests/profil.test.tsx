@@ -9,13 +9,13 @@ import { getCurrentUser } from "@/lib/data";
 beforeEach(() => setBalanceHidden(false));
 
 
-test("shows total earnings and a withdraw link, without the balance breakdown", () => {
+test("shows total earnings and a Tarik saldo link to the detail page, without the balance breakdown", () => {
   render(<EarningsCard earnings={{ monthTotal: 245000, pending: 82000, withdrawable: 118000, inTransfer: 45000 }} />);
   expect(screen.getByRole("heading", { name: "Penghasilan" })).toBeInTheDocument();
   expect(screen.getByText("Rp245.000")).toBeInTheDocument();
   expect(screen.queryByText(/Tertahan|Dapat ditarik|Sedang ditransfer|Komisi bulan ini/)).toBeNull();
   expect(screen.queryByText(/contoh|dummy|prototype/i)).toBeNull();
-  expect(screen.getByRole("link", { name: "Tarik saldo" })).toHaveAttribute("href", "http://localhost:3001/");
+  expect(screen.getByRole("link", { name: "Tarik saldo" })).toHaveAttribute("href", "/profil/penghasilan");
 });
 
 test("profile tabs switch between own and liked content", async () => {

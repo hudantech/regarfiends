@@ -1,9 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { Download04, Eye, EyeOff, Wallet02 } from "@untitledui-pro/icons/line";
 import { formatRupiah } from "@/lib/format";
 import { setBalanceHidden, useBalanceHidden } from "@/lib/hide-balance";
-import { titenDashboardUrl } from "@/lib/links";
 import type { Earnings } from "@/lib/types";
 
 export default function EarningsCard({ earnings }: { earnings: Earnings }) {
@@ -45,16 +45,15 @@ export default function EarningsCard({ earnings }: { earnings: Earnings }) {
           )}
         </span>
       </div>
-      <a
-        href={titenDashboardUrl()}
-        target="_blank"
-        rel="noopener noreferrer"
+      {/* Tarik saldo dimulai dari halaman detail saldo. */}
+      <Link
+        href="/profil/penghasilan"
         aria-label="Tarik saldo"
         title="Tarik saldo"
         className="flex size-10 shrink-0 items-center justify-center rounded-md border border-hairline text-ink"
       >
         <Download04 size={20} aria-hidden />
-      </a>
+      </Link>
     </section>
   );
 }

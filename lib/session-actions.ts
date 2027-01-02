@@ -37,9 +37,10 @@ export async function masuk(_sebelumnya: HasilMasuk, formData: FormData): Promis
   return null;
 }
 
-/** Keluar: akhiri sesi di backend dan hapus cookie-nya. */
+/** Keluar: akhiri sesi di backend, hapus cookie-nya, lalu kembali ke Beranda. */
 export async function keluar() {
   if (apiAktif()) await api("/v1/sesi", "DELETE").catch((error) => console.error(error));
   (await cookies()).delete(SESSION_COOKIE);
   revalidatePath("/", "layout");
+  redirect("/");
 }

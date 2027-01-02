@@ -8,9 +8,13 @@ import { aturIkuti, aturSimpan, aturSuka, catatBagikan } from "@/lib/feed-action
 import { formatCount } from "@/lib/format";
 import { regarmarketRegisterUrl } from "@/lib/links";
 import { useSignedIn, useSignedOut } from "@/lib/session-client";
-import type { FeedItem } from "@/lib/types";
+import type { CommentAuthor, FeedItem } from "@/lib/types";
+import CommentSheet, { useCommentCount } from "./CommentSheet";
 import ShareSheet from "./ShareSheet";
 import { useSakelar } from "./useSakelar";
+
+/** Penulis komentar bila akun tidak diberikan (mis. di tes komponen). */
+const GUEST: CommentAuthor = { username: "kamu", displayName: "Kamu" };
 
 function RailButton({ label, count, onClick, children }: { label: string; count: number; onClick?: () => void; children: React.ReactNode }) {
   return (
@@ -23,7 +27,7 @@ function RailButton({ label, count, onClick, children }: { label: string; count:
   );
 }
 
-export default function ActionRail({ item }: { item: FeedItem }) {
+export default function ActionRail({ item, me = GUEST }: { item: FeedItem; me?: CommentAuthor }) {
   const signedIn = useSignedIn();
   // Gabung (ke pendaftaran RegarMarket) hanya untuk yang belum masuk.
   const signedOut = useSignedOut();
@@ -37,6 +41,8 @@ export default function ActionRail({ item }: { item: FeedItem }) {
   const [liked, saved, following] = [suka.aktif, simpan.aktif, ikuti.aktif];
   const [shareOpen, setShareOpen] = useState(false);
   const [shared, setShared] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
+  const commentCount = useCommentCount(item);
 
   /** Dihitung sekali per konten walaupun dibagikan ke beberapa aplikasi. */
   function onShared() {
@@ -45,7 +51,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
     if (live) void catatBagikan(item.id).catch(() => {});
   }
 
-  // Ikuti, suka, komentar, simpan butuh akun; Bagikan terbuka untuk semua.
+  // Ikuti, suka, simpan, dan menulis komentar butuh akun; membaca komentar dan Bagikan terbuka untuk semua.
   const needsLogin = (reason: LoginReason, action?: () => void) => () => (signedIn ? action?.() : setLoginFor(reason));
 
   return (
@@ -71,7 +77,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
           className={`icon-shadow-media ${liked ? "animate-like-pop fill-like-red text-like-red" : ""}`}
         />
       </RailButton>
-      <RailButton label="Komentar" count={item.comments} onClick={needsLogin("comment")}>
+      <RailButton label="Komentar" count={commentCount} onClick={() => setCommentsOpen(true)}>
         <MessageCircle01 size={28} aria-hidden className="icon-shadow-media" />
       </RailButton>
       <RailButton label={saved ? "Batal simpan" : "Simpan"} count={item.saves + simpan.selisih} onClick={needsLogin("save", simpan.ganti)}>
@@ -97,6 +103,7 @@ export default function ActionRail({ item }: { item: FeedItem }) {
         </div>
       )}
       <MasukSheet reason={signedIn ? null : loginFor} username={item.creator.username} onClose={() => setLoginFor(null)} />
+      <CommentSheet open={commentsOpen} onClose={() => setCommentsOpen(false)} item={item} me={me} onNeedLogin={() => setLoginFor("comment")} />
       <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} item={item} onShared={onShared} />
     </div>
   );

@@ -15,11 +15,15 @@ type Props = {
   /** Sembunyikan judul bawaan (tetap terbaca pembaca layar) bila isi sheet punya judul sendiri. */
   hideTitle?: boolean;
   children: ReactNode;
+  /** Bagian tetap di bawah sheet (mis. kolom tulis komentar), di luar area gulir. */
+  footer?: ReactNode;
+  /** Tinggi tetap (bukan mengikuti isi), untuk daftar panjang seperti komentar. */
+  tall?: boolean;
 };
 
 const SWIPE_CLOSE_PX = 80;
 
-export default function BottomSheet({ open, onClose, title, hideTitle = false, children }: Props) {
+export default function BottomSheet({ open, onClose, title, hideTitle = false, children, footer, tall = false }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const touchStartY = useRef<number | null>(null);
 
@@ -51,7 +55,7 @@ export default function BottomSheet({ open, onClose, title, hideTitle = false, c
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className="animate-sheet-up relative flex max-h-[70%] w-full max-w-[430px] flex-col rounded-t-2xl bg-canvas shadow-[0_-8px_24px_rgba(0,0,0,0.12)] outline-none md:max-w-[560px] desktop:animate-modal-in desktop:max-h-[80%] desktop:max-w-[480px] desktop:rounded-2xl desktop:shadow-[0_16px_48px_rgba(0,0,0,0.2)]"
+        className={`animate-sheet-up relative flex max-h-[70%] w-full ${tall ? "h-[70%] desktop:h-[80%]" : ""} max-w-[430px] flex-col rounded-t-2xl bg-canvas shadow-[0_-8px_24px_rgba(0,0,0,0.12)] outline-none md:max-w-[560px] desktop:animate-modal-in desktop:max-h-[80%] desktop:max-w-[480px] desktop:rounded-2xl desktop:shadow-[0_16px_48px_rgba(0,0,0,0.2)]`}
       >
         <div
           data-testid="sheet-handle"
@@ -77,7 +81,8 @@ export default function BottomSheet({ open, onClose, title, hideTitle = false, c
             <XClose size={20} aria-hidden />
           </button>
         </div>
-        <div className="overflow-y-auto px-4 pb-[calc(16px+env(safe-area-inset-bottom))]">{children}</div>
+        <div className={`min-h-0 flex-1 overflow-y-auto px-4 ${footer ? "pb-4" : "pb-[calc(16px+env(safe-area-inset-bottom))]"}`}>{children}</div>
+        {footer}
       </div>
     </div>,
     document.body,

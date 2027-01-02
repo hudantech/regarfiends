@@ -5,17 +5,34 @@ import FollowList from "@/components/profil/FollowList";
 import { getFollowers, getFollowing } from "@/lib/data";
 
 test("getFollowing and getFollowers describe the follow relationship both ways", async () => {
-  expect((await getFollowing()).map((i) => [i.creator.username, i.iFollow, i.followsMe])).toEqual([
-    ["dimas.mancing", true, true],
-    ["regarsport_official", true, false],
+  expect((await getFollowing()).map((i) => [i.creator.username, i.followsMe])).toEqual([
+    ["dimas.mancing", true],
+    ["regarsport_official", false],
+    ["rina.run", true],
+    ["tim.voli.garuda", false],
+    ["ayu.badminton", true],
+    ["gowes.bandung", false],
+    ["raka.basket", true],
+    ["nadia.yoga", false],
+    ["fajar.trail", false],
   ]);
-  expect((await getFollowers()).map((i) => [i.creator.username, i.iFollow, i.followsMe])).toEqual([["dimas.mancing", true, true]]);
+  expect((await getFollowing()).every((i) => i.iFollow)).toBe(true);
+  expect((await getFollowers()).map((i) => [i.creator.username, i.iFollow])).toEqual([
+    ["dimas.mancing", true],
+    ["rina.run", true],
+    ["ayu.badminton", true],
+    ["raka.basket", true],
+    ["budi.sepeda", false],
+    ["lina.senam", false],
+  ]);
+  expect((await getFollowers()).every((i) => i.followsMe)).toBe(true);
 });
 
 test("Mengikuti: mutual follows read as Teman; unfollowing a follower offers Ikuti balik", async () => {
   render(<FollowList kind="mengikuti" items={await getFollowing()} />);
   const list = screen.getByRole("list", { name: "Akun yang diikuti" });
-  expect(within(list).getAllByRole("listitem")).toHaveLength(2);
+  expect(within(list).getAllByRole("listitem")).toHaveLength(9);
+  expect(within(list).getAllByRole("button", { name: /^Berhenti mengikuti/ }).filter((b) => b.textContent === "Teman")).toHaveLength(4);
 
   const dimas = screen.getByRole("button", { name: "Berhenti mengikuti @dimas.mancing" });
   expect(dimas).toHaveTextContent("Teman");
